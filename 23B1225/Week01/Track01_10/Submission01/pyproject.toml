@@ -1,0 +1,16 @@
+[project]
+name = "cs6013-23B1225-week01-track1-submission01"
+version = "0.1.0"
+description = "CS6013 Efficient AI — Week01 Track1 Submission01 (column-drop baseline)"
+requires-python = ">=3.12"
+dependencies = [
+    "accelerate>=1.14.0",
+    "datasets>=5.0.0",
+    "numpy==2.0.2",
+    "torch>=2.10.0",
+    "transformers>=5.13.0",
+]
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
