@@ -95,7 +95,7 @@ def restore(model_name: str, checkpoint_path: str, output_path: str) -> None:
     downloading the original tensors.
     """
     payload = artifact.load(checkpoint_path)
-    meta, tensors = payload["meta"], payload["tensors"]
+    meta, tensors = payload["meta"], payload["state_dict"]
 
     cfg = AutoConfig.from_pretrained(model_name, trust_remote_code=True)
     model = AutoModelForCausalLM.from_config(cfg, trust_remote_code=True)

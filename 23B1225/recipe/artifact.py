@@ -22,7 +22,7 @@ def save(path: str | Path, config: dict, meta: dict, tensors: dict) -> None:
     out = Path(path)
     out.parent.mkdir(parents=True, exist_ok=True)
     torch.save(
-        {"format": FORMAT, "config": config, "meta": meta, "tensors": tensors},
+        {"format": FORMAT, "config": config, "meta": meta, "state_dict": tensors},
         out,
         _use_new_zipfile_serialization=True,
     )
@@ -40,7 +40,7 @@ def audit(path: str | Path, baseline_bytes: int) -> dict:
     p = Path(path)
     disk = p.stat().st_size
     payload = load(p)
-    logical = sum(t.numel() * t.element_size() for t in payload["tensors"].values())
+    logical = sum(t.numel() * t.element_size() for t in payload["state_dict"].values())
     r = {
         "on_disk_bytes": disk,
         "logical_bytes": logical,
