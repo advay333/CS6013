@@ -1,0 +1,11 @@
+{
+  "name": "w4g128_e8",
+  "note": "Week 1 baseline for the 40% target. Lands near 35% on Qwen3.5-4B, leaving margin for parameter-count surprises. Verify with the budget report before every run.",
+  "keep_below": 1048576,
+  "default": {"kind": "int", "bits": 4, "group_size": 128},
+  "rules": [
+    {"match": "*embed_tokens.weight", "scheme": {"kind": "int", "bits": 8, "group_size": 256}},
+    {"match": "*lm_head.weight",      "scheme": {"kind": "int", "bits": 8, "group_size": 256}},
+    {"match": "*down_proj.weight",    "scheme": {"kind": "int", "bits": 8, "group_size": 128}}
+  ]
+}
