@@ -15,23 +15,38 @@ from .quantizers import rtn_dequantize, rtn_quantize, storage_bytes
 
 
 def _baseline_bytes(state_dict) -> int:
-    """bf16 reference: 2 bytes per parameter, matching the published checkpoint."""
-    return sum(t.numel() * 2 for t in state_dict.values())
+    """bf16 reference, deduplicated: tied weights are one tensor, not two."""
+    seen, total = set(), 0
+    for t in state_dict.values():
+        ptr = t.untyped_storage().data_ptr()
+        if ptr in seen:
+            continue
+        seen.add(ptr)
+        total += t.numel() * 2
+    return total
 
 
 @torch.no_grad()
 def compress(model_name: str, output_path: str, config: dict,
-             device: str = "cuda", target_pct: float | None = None) -> dict:
+             device: str = "cuda", target_pct: float | None = None,
+             baseline_bytes: int | None = None) -> dict:
     model = AutoModelForCausalLM.from_pretrained(
         model_name, dtype=torch.float16, device_map="cpu", trust_remote_code=True
     )
     sd = model.state_dict()
-    budget = Budget(baseline_bytes=_baseline_bytes(sd))
+    budget = Budget(baseline_bytes=baseline_bytes or _baseline_bytes(sd))
 
     tensors: dict[str, torch.Tensor] = {}
     meta: dict[str, dict] = {}
+    seen: dict[int, str] = {}
 
     for name, t in sd.items():
+        ptr = t.untyped_storage().data_ptr()
+        if ptr in seen:
+            meta[name] = {"scheme": "alias", "source": seen[ptr]}
+            continue
+        seen[ptr] = name
+
         scheme = assign(name, t.numel(), t.ndim, config)
 
         if scheme.kind == KEEP:
@@ -88,7 +103,9 @@ def restore(model_name: str, checkpoint_path: str, output_path: str) -> None:
 
     restored: dict[str, torch.Tensor] = {}
     for name, m in meta.items():
-        if m["scheme"] == "keep":
+        if m["scheme"] == "alias":
+            continue
+        elif m["scheme"] == "keep":
             restored[name] = tensors[f"{name}::w"].to(torch.bfloat16)
         else:
             store = {
@@ -101,7 +118,9 @@ def restore(model_name: str, checkpoint_path: str, output_path: str) -> None:
                 "_pad": m["pad"],
             }
             restored[name] = rtn_dequantize(store, torch.bfloat16)
-
+    for name, m in meta.items():
+        if m["scheme"] == "alias":
+            restored[name] = restored[m["source"]]
     missing, unexpected = model.load_state_dict(restored, strict=False)
     tied = set(getattr(model, "_tied_weights_keys", []) or [])
     hard_missing = [k for k in missing if k not in tied and not any(
