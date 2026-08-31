@@ -20,12 +20,18 @@ try:                                             # frozen submission folder
 except ModuleNotFoundError:                      # repo root during development
     from recipe.pipeline import compress, restore
 
-CONFIG_PATH = _HERE / "config.json"
+CONFIG_PATH = _HERE / "config.json"                      # frozen submission
+DEV_CONFIG_PATH = _HERE / "configs" / "w4g128_e8.json"   # repo root
 TARGET_PCT = 40.0
 
 
 def _load_config() -> dict:
-    with open(CONFIG_PATH) as f:
+    path = CONFIG_PATH if CONFIG_PATH.exists() else DEV_CONFIG_PATH
+    if not path.exists():
+        raise FileNotFoundError(
+            f"no config found at {CONFIG_PATH} or {DEV_CONFIG_PATH}"
+        )
+    with open(path) as f:
         return json.load(f)
 
 
