@@ -15,7 +15,10 @@ from pathlib import Path
 _HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(_HERE))
 
-from _recipe.pipeline import compress, restore  # noqa: E402
+try:                                             # frozen submission folder
+    from _recipe.pipeline import compress, restore
+except ModuleNotFoundError:                      # repo root during development
+    from recipe.pipeline import compress, restore
 
 CONFIG_PATH = _HERE / "config.json"
 TARGET_PCT = 40.0
