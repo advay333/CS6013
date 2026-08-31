@@ -6,7 +6,7 @@ import gc
 from pathlib import Path
 
 import torch
-from transformers import AutoConfig, AutoModelForCausalLM
+from transformers import AutoConfig, AutoModelForCausalLM,  AutoTokenizer
 
 from . import artifact
 from .budget import Budget, TensorCost
@@ -134,6 +134,8 @@ def restore(model_name: str, checkpoint_path: str, output_path: str) -> None:
     out = Path(output_path)
     out.mkdir(parents=True, exist_ok=True)
     model.save_pretrained(out)
+
+    AutoTokenizer.from_pretrained(model_name, trust_remote_code=True).save_pretrained(out)
 
     del model, restored, tensors
     gc.collect()
