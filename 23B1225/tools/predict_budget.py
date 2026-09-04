@@ -18,7 +18,7 @@ import sys
 from math import prod
 from pathlib import Path
 
-_SUB = Path(__file__).resolve().parents[1] / "Week03" / "Compression_40" / "Submission01"
+_SUB = Path(__file__).resolve().parents[1] / "Week04" / "Compression_40" / "Submission01"
 sys.path.insert(0, str(_SUB))
 
 from compression.budget import Budget  # noqa: E402

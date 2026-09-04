@@ -1,10 +1,14 @@
 """Compressed checkpoint -> full fp16 HF directory.
 
+This package imports nothing from `compression/`: the spec requires all
+decompression logic to live under `decompression/`, and keeping it standalone
+means `decompress.py` still works from a checkout that contains only this
+half.
+
 This path must NEVER download the original weights. `model_name` is used for
-config/tokenizer assets only (and even those are read from the compressed
-checkpoint when present). The architecture skeleton is allocated empty with
-`from_config` and every tensor is filled from the artifact - pulling original
-weights here would defeat the metric entirely.
+config/tokenizer assets only, and even those are read from the compressed
+checkpoint when present. The architecture skeleton is allocated empty and
+every tensor is filled from the artifact.
 """
 
 from __future__ import annotations
@@ -14,11 +18,37 @@ from pathlib import Path
 
 import torch
 
-from compression import artifact
-from compression.modeling import build_skeleton, load_config
-from compression.quantize import rtn_dequantize
+from . import artifact
+from .modeling import build_skeleton, load_config
+from .packing import unpack_bits
 
 TARGET_DTYPE = torch.float16
+
+
+@torch.no_grad()
+def rtn_dequantize(store: dict, dtype: torch.dtype = TARGET_DTYPE) -> torch.Tensor:
+    """Inverse of the compressor's grouped asymmetric RTN quantiser.
+
+    Default dtype is fp16: the spec requires the reconstructed checkpoint to be
+    fp16, and the evaluation GPUs may be sm_75 (T4), which has no native bf16.
+    """
+    shape = tuple(store["_shape"])
+    bits = int(store["_bits"])
+    gs = int(store["_group_size"])
+    pad = int(store["_pad"])
+
+    scales = store["scales"].to(torch.float32)
+    rows, n_groups = scales.shape
+    numel = rows * n_groups * gs
+
+    codes = unpack_bits(store["qweight"], bits, numel).reshape(rows, n_groups, gs).float()
+    zeros = unpack_bits(store["zeros"], bits, rows * n_groups).reshape(rows, n_groups, 1).float()
+
+    w = (codes - zeros) * scales.reshape(rows, n_groups, 1)
+    w = w.reshape(rows, n_groups * gs)
+    if pad:
+        w = w[:, : w.shape[1] - pad]
+    return w.reshape(shape).to(dtype)
 
 
 @torch.no_grad()
@@ -27,8 +57,8 @@ def restore(model_name: str, checkpoint_path: str, output_path: str) -> None:
     payload, tensors = artifact.load(ckpt)
     meta = payload["meta"]
 
-    print(f"[decompress] artifact      : {ckpt}")
-    print(f"[decompress] recipe        : {payload.get('recipe', {}).get('name')}")
+    print(f"[decompress] artifact       : {ckpt}")
+    print(f"[decompress] recipe         : {payload.get('recipe', {}).get('name')}")
     print(f"[decompress] tensors stored : {len(tensors)}")
 
     # Prefer the config shipped inside the compressed checkpoint: that keeps
@@ -55,6 +85,7 @@ def restore(model_name: str, checkpoint_path: str, output_path: str) -> None:
         }
         restored[name] = rtn_dequantize(store, TARGET_DTYPE)
 
+    # Tied weights were stored once and recorded as aliases; put both names back.
     for name, m in meta.items():
         if m["scheme"] == "alias":
             restored[name] = restored[m["source"]]

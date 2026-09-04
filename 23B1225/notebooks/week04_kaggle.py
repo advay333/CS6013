@@ -43,7 +43,7 @@ os.environ["HF_HOME"] = "/kaggle/temp/hf"          # NOT /kaggle/working (20 GB 
 ROLL   = "23B1225"
 HF_USER = "advay333"
 MODEL  = "Qwen/Qwen3.5-4B"
-HF_REPO = f"{HF_USER}/{ROLL}-Week03-Compression40-Submission01"
+HF_REPO = f"{HF_USER}/{ROLL}-Week04-Compression40-Submission01"
 
 BASE       = "/kaggle/temp/base"
 COMPRESSED = "/kaggle/temp/compressed_40"
@@ -57,7 +57,7 @@ print("HF repo target:", HF_REPO)
 # On later sessions use this instead:
 # !git -C /kaggle/working/CS6013 pull
 %cd /kaggle/working/CS6013/23B1225
-SUB = "Week03/Compression_40/Submission01"
+SUB = "Week04/Compression_40/Submission01"
 
 # ---------------------------------------------------------------- cell 5: cheap tests first
 # If these fail, nothing downstream means anything. Seconds, CPU only.

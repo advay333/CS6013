@@ -12,7 +12,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-_SUB = Path(__file__).resolve().parents[1] / "Week03" / "Compression_40" / "Submission01"
+_SUB = Path(__file__).resolve().parents[1] / "Week04" / "Compression_40" / "Submission01"
 sys.path.insert(0, str(_SUB))
 
 import torch  # noqa: E402

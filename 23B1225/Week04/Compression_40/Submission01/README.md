@@ -5,7 +5,7 @@ Roll number **23B1225**. Base model **Qwen/Qwen3.5-4B** (multimodal checkpoint).
 **Dtype transition: `torch.float16` -> `int4` / `int8` (packed `uint8`), restored to `torch.float16`.**
 
 Compressed checkpoint:
-<https://huggingface.co/advay333/23B1225-Week03-Compression40-Submission01>
+<https://huggingface.co/advay333/23B1225-Week04-Compression40-Submission01>
 
 ---
 

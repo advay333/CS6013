@@ -95,3 +95,19 @@ It is the first place to look when moving to the 20% and 10% targets.
 - What I did instead: `plan.assign` now keeps any tensor whose last dimension
   is shorter than the group size in fp16 (these are negligible in the budget),
   and `rtn_quantize` clamps `group_size` to the axis length as defense in depth.
+
+### 2026-09-04 — made `decompression/` standalone
+- Concern: `decompression/dequantize.py` imported `rtn_dequantize`, the
+  artifact reader and the skeleton builder from `compression/`. The spec says
+  all decompression logic lives under `decompression/`, and structure
+  violations are a 0 grade — not worth arguing after the fact.
+- Change: duplicated the unpacking primitives, the artifact reader, the
+  architecture resolver and the dequantiser into `decompression/`. Neither
+  package now imports the other. Removed the skeleton builder from
+  `compression/modeling.py`, where it was dead code.
+- Cost: real duplication, so the two halves can drift. Mitigated by the
+  `format` string (`cs6013-q-v2`) being version-checked on load, which turns a
+  drift into a loud failure rather than silently wrong weights.
+- Verified: ran `decompress.py` with `compression/` deleted from the folder.
+  The output is bit-identical to the combined-package path — same sha256 over
+  `model.safetensors`, 1,192,134,784 bytes.
