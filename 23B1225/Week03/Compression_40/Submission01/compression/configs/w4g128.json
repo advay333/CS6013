@@ -1,7 +1,8 @@
 {
   "name": "w4g128_e8",
-  "note": "Week 1 baseline for the 40% target. Lands near 35% on Qwen3.5-4B, leaving margin for parameter-count surprises. Verify with the budget report before every run.",
-  "keep_below": 1048576,
+  "target_pct": 40,
+  "note": "40% target. Budget is 6.40 bits/param including all scale and zero-point overhead, over language-model parameters only. int4 g128 costs 4.156 b/w, int8 g128 costs 8.188 b/w, int8 g256 costs 8.094 b/w. Verify with the budget report before every run; the run aborts before saving if it lands over target.",
+  "keep_below": 131072,
   "default": {"kind": "int", "bits": 4, "group_size": 128},
   "rules": [
     {"match": "*embed_tokens.weight", "scheme": {"kind": "int", "bits": 8, "group_size": 256}},

@@ -1,0 +1,23 @@
+[project]
+name = "cs6013-23b1225-compression40"
+version = "0.1.0"
+description = "CS6013 Efficient AI - Qwen3.5-4B compression, 40% target (roll 23B1225)"
+requires-python = ">=3.12"
+
+# Pinned to the course evaluation environment. CUDA 12.6 compatible.
+dependencies = [
+    "torch==2.12.1",
+    "transformers==5.16.1",
+    "accelerate==1.14.0",
+    "huggingface-hub==1.29.0",
+    "safetensors>=0.4.5",
+    "tokenizers==0.23.1",
+    "numpy==2.2.6",
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["compression", "decompression"]

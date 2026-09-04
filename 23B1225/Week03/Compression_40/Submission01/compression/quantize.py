@@ -1,4 +1,11 @@
-"""Weight quantisers. Week 1 ships RTN; GPTQ slots in behind the same API."""
+"""Weight quantisers behind one interface: (tensor, bits, group_size) -> dict.
+
+Only uint8 / fp16 tensors ever leave a quantiser, because the leaderboard
+metric is sum(numel * element_size) over the saved state dict. Storing a
+4-bit code in an int8 tensor costs 8 bits.
+
+Week 1 ships RTN. GPTQ slots in behind the same signature.
+"""
 
 from __future__ import annotations
 
@@ -17,14 +24,13 @@ def _pad_to_groups(w: torch.Tensor, group_size: int) -> tuple[torch.Tensor, int]
 
 @torch.no_grad()
 def rtn_quantize(w: torch.Tensor, bits: int, group_size: int) -> dict:
-    """Asymmetric round-to-nearest, grouped along the input dimension.
-
-    Returns a dict of *storage* tensors only: packed uint8 codes, fp16 scales,
-    packed uint8 zeros. Nothing float32 ever leaves this function.
-    """
+    """Asymmetric round-to-nearest, grouped along the input dimension."""
     orig_shape = tuple(w.shape)
     w32 = w.reshape(-1, orig_shape[-1]).to(torch.float32)
+    # Never group wider than the axis itself: padding a short axis up to a
+    # full group wastes budget and quantises mostly zeros.
     gs = group_size if group_size > 0 else w32.shape[-1]
+    gs = min(gs, w32.shape[-1])
     w32, pad = _pad_to_groups(w32, gs)
     rows, cols = w32.shape
     g = w32.reshape(rows, cols // gs, gs)
@@ -49,7 +55,10 @@ def rtn_quantize(w: torch.Tensor, bits: int, group_size: int) -> dict:
 
 
 @torch.no_grad()
-def rtn_dequantize(store: dict, dtype: torch.dtype = torch.bfloat16) -> torch.Tensor:
+def rtn_dequantize(store: dict, dtype: torch.dtype = torch.float16) -> torch.Tensor:
+    """Inverse of `rtn_quantize`. Default dtype is fp16: the spec requires the
+    reconstructed checkpoint to be fp16, and the eval GPUs may be sm_75 (T4),
+    which has no native bf16."""
     shape = tuple(store["_shape"])
     bits = int(store["_bits"])
     gs = int(store["_group_size"])
@@ -70,6 +79,7 @@ def rtn_dequantize(store: dict, dtype: torch.dtype = torch.bfloat16) -> torch.Te
 
 
 def storage_bytes(store: dict) -> int:
+    """Exactly what the leaderboard will count for this tensor."""
     return sum(
         t.numel() * t.element_size()
         for k, t in store.items()
