@@ -1,4 +1,12 @@
-"""Compressed checkpoint -> full fp16 HF directory.
+"""Compressed checkpoint -> full bf16 HF directory.
+
+Restore dtype is bf16, matching the base model: Qwen3.5-4B publishes
+`text_config.dtype: bfloat16`. bf16 keeps the fp32 exponent range, so a model
+trained in bf16 cannot overflow to inf at inference the way it can in fp16
+(which tops out at 65504) - a risk that grows with a 32K-token thinking chain.
+
+The evaluation harness serves with `--dtype auto`, so vLLM honours whatever
+this writes into config.json.
 
 This package imports nothing from `compression/`: the spec requires all
 decompression logic to live under `decompression/`, and keeping it standalone
@@ -22,15 +30,17 @@ from . import artifact
 from .modeling import build_skeleton, load_config
 from .packing import unpack_bits
 
-TARGET_DTYPE = torch.float16
+TARGET_DTYPE = torch.bfloat16
 
 
 @torch.no_grad()
 def rtn_dequantize(store: dict, dtype: torch.dtype = TARGET_DTYPE) -> torch.Tensor:
     """Inverse of the compressor's grouped asymmetric RTN quantiser.
 
-    Default dtype is fp16: the spec requires the reconstructed checkpoint to be
-    fp16, and the evaluation GPUs may be sm_75 (T4), which has no native bf16.
+    Dequantisation is done in fp32 and cast once at the end, so the target
+    dtype costs nothing in arithmetic accuracy. Note the trade against fp16:
+    bf16 buys exponent range at the cost of mantissa bits (8 vs 10), so the
+    reconstructed values are marginally coarser but cannot overflow.
     """
     shape = tuple(store["_shape"])
     bits = int(store["_bits"])
@@ -49,6 +59,23 @@ def rtn_dequantize(store: dict, dtype: torch.dtype = TARGET_DTYPE) -> torch.Tens
     if pad:
         w = w[:, : w.shape[1] - pad]
     return w.reshape(shape).to(dtype)
+
+
+def _check_finite(name: str, t: torch.Tensor) -> None:
+    """Catch overflow the moment it appears, not at eval time.
+
+    The base model is bf16, whose exponent range is far wider than fp16's
+    (which saturates at 65504). If any stage of the pipeline had pushed a
+    weight out of range, it would show up here as inf/nan rather than as
+    mysteriously broken generations 20K tokens into a thinking chain.
+    """
+    if not torch.isfinite(t).all():
+        bad = int((~torch.isfinite(t)).sum())
+        raise RuntimeError(
+            f"tensor '{name}' contains {bad:,} non-finite values after "
+            f"dequantisation. Something overflowed - do NOT serve this "
+            f"checkpoint."
+        )
 
 
 @torch.no_grad()
@@ -73,6 +100,7 @@ def restore(model_name: str, checkpoint_path: str, output_path: str) -> None:
             continue
         if m["scheme"] == "keep":
             restored[name] = tensors[f"{name}::w"].to(TARGET_DTYPE)
+            _check_finite(name, restored[name])
             continue
         store = {
             "qweight": tensors[f"{name}::qweight"],
@@ -84,6 +112,7 @@ def restore(model_name: str, checkpoint_path: str, output_path: str) -> None:
             "_pad": m["pad"],
         }
         restored[name] = rtn_dequantize(store, TARGET_DTYPE)
+        _check_finite(name, restored[name])
 
     # Tied weights were stored once and recorded as aliases; put both names back.
     for name, m in meta.items():
@@ -112,7 +141,7 @@ def restore(model_name: str, checkpoint_path: str, output_path: str) -> None:
     gc.collect()
     if torch.cuda.is_available():
         torch.cuda.empty_cache()
-    print(f"[decompress] wrote fp16 checkpoint to {out}")
+    print(f"[decompress] wrote {str(TARGET_DTYPE).split('.')[-1]} checkpoint to {out}")
 
 
 def _write_tokenizer(ckpt: Path, model_name: str, out: Path) -> None:

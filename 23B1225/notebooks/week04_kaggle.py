@@ -109,18 +109,27 @@ print("uploaded:", f"https://huggingface.co/{HF_REPO}")
 # ---------------------------------------------------------------- cell 11: THE decisive check
 # Coherent long reasoning, or a repetition loop? This is the fork everything
 # else depends on, and it was never completed in the previous attempt.
-import torch
-from transformers import AutoTokenizer, AutoModelForCausalLM, AutoModel
+import json, torch, transformers
+from transformers import AutoConfig, AutoTokenizer
+
+# Load through the MULTIMODAL class the checkpoint declares
+# (Qwen3_5ForConditionalGeneration). Do NOT reach for AutoModelForCausalLM:
+# vLLM registers only the multimodal class, so a text-only load would drop the
+# model.visual.* tower and the checkpoint would not serve.
+cfg = AutoConfig.from_pretrained(RESTORED, trust_remote_code=True)
+arch = (cfg.architectures or [None])[0]
+print("declared architecture:", arch)
+cls = getattr(transformers, arch, None) or transformers.AutoModelForImageTextToText
+print("loading with:", cls.__name__)
 
 tok = AutoTokenizer.from_pretrained(RESTORED, trust_remote_code=True)
-try:
-    m = AutoModelForCausalLM.from_pretrained(RESTORED, dtype=torch.float16,
-                                             device_map="auto", trust_remote_code=True)
-except Exception as e:
-    print("CausalLM failed, falling back:", e)
-    m = AutoModel.from_pretrained(RESTORED, dtype=torch.float16,
-                                  device_map="auto", trust_remote_code=True)
-m.eval()
+m = cls.from_pretrained(RESTORED, dtype=torch.float16,
+                        device_map="auto", trust_remote_code=True).eval()
+
+# The vision tower must have survived the round trip, or vLLM will reject this.
+vis = [n for n, _ in m.named_parameters() if ".visual." in n]
+print(f"vision tensors present after restore: {len(vis)}  (expected 297)")
+assert vis, "VISION TOWER MISSING - do not upload this checkpoint"
 
 Q = ("Let f(x) = x^3 - 6x^2 + 11x - 6. Find the sum of all real roots. "
      "Reason concisely, then give the final answer as \boxed{X}.")

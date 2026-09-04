@@ -12,7 +12,8 @@ from typing import Any, Iterable, Sequence
 
 import torch
 from tqdm.auto import tqdm
-from transformers import AutoModelForCausalLM, AutoTokenizer, PreTrainedModel, PreTrainedTokenizerBase
+import transformers
+from transformers import AutoConfig, AutoTokenizer, PreTrainedModel, PreTrainedTokenizerBase
 
 DEFAULT_MODEL = "Qwen/Qwen3-4B-Instruct-2507"
 
@@ -164,7 +165,18 @@ def load_model_and_tokenizer(
         tokenizer.pad_token = tokenizer.eos_token
     tokenizer.padding_side = "left"
 
-    model = AutoModelForCausalLM.from_pretrained(
+    # Load through the class the checkpoint declares. Qwen3.5-4B is
+    # Qwen3_5ForConditionalGeneration: a causal-LM load would drop the
+    # model.visual.* tower, which is exactly what breaks vLLM serving.
+    cfg = AutoConfig.from_pretrained(model_name, trust_remote_code=True)
+    arch = (getattr(cfg, "architectures", None) or [None])[0]
+    cls = getattr(transformers, arch, None) if arch else None
+    if cls is None:
+        cls = getattr(transformers, "AutoModelForImageTextToText",
+                      transformers.AutoModelForCausalLM)
+    logging.getLogger(__name__).info("loading %s with %s", model_name, cls.__name__)
+
+    model = cls.from_pretrained(
         model_name,
         dtype=torch_dtype,
         device_map=device_map,

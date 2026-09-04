@@ -18,13 +18,35 @@ from transformers import AutoConfig
 
 
 def _auto_candidates():
+    """Fallback classes, MULTIMODAL FIRST.
+
+    Qwen3.5-4B declares `Qwen3_5ForConditionalGeneration`, and vLLM only
+    registers that multimodal class - there is no text-only
+    `Qwen3_5ForCausalLM`. Loading this checkpoint through a causal-LM class
+    would drop the `model.visual.*` tower, and the resulting checkpoint would
+    fail to serve under vLLM with a weight-prefix mismatch.
+
+    So `AutoModelForCausalLM` is LAST: it exists only for genuinely text-only
+    models (the Qwen3-0.6B smoke test), and must never be reached for a
+    checkpoint that declares a vision config. `guard_vision` below is the
+    backstop if it ever is.
+    """
     names = [
         "AutoModelForImageTextToText",
-        "AutoModelForCausalLM",
         "AutoModelForVision2Seq",
+        "AutoModelForCausalLM",
         "AutoModel",
     ]
     return [getattr(transformers, n) for n in names if hasattr(transformers, n)]
+
+
+def is_multimodal(cfg) -> bool:
+    """Does this config declare a vision tower?"""
+    return bool(
+        getattr(cfg, "vision_config", None) is not None
+        or getattr(cfg, "text_config", None) is not None
+        or "vision" in str(getattr(cfg, "model_type", "")).lower()
+    )
 
 
 def load_config(source: str):

@@ -13,7 +13,7 @@ from .budget import Budget
 from .modeling import load_config, load_model
 from .plan import KEEP, assign
 from .quantize import rtn_quantize, storage_bytes
-from .vision import classify, is_vision
+from .vision import classify, guard_vision, is_vision
 
 
 def _dedup_and_baseline(state_dict) -> tuple[dict[int, str], int]:
@@ -74,7 +74,8 @@ def compress(model_name: str, checkpoint_path: str | None, output_path: str,
     model, class_name = load_model(source, cfg, dtype=torch.float16)
     sd = model.state_dict()
 
-    classify(sd)
+    split = classify(sd)
+    guard_vision(cfg, split)   # abort NOW if the vision tower went missing
     first, baseline_bytes = _dedup_and_baseline(sd)
     budget = Budget(baseline_bytes=baseline_bytes)
 

@@ -58,8 +58,9 @@ def classify(state_dict) -> dict:
         for p, n in sorted(prefixes.items(), key=lambda kv: -kv[1]):
             print(f"    {p:<40} {n:>15,}")
     else:
-        print("  !! MATCHED NOTHING. If this checkpoint is multimodal, every")
-        print("  !! compression ratio below is WRONG. Fix VISION_SEGMENTS.")
+        # Whether this is a problem depends on the config, which classify()
+        # does not see. `guard_vision` makes that call and raises if it is.
+        print("  matched nothing (expected for a text-only checkpoint)")
 
     return {
         "vision_names": vision,
@@ -67,3 +68,27 @@ def classify(state_dict) -> dict:
         "vision_params": v_params,
         "language_params": l_params,
     }
+
+
+def guard_vision(cfg, split: dict) -> None:
+    """Abort if a multimodal config produced no vision tensors.
+
+    This is the backstop against loading Qwen3.5-4B through a causal-LM class.
+    The failure is silent and expensive if it gets through: the artifact still
+    builds, still lands under the size target, still decompresses - and then
+    fails to serve under vLLM, because vLLM registers only the multimodal
+    `Qwen3_5ForConditionalGeneration` and the vision weights it expects are
+    simply not there.
+
+    A warning is not enough here. This raises.
+    """
+    from .modeling import is_multimodal
+
+    if is_multimodal(cfg) and split["vision_params"] == 0:
+        raise RuntimeError(
+            "config declares a vision tower but ZERO vision tensors were found "
+            "in the state dict. The model was almost certainly loaded through a "
+            "text-only class, which drops `model.visual.*`. The resulting "
+            "checkpoint would not serve under vLLM. Check which class "
+            "`[modeling] loading with ...` reported above."
+        )

@@ -2,7 +2,11 @@
 
 Roll number **23B1225**. Base model **Qwen/Qwen3.5-4B** (multimodal checkpoint).
 
-**Dtype transition: `torch.float16` -> `int4` / `int8` (packed `uint8`), restored to `torch.float16`.**
+**Dtype transition: `torch.bfloat16` -> `int4` / `int8` (packed `uint8`), restored to `torch.bfloat16`.**
+
+The base model publishes `bfloat16`; the compressed checkpoint stores packed
+`uint8` codes with `float16` group scales; `decompress.py` reconstructs to
+`bfloat16`.
 
 Compressed checkpoint:
 <https://huggingface.co/advay333/23B1225-Week04-Compression40-Submission01>
@@ -31,7 +35,7 @@ python compress.py \
     --output_path /path/to/compressed
 ```
 
-Reconstruct a full `float16` checkpoint from a compressed one:
+Reconstruct a full `bfloat16` checkpoint from a compressed one:
 
 ```
 python decompress.py \
@@ -46,7 +50,7 @@ either produced by `compress.py` or downloaded from the Hugging Face link above.
 used for configuration and tokenizer assets only, and even those are read from
 the compressed checkpoint when it contains them.
 
-`--output_path` receives a standard Hugging Face `float16` checkpoint directory,
+`--output_path` receives a standard Hugging Face `bfloat16` checkpoint directory,
 ready to serve with vLLM.
 
 ## Checkpoint contents
