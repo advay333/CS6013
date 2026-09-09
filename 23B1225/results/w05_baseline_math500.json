@@ -1,0 +1,1325 @@
+{
+  "summary": {
+    "n": 100,
+    "accuracy": 0.89,
+    "parse_rate": 0.94,
+    "truncation_rate": 0.08,
+    "accuracy_given_parsed": 0.9468085106382979,
+    "mean_completion_tokens": 9131.73,
+    "dataset": "math500",
+    "model": "Qwen/Qwen3.5-4B",
+    "max_new_tokens": 32000,
+    "wall_clock_s": 1005.9,
+    "sampling": {
+      "temperature": 1.0,
+      "top_p": 0.95,
+      "top_k": 20,
+      "min_p": 0.0,
+      "presence_penalty": 1.5,
+      "repetition_penalty": 1.0,
+      "seed": 42
+    }
+  },
+  "records": [
+    {
+      "qid": "test/number_theory/572.json",
+      "gold": "9",
+      "pred": "9",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 1165,
+      "seconds": 12.8,
+      "meta": {
+        "subject": "Number Theory",
+        "level": 3
+      }
+    },
+    {
+      "qid": "test/number_theory/737.json",
+      "gold": "284",
+      "pred": "284",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 4557,
+      "seconds": 50.3,
+      "meta": {
+        "subject": "Number Theory",
+        "level": 5
+      }
+    },
+    {
+      "qid": "test/geometry/248.json",
+      "gold": "5",
+      "pred": "5",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 1876,
+      "seconds": 20.2,
+      "meta": {
+        "subject": "Geometry",
+        "level": 2
+      }
+    },
+    {
+      "qid": "test/precalculus/990.json",
+      "gold": "6 - 5i",
+      "pred": "6 - 5i",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 4890,
+      "seconds": 54.1,
+      "meta": {
+        "subject": "Precalculus",
+        "level": 5
+      }
+    },
+    {
+      "qid": "test/intermediate_algebra/134.json",
+      "gold": "-50",
+      "pred": "-50",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 2230,
+      "seconds": 24.2,
+      "meta": {
+        "subject": "Intermediate Algebra",
+        "level": 1
+      }
+    },
+    {
+      "qid": "test/algebra/1837.json",
+      "gold": "5",
+      "pred": "5",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 8130,
+      "seconds": 91.4,
+      "meta": {
+        "subject": "Algebra",
+        "level": 5
+      }
+    },
+    {
+      "qid": "test/algebra/2193.json",
+      "gold": "x=5",
+      "pred": "5",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 3962,
+      "seconds": 43.5,
+      "meta": {
+        "subject": "Algebra",
+        "level": 5
+      }
+    },
+    {
+      "qid": "test/number_theory/627.json",
+      "gold": "3",
+      "pred": "3",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 3595,
+      "seconds": 39.3,
+      "meta": {
+        "subject": "Number Theory",
+        "level": 2
+      }
+    },
+    {
+      "qid": "test/intermediate_algebra/428.json",
+      "gold": "3, 5, 7",
+      "pred": "3, 5, 7",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 4380,
+      "seconds": 48.3,
+      "meta": {
+        "subject": "Intermediate Algebra",
+        "level": 2
+      }
+    },
+    {
+      "qid": "test/prealgebra/930.json",
+      "gold": "12",
+      "pred": "12",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 4699,
+      "seconds": 51.9,
+      "meta": {
+        "subject": "Prealgebra",
+        "level": 2
+      }
+    },
+    {
+      "qid": "test/prealgebra/1558.json",
+      "gold": "1.25",
+      "pred": "1.25",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 1929,
+      "seconds": 20.8,
+      "meta": {
+        "subject": "Prealgebra",
+        "level": 5
+      }
+    },
+    {
+      "qid": "test/algebra/305.json",
+      "gold": "5",
+      "pred": "5",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 2258,
+      "seconds": 24.5,
+      "meta": {
+        "subject": "Algebra",
+        "level": 5
+      }
+    },
+    {
+      "qid": "test/prealgebra/1388.json",
+      "gold": "83",
+      "pred": "83",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 1089,
+      "seconds": 11.6,
+      "meta": {
+        "subject": "Prealgebra",
+        "level": 4
+      }
+    },
+    {
+      "qid": "test/intermediate_algebra/1217.json",
+      "gold": "x^5 - x^4 + x^3 - x^2 + x - 1",
+      "pred": "x^5 - x^4 + x^3 - x^2 + x - 1",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 4903,
+      "seconds": 54.2,
+      "meta": {
+        "subject": "Intermediate Algebra",
+        "level": 2
+      }
+    },
+    {
+      "qid": "test/prealgebra/951.json",
+      "gold": "12",
+      "pred": "12",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 1935,
+      "seconds": 20.9,
+      "meta": {
+        "subject": "Prealgebra",
+        "level": 5
+      }
+    },
+    {
+      "qid": "test/intermediate_algebra/1168.json",
+      "gold": "16",
+      "pred": "16",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 1463,
+      "seconds": 15.7,
+      "meta": {
+        "subject": "Intermediate Algebra",
+        "level": 2
+      }
+    },
+    {
+      "qid": "test/intermediate_algebra/279.json",
+      "gold": "10",
+      "pred": "10",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 9165,
+      "seconds": 105.0,
+      "meta": {
+        "subject": "Intermediate Algebra",
+        "level": 5
+      }
+    },
+    {
+      "qid": "test/number_theory/516.json",
+      "gold": "2516_8",
+      "pred": "2516",
+      "correct": false,
+      "truncated": false,
+      "completion_tokens": 6082,
+      "seconds": 68.6,
+      "meta": {
+        "subject": "Number Theory",
+        "level": 4
+      }
+    },
+    {
+      "qid": "test/prealgebra/192.json",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 550,
+      "seconds": 6.1,
+      "meta": {
+        "subject": "Prealgebra",
+        "level": 1
+      }
+    },
+    {
+      "qid": "test/algebra/1035.json",
+      "gold": "3",
+      "pred": "3",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 1119,
+      "seconds": 12.4,
+      "meta": {
+        "subject": "Algebra",
+        "level": 3
+      }
+    },
+    {
+      "qid": "test/intermediate_algebra/2046.json",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 4904,
+      "seconds": 55.4,
+      "meta": {
+        "subject": "Intermediate Algebra",
+        "level": 2
+      }
+    },
+    {
+      "qid": "test/prealgebra/1924.json",
+      "gold": "2k+2",
+      "pred": "2k + 2",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 911,
+      "seconds": 10.1,
+      "meta": {
+        "subject": "Prealgebra",
+        "level": 2
+      }
+    },
+    {
+      "qid": "test/intermediate_algebra/582.json",
+      "gold": "850",
+      "pred": "850",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 20356,
+      "seconds": 256.2,
+      "meta": {
+        "subject": "Intermediate Algebra",
+        "level": 5
+      }
+    },
+    {
+      "qid": "test/number_theory/914.json",
+      "gold": "9",
+      "pred": "9",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 1186,
+      "seconds": 13.2,
+      "meta": {
+        "subject": "Number Theory",
+        "level": 2
+      }
+    },
+    {
+      "qid": "test/intermediate_algebra/345.json",
+      "gold": "504",
+      "pred": null,
+      "correct": false,
+      "truncated": true,
+      "completion_tokens": 32000,
+      "seconds": 434.4,
+      "meta": {
+        "subject": "Intermediate Algebra",
+        "level": 4
+      }
+    },
+    {
+      "qid": "test/counting_and_probability/23957.json",
+      "gold": "210",
+      "pred": "210",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 1536,
+      "seconds": 17.4,
+      "meta": {
+        "subject": "Counting & Probability",
+        "level": 3
+      }
+    },
+    {
+      "qid": "test/algebra/2058.json",
+      "gold": "13",
+      "pred": "13",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 7394,
+      "seconds": 85.7,
+      "meta": {
+        "subject": "Algebra",
+        "level": 4
+      }
+    },
+    {
+      "qid": "test/intermediate_algebra/1898.json",
+      "gold": "-5",
+      "pred": "-5",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 2861,
+      "seconds": 32.5,
+      "meta": {
+        "subject": "Intermediate Algebra",
+        "level": 3
+      }
+    },
+    {
+      "qid": "test/algebra/2157.json",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 1563,
+      "seconds": 17.8,
+      "meta": {
+        "subject": "Algebra",
+        "level": 2
+      }
+    },
+    {
+      "qid": "test/prealgebra/1733.json",
+      "gold": "-9",
+      "pred": "-9",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 29038,
+      "seconds": 396.2,
+      "meta": {
+        "subject": "Prealgebra",
+        "level": 3
+      }
+    },
+    {
+      "qid": "test/algebra/2232.json",
+      "gold": "-3",
+      "pred": "-3",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 930,
+      "seconds": 10.5,
+      "meta": {
+        "subject": "Algebra",
+        "level": 4
+      }
+    },
+    {
+      "qid": "test/prealgebra/1297.json",
+      "gold": "9",
+      "pred": "9",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 1601,
+      "seconds": 18.1,
+      "meta": {
+        "subject": "Prealgebra",
+        "level": 5
+      }
+    },
+    {
+      "qid": "test/intermediate_algebra/2022.json",
+      "gold": "64",
+      "pred": null,
+      "correct": false,
+      "truncated": true,
+      "completion_tokens": 32000,
+      "seconds": 443.0,
+      "meta": {
+        "subject": "Intermediate Algebra",
+        "level": 5
+      }
+    },
+    {
+      "qid": "test/number_theory/156.json",
+      "gold": "13",
+      "pred": "13",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 3459,
+      "seconds": 39.9,
+      "meta": {
+        "subject": "Number Theory",
+        "level": 4
+      }
+    },
+    {
+      "qid": "test/counting_and_probability/159.json",
+      "gold": "28800",
+      "pred": "28800",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 11709,
+      "seconds": 143.7,
+      "meta": {
+        "subject": "Counting & Probability",
+        "level": 5
+      }
+    },
+    {
+      "qid": "test/algebra/988.json",
+      "gold": "11",
+      "pred": "11",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 1214,
+      "seconds": 13.7,
+      "meta": {
+        "subject": "Algebra",
+        "level": 1
+      }
+    },
+    {
+      "qid": "test/intermediate_algebra/964.json",
+      "gold": "1",
+      "pred": null,
+      "correct": false,
+      "truncated": true,
+      "completion_tokens": 32000,
+      "seconds": 445.1,
+      "meta": {
+        "subject": "Intermediate Algebra",
+        "level": 5
+      }
+    },
+    {
+      "qid": "test/algebra/841.json",
+      "gold": "350",
+      "pred": "350",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 2224,
+      "seconds": 25.6,
+      "meta": {
+        "subject": "Algebra",
+        "level": 1
+      }
+    },
+    {
+      "qid": "test/algebra/351.json",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 2069,
+      "seconds": 24.0,
+      "meta": {
+        "subject": "Algebra",
+        "level": 3
+      }
+    },
+    {
+      "qid": "test/number_theory/598.json",
+      "gold": ".0000672",
+      "pred": "0.0000672",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 5432,
+      "seconds": 64.4,
+      "meta": {
+        "subject": "Number Theory",
+        "level": 3
+      }
+    },
+    {
+      "qid": "test/algebra/1275.json",
+      "gold": "\\frac{\\sqrt{3}}{3}",
+      "pred": "\\frac{\\sqrt{3}}{3}",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 4620,
+      "seconds": 54.6,
+      "meta": {
+        "subject": "Algebra",
+        "level": 3
+      }
+    },
+    {
+      "qid": "test/algebra/1082.json",
+      "gold": "23",
+      "pred": "23",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 9202,
+      "seconds": 114.0,
+      "meta": {
+        "subject": "Algebra",
+        "level": 4
+      }
+    },
+    {
+      "qid": "test/algebra/1214.json",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 854,
+      "seconds": 10.1,
+      "meta": {
+        "subject": "Algebra",
+        "level": 1
+      }
+    },
+    {
+      "qid": "test/number_theory/978.json",
+      "gold": "7",
+      "pred": "7",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 12005,
+      "seconds": 153.7,
+      "meta": {
+        "subject": "Number Theory",
+        "level": 4
+      }
+    },
+    {
+      "qid": "test/geometry/702.json",
+      "gold": "160",
+      "pred": "160",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 21159,
+      "seconds": 289.7,
+      "meta": {
+        "subject": "Geometry",
+        "level": 5
+      }
+    },
+    {
+      "qid": "test/intermediate_algebra/1422.json",
+      "gold": "4",
+      "pred": "4",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 16285,
+      "seconds": 216.0,
+      "meta": {
+        "subject": "Intermediate Algebra",
+        "level": 3
+      }
+    },
+    {
+      "qid": "test/intermediate_algebra/2196.json",
+      "gold": "\\frac{1}{4}",
+      "pred": "\\frac{1}{4}",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 10317,
+      "seconds": 131.5,
+      "meta": {
+        "subject": "Intermediate Algebra",
+        "level": 5
+      }
+    },
+    {
+      "qid": "test/counting_and_probability/765.json",
+      "gold": "110",
+      "pred": "110",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 7719,
+      "seconds": 96.3,
+      "meta": {
+        "subject": "Counting & Probability",
+        "level": 5
+      }
+    },
+    {
+      "qid": "test/prealgebra/1436.json",
+      "gold": "6",
+      "pred": "6",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 2683,
+      "seconds": 32.9,
+      "meta": {
+        "subject": "Prealgebra",
+        "level": 4
+      }
+    },
+    {
+      "qid": "test/prealgebra/2057.json",
+      "gold": "90",
+      "pred": "90",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 1228,
+      "seconds": 14.9,
+      "meta": {
+        "subject": "Prealgebra",
+        "level": 4
+      }
+    },
+    {
+      "qid": "test/intermediate_algebra/1354.json",
+      "gold": "\\frac{1997}{2}",
+      "pred": "\\frac{1997}{2}",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 20969,
+      "seconds": 297.8,
+      "meta": {
+        "subject": "Intermediate Algebra",
+        "level": 5
+      }
+    },
+    {
+      "qid": "test/prealgebra/153.json",
+      "gold": "\\frac 59",
+      "pred": "\\frac{5}{9}",
+      "correct": false,
+      "truncated": false,
+      "completion_tokens": 3796,
+      "seconds": 48.9,
+      "meta": {
+        "subject": "Prealgebra",
+        "level": 4
+      }
+    },
+    {
+      "qid": "test/algebra/694.json",
+      "gold": "16",
+      "pred": "16",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 1535,
+      "seconds": 19.1,
+      "meta": {
+        "subject": "Algebra",
+        "level": 3
+      }
+    },
+    {
+      "qid": "test/geometry/686.json",
+      "gold": "18+2\\pi",
+      "pred": "18 + 2\\pi",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 24524,
+      "seconds": 357.0,
+      "meta": {
+        "subject": "Geometry",
+        "level": 5
+      }
+    },
+    {
+      "qid": "test/prealgebra/1512.json",
+      "gold": "7\\pi",
+      "pred": "7\\pi",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 7003,
+      "seconds": 94.4,
+      "meta": {
+        "subject": "Prealgebra",
+        "level": 5
+      }
+    },
+    {
+      "qid": "test/algebra/1184.json",
+      "gold": "129",
+      "pred": "129",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 2871,
+      "seconds": 38.9,
+      "meta": {
+        "subject": "Algebra",
+        "level": 4
+      }
+    },
+    {
+      "qid": "test/number_theory/631.json",
+      "gold": "36",
+      "pred": "36",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 5233,
+      "seconds": 71.9,
+      "meta": {
+        "subject": "Number Theory",
+        "level": 5
+      }
+    },
+    {
+      "qid": "test/precalculus/1201.json",
+      "gold": "11",
+      "pred": null,
+      "correct": false,
+      "truncated": true,
+      "completion_tokens": 32000,
+      "seconds": 468.0,
+      "meta": {
+        "subject": "Precalculus",
+        "level": 3
+      }
+    },
+    {
+      "qid": "test/prealgebra/1044.json",
+      "gold": "5.4 \\text{ cents}",
+      "pred": "X",
+      "correct": false,
+      "truncated": true,
+      "completion_tokens": 32000,
+      "seconds": 468.0,
+      "meta": {
+        "subject": "Prealgebra",
+        "level": 5
+      }
+    },
+    {
+      "qid": "test/prealgebra/465.json",
+      "gold": "5",
+      "pred": "5",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 12782,
+      "seconds": 188.7,
+      "meta": {
+        "subject": "Prealgebra",
+        "level": 4
+      }
+    },
+    {
+      "qid": "test/geometry/711.json",
+      "gold": "1+2\\sqrt{3}",
+      "pred": "1 + 2\\sqrt{3}",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 29151,
+      "seconds": 429.2,
+      "meta": {
+        "subject": "Geometry",
+        "level": 5
+      }
+    },
+    {
+      "qid": "test/number_theory/203.json",
+      "gold": "14",
+      "pred": "14",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 12376,
+      "seconds": 185.0,
+      "meta": {
+        "subject": "Number Theory",
+        "level": 3
+      }
+    },
+    {
+      "qid": "test/algebra/276.json",
+      "gold": "12",
+      "pred": "12",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 3875,
+      "seconds": 55.3,
+      "meta": {
+        "subject": "Algebra",
+        "level": 2
+      }
+    },
+    {
+      "qid": "test/prealgebra/954.json",
+      "gold": "10",
+      "pred": "10",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 3019,
+      "seconds": 43.4,
+      "meta": {
+        "subject": "Prealgebra",
+        "level": 5
+      }
+    },
+    {
+      "qid": "test/geometry/73.json",
+      "gold": "4",
+      "pred": "4",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 1354,
+      "seconds": 19.4,
+      "meta": {
+        "subject": "Geometry",
+        "level": 2
+      }
+    },
+    {
+      "qid": "test/intermediate_algebra/117.json",
+      "gold": "15",
+      "pred": "15",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 21873,
+      "seconds": 325.0,
+      "meta": {
+        "subject": "Intermediate Algebra",
+        "level": 5
+      }
+    },
+    {
+      "qid": "test/algebra/509.json",
+      "gold": "\\frac{13}{6}",
+      "pred": "13/6",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 3807,
+      "seconds": 56.7,
+      "meta": {
+        "subject": "Algebra",
+        "level": 5
+      }
+    },
+    {
+      "qid": "test/intermediate_algebra/190.json",
+      "gold": "2",
+      "pred": "2",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 11236,
+      "seconds": 172.1,
+      "meta": {
+        "subject": "Intermediate Algebra",
+        "level": 4
+      }
+    },
+    {
+      "qid": "test/number_theory/368.json",
+      "gold": "4343_6",
+      "pred": "4343",
+      "correct": false,
+      "truncated": false,
+      "completion_tokens": 1054,
+      "seconds": 15.3,
+      "meta": {
+        "subject": "Number Theory",
+        "level": 3
+      }
+    },
+    {
+      "qid": "test/counting_and_probability/737.json",
+      "gold": "58,500",
+      "pred": "58500",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 1403,
+      "seconds": 21.0,
+      "meta": {
+        "subject": "Counting & Probability",
+        "level": 2
+      }
+    },
+    {
+      "qid": "test/algebra/1338.json",
+      "gold": "66",
+      "pred": "66",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 4072,
+      "seconds": 63.8,
+      "meta": {
+        "subject": "Algebra",
+        "level": 4
+      }
+    },
+    {
+      "qid": "test/counting_and_probability/238.json",
+      "gold": "10080",
+      "pred": "10080",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 20923,
+      "seconds": 309.3,
+      "meta": {
+        "subject": "Counting & Probability",
+        "level": 4
+      }
+    },
+    {
+      "qid": "test/prealgebra/1353.json",
+      "gold": "4",
+      "pred": "4",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 3038,
+      "seconds": 48.0,
+      "meta": {
+        "subject": "Prealgebra",
+        "level": 5
+      }
+    },
+    {
+      "qid": "test/intermediate_algebra/1407.json",
+      "gold": "6",
+      "pred": "6",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 16311,
+      "seconds": 239.8,
+      "meta": {
+        "subject": "Intermediate Algebra",
+        "level": 4
+      }
+    },
+    {
+      "qid": "test/precalculus/96.json",
+      "gold": "\\frac{7}{4}",
+      "pred": "7/4",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 10231,
+      "seconds": 150.2,
+      "meta": {
+        "subject": "Precalculus",
+        "level": 3
+      }
+    },
+    {
+      "qid": "test/number_theory/109.json",
+      "gold": "4",
+      "pred": "4",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 5329,
+      "seconds": 80.6,
+      "meta": {
+        "subject": "Number Theory",
+        "level": 4
+      }
+    },
+    {
+      "qid": "test/algebra/2264.json",
+      "gold": "1+2i",
+      "pred": "1+2i",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 2501,
+      "seconds": 38.3,
+      "meta": {
+        "subject": "Algebra",
+        "level": 5
+      }
+    },
+    {
+      "qid": "test/number_theory/1185.json",
+      "gold": "6",
+      "pred": "6",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 14926,
+      "seconds": 217.9,
+      "meta": {
+        "subject": "Number Theory",
+        "level": 3
+      }
+    },
+    {
+      "qid": "test/prealgebra/1865.json",
+      "gold": "12",
+      "pred": "12^{\\mathrm{th}} \\text{ grade}",
+      "correct": false,
+      "truncated": false,
+      "completion_tokens": 8044,
+      "seconds": 116.2,
+      "meta": {
+        "subject": "Prealgebra",
+        "level": 4
+      }
+    },
+    {
+      "qid": "test/algebra/1031.json",
+      "gold": "\\frac{11}{2}",
+      "pred": "5.5",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 3920,
+      "seconds": 57.1,
+      "meta": {
+        "subject": "Algebra",
+        "level": 5
+      }
+    },
+    {
+      "qid": "test/algebra/853.json",
+      "gold": "12",
+      "pred": "12",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 9413,
+      "seconds": 134.7,
+      "meta": {
+        "subject": "Algebra",
+        "level": 5
+      }
+    },
+    {
+      "qid": "test/algebra/114.json",
+      "gold": "4",
+      "pred": "4",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 1855,
+      "seconds": 27.7,
+      "meta": {
+        "subject": "Algebra",
+        "level": 1
+      }
+    },
+    {
+      "qid": "test/intermediate_algebra/2146.json",
+      "gold": "406",
+      "pred": "406",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 14657,
+      "seconds": 203.8,
+      "meta": {
+        "subject": "Intermediate Algebra",
+        "level": 4
+      }
+    },
+    {
+      "qid": "test/algebra/2680.json",
+      "gold": "5r^5",
+      "pred": "5r^5",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 1120,
+      "seconds": 15.2,
+      "meta": {
+        "subject": "Algebra",
+        "level": 2
+      }
+    },
+    {
+      "qid": "test/algebra/2391.json",
+      "gold": "10",
+      "pred": "10",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 5590,
+      "seconds": 78.0,
+      "meta": {
+        "subject": "Algebra",
+        "level": 4
+      }
+    },
+    {
+      "qid": "test/algebra/1339.json",
+      "gold": "600",
+      "pred": "600",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 2392,
+      "seconds": 32.6,
+      "meta": {
+        "subject": "Algebra",
+        "level": 5
+      }
+    },
+    {
+      "qid": "test/number_theory/410.json",
+      "gold": ".35625",
+      "pred": "0.35625",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 3018,
+      "seconds": 41.4,
+      "meta": {
+        "subject": "Number Theory",
+        "level": 2
+      }
+    },
+    {
+      "qid": "test/counting_and_probability/731.json",
+      "gold": "\\frac{1}{2}",
+      "pred": null,
+      "correct": false,
+      "truncated": true,
+      "completion_tokens": 32000,
+      "seconds": 409.8,
+      "meta": {
+        "subject": "Counting & Probability",
+        "level": 5
+      }
+    },
+    {
+      "qid": "test/intermediate_algebra/1779.json",
+      "gold": "15",
+      "pred": "15",
+      "correct": true,
+      "truncated": true,
+      "completion_tokens": 32000,
+      "seconds": 409.7,
+      "meta": {
+        "subject": "Intermediate Algebra",
+        "level": 4
+      }
+    },
+    {
+      "qid": "test/prealgebra/996.json",
+      "gold": "9",
+      "pred": "9",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 1558,
+      "seconds": 22.1,
+      "meta": {
+        "subject": "Prealgebra",
+        "level": 1
+      }
+    },
+    {
+      "qid": "test/precalculus/323.json",
+      "gold": "y = 2x + 3",
+      "pred": "y = 2x + 3",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 9763,
+      "seconds": 137.7,
+      "meta": {
+        "subject": "Precalculus",
+        "level": 5
+      }
+    },
+    {
+      "qid": "test/intermediate_algebra/1102.json",
+      "gold": "-2,1",
+      "pred": "-2, 1",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 5442,
+      "seconds": 79.8,
+      "meta": {
+        "subject": "Intermediate Algebra",
+        "level": 1
+      }
+    },
+    {
+      "qid": "test/intermediate_algebra/834.json",
+      "gold": "9",
+      "pred": "9",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 5376,
+      "seconds": 78.9,
+      "meta": {
+        "subject": "Intermediate Algebra",
+        "level": 3
+      }
+    },
+    {
+      "qid": "test/intermediate_algebra/158.json",
+      "gold": "27648",
+      "pred": "27648",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 17297,
+      "seconds": 226.8,
+      "meta": {
+        "subject": "Intermediate Algebra",
+        "level": 5
+      }
+    },
+    {
+      "qid": "test/intermediate_algebra/1279.json",
+      "gold": "\\frac{2}{1005}",
+      "pred": "2/1005",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 29463,
+      "seconds": 367.5,
+      "meta": {
+        "subject": "Intermediate Algebra",
+        "level": 5
+      }
+    },
+    {
+      "qid": "test/precalculus/1252.json",
+      "gold": "1",
+      "pred": "1",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 8354,
+      "seconds": 112.5,
+      "meta": {
+        "subject": "Precalculus",
+        "level": 2
+      }
+    },
+    {
+      "qid": "test/precalculus/1082.json",
+      "gold": "\\frac{8}{15}",
+      "pred": "8/15",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 8917,
+      "seconds": 113.5,
+      "meta": {
+        "subject": "Precalculus",
+        "level": 3
+      }
+    },
+    {
+      "qid": "test/geometry/477.json",
+      "gold": "216",
+      "pred": "216",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 13269,
+      "seconds": 164.8,
+      "meta": {
+        "subject": "Geometry",
+        "level": 3
+      }
+    },
+    {
+      "qid": "test/intermediate_algebra/1350.json",
+      "gold": "14",
+      "pred": null,
+      "correct": false,
+      "truncated": true,
+      "completion_tokens": 32000,
+      "seconds": 368.8,
+      "meta": {
+        "subject": "Intermediate Algebra",
+        "level": 5
+      }
+    },
+    {
+      "qid": "test/intermediate_algebra/1232.json",
+      "gold": "\\frac{5}{13}",
+      "pred": "\\frac{5}{13}",
+      "correct": true,
+      "truncated": false,
+      "completion_tokens": 8097,
+      "seconds": 99.2,
+      "meta": {
+        "subject": "Intermediate Algebra",
+        "level": 3
+      }
+    }
+  ]
+}
