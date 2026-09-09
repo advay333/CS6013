@@ -152,6 +152,101 @@ print("boxed present    :", "\boxed" in txt)
 # Repetition loops or word salad = the recipe damaged the model; record it in
 # EXPERIMENT_LOG.md before changing anything.
 
+# ================================================================
+# OFFICIAL EVAL (optional) - run AFTER cell 10 (decompress).
+#
+# READ THIS FIRST. Two hard facts about running the real harness on Kaggle:
+#
+# 1. WE RESTORE TO BF16, AND T4 IS sm_75, WHICH HAS NO BF16.
+#    vLLM will refuse `--dtype auto` on a bf16 checkpoint here with
+#    "Bfloat16 is only supported on GPUs with compute capability of at
+#    least 8.0". You MUST pass `--dtype half` on Kaggle. This is a T4
+#    limitation only - the graders' GPUs run bf16 natively, and they use
+#    `--dtype auto`, so this override is for local proxying ONLY. It also
+#    means your Kaggle numbers are fp16 numbers, not bf16 numbers.
+#
+# 2. THIS IS SLOW. max_new_tokens is 32000 at temperature 1.0 on a T4.
+#    Budget 20-45 min for ONE question. Keep `limit` at 1-3 and treat this
+#    as a PLUMBING CHECK - proof the checkpoint serves under vLLM at all -
+#    not as a measurement. The leaderboard is the real measurement.
+#
+# Installing vLLM reinstalls torch (~2.5 GB). Do it AFTER decompression, in
+# this order, so it cannot disturb the run that produced the checkpoint.
+# ================================================================
+
+# ---------------------------------------------------------------- cell 12: install vLLM
+!pip install -q vllm
+import vllm, torch
+print("vllm", vllm.__version__, "| torch", torch.__version__,
+      "| capability", torch.cuda.get_device_capability())
+# If capability is (7, 5) you are on T4 -> --dtype half is mandatory below.
+
+# ---------------------------------------------------------------- cell 13: eval repo + dataset
+!git clone -q https://github.com/lavinianongbri/cs6013.git /kaggle/temp/evalrepo
+!ls /kaggle/temp/evalrepo/evaluation
+# The harness calls load_dataset(dataset_path, split="train") and expects the
+# columns: Question, Correct Answer, Incorrect Answer 1..3, Subdomain.
+# Idavidrein/gpqa is gated - accept its terms on HF while logged in, or point
+# dataset_path at any mirror carrying those exact columns.
+
+# ---------------------------------------------------------------- cell 14: serve the model
+# Popen, not `!` - a `!` cell would block forever on a server process.
+import subprocess, time, os, requests
+
+os.makedirs("/kaggle/temp/logs", exist_ok=True)
+log = open("/kaggle/temp/logs/vllm.log", "w")
+server = subprocess.Popen([
+    "python", "-m", "vllm.entrypoints.openai.api_server",
+    "--model", RESTORED,
+    "--served-model-name", "Qwen/Qwen3.5-4B",   # MUST match model_name in config.yaml
+    "--tensor-parallel-size", "1",
+    "--dtype", "half",                # <-- T4 override; graders use auto
+    "--max-model-len", "8192",        # 33000 will likely OOM the KV cache on a
+                                      # single T4. Raise once 8192 works.
+    "--gpu-memory-utilization", "0.90",
+    "--port", "8000",
+], stdout=log, stderr=subprocess.STDOUT)
+
+for i in range(120):                  # up to ~20 min for first load
+    try:
+        if requests.get("http://localhost:8000/health", timeout=2).status_code == 200:
+            print(f"server up after ~{i * 10}s"); break
+    except Exception:
+        pass
+    if server.poll() is not None:
+        print("SERVER DIED - last 40 log lines:")
+        print("".join(open("/kaggle/temp/logs/vllm.log").readlines()[-40:]))
+        break
+    time.sleep(10)
+else:
+    print("timed out; check /kaggle/temp/logs/vllm.log")
+
+# ---------------------------------------------------------------- cell 15: point the config at our server
+import yaml, pathlib
+cfgp = pathlib.Path("/kaggle/temp/evalrepo/evaluation/configs/config.yaml")
+cfg = yaml.safe_load(cfgp.read_text())
+cfg["dataset_path"] = "Idavidrein/gpqa"     # or a mirror with the same columns
+cfg["limit"] = 1                            # PLUMBING CHECK. Raise only if you
+                                            # have the GPU hours to spend.
+cfg["output"] = "/kaggle/working/eval_week04_c40.json"
+cfg["max_new_tokens"] = 8192                # must be <= --max-model-len above
+cfgp.write_text(yaml.safe_dump(cfg, sort_keys=False))
+print(yaml.safe_dump(cfg, sort_keys=False)[:600])
+
+# ---------------------------------------------------------------- cell 16: run it
+!cd /kaggle/temp/evalrepo/evaluation && python run_eval.py --config configs/config.yaml
+
+# ---------------------------------------------------------------- cell 17: read the result
+import json
+r = json.load(open("/kaggle/working/eval_week04_c40.json"))
+print(json.dumps({k: v for k, v in r.items() if k != "predictions"}, indent=2)[:1500])
+# accuracy AND parse_rate both matter. parse_rate moves earlier than accuracy
+# under quantisation damage - treat it as the primary iteration signal.
+
+# ---------------------------------------------------------------- cell 18: stop the server
+server.terminate(); server.wait(timeout=60)
+print("server stopped")
+
 # ---------------------------------------------------------------- cell 12: free the big one
 # The restored model is regenerable from the compressed checkpoint in minutes.
 !rm -rf {RESTORED} && df -h /kaggle/temp | tail -1

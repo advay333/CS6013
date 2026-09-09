@@ -1,0 +1,66 @@
+{
+  "name": "w3mixed_placeholder",
+  "target_pct": 20,
+  "note": "PLACEHOLDER for the 20% target (3.20 bits/param budget over language params). Uniform int3 g128 costs 3.148 b/w = 19.7%, which fits with almost no margin. Replace with a sensitivity-driven mixed allocation once the GPTQ Hessian sweep has run.",
+  "keep_below": 131072,
+  "default": {
+    "kind": "int",
+    "bits": 3,
+    "group_size": 128
+  },
+  "rules": [
+    {
+      "match": "*linear_attn.A_log",
+      "scheme": {
+        "kind": "keep"
+      }
+    },
+    {
+      "match": "*linear_attn.dt_bias",
+      "scheme": {
+        "kind": "keep"
+      }
+    },
+    {
+      "match": "*linear_attn.in_proj_a.weight",
+      "scheme": {
+        "kind": "keep"
+      }
+    },
+    {
+      "match": "*linear_attn.in_proj_b.weight",
+      "scheme": {
+        "kind": "keep"
+      }
+    },
+    {
+      "match": "*linear_attn.conv1d.weight",
+      "scheme": {
+        "kind": "keep"
+      }
+    },
+    {
+      "match": "*norm.weight",
+      "scheme": {
+        "kind": "keep"
+      }
+    },
+    {
+      "match": "*embed_tokens.weight",
+      "scheme": {
+        "kind": "int",
+        "bits": 3,
+        "group_size": 256
+      }
+    },
+    {
+      "match": "*lm_head.weight",
+      "scheme": {
+        "kind": "int",
+        "bits": 3,
+        "group_size": 256
+      }
+    }
+  ],
+  "control_note": "DeltaNet control parameters (decay A_log, timestep dt_bias, the a/b gate projections, the causal conv and all norms) are pinned to fp16 BY NAME. They are 0.11% of the model, but the recurrent state is multiplied by the decay once per token, so error there compounds geometrically over a 32K thinking chain while error in the content projections only averages. Never let a bit-allocation sweep touch these."
+}

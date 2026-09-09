@@ -177,3 +177,65 @@ It is the first place to look when moving to the 20% and 10% targets.
   tokens into an evaluation.
 - RISK ACCEPTED: if the graders enforce the fp16 wording literally, this is a
   requirements violation. Worth confirming with the TAs before the form goes in.
+
+## Week 05 (from 2026-09-09)
+
+Platform moved from Kaggle (2x T4, sm_75) to MoLab (RTX PRO 6000 Blackwell
+Server Edition, ~96 GB, sm_120). Consequences: bf16 is native so `--dtype auto`
+serves our restore with no override, and 96 GB holds the model plus a full 33K
+KV cache, so the REAL evaluation configuration is affordable rather than a
+proxy. Note sm_120 needs CUDA 12.8+ wheels while the submitted pyproject.toml
+declares CUDA 12.6 as the spec requires - that mismatch is intentional.
+
+Week04 (40%, RTN, 34.31%) scored **1.6/10** on the leaderboard. The grading
+breakdown is not published, so we cannot decompose that into size and quality.
+
+### Built
+- `evaluation/math_common.py` + `evaluation/run_math_eval.py`: maths evaluation
+  against a vLLM OpenAI endpoint, using the official sampling parameters
+  verbatim (temp 1.0, top_p 0.95, top_k 20, min_p 0, presence_penalty 1.5,
+  repetition_penalty 1.0, seed 42, thinking enabled). GSM8K and MATH-500.
+  Reports accuracy, parse_rate, truncation_rate and accuracy_given_parsed.
+- `tests/test_math_grading.py`: 36 assertions over boxed extraction and answer
+  equivalence. A grader bug is indistinguishable from a damaged model in the
+  accuracy column, so this gates every eval number.
+- Answer equivalence does NOT use `sympy.parsing.latex`, which needs the antlr4
+  runtime that is usually absent. A small LaTeX-to-sympy converter handles
+  nested backslash-frac, backslash-sqrt and braced exponents instead.
+
+### Finding: the Gated-DeltaNet control parameters were already safe
+Per-tensor parameter census of the language model (4,326,350,848 params):
+
+| group | params | share |
+|---|---|---|
+| mlp gate/up/down | 2,264,924,160 | 52.35% |
+| embed_tokens (tied) | 635,699,200 | 14.69% |
+| linear_attn in_proj_qkv / in_proj_z / out_proj | 1,006,632,960 | 23.27% |
+| self_attn q/k/v/o | 293,601,280 | 6.78% |
+| **DeltaNet control: in_proj_a, in_proj_b, conv1d, A_log, dt_bias, norms** | **4,806,656** | **0.11%** |
+
+In state-space models the decay and gating parameters are the fragile ones, and
+damaging them destroys long-range state - exactly what a 32K thinking chain
+would expose. They cost 0.11% of the model to keep in fp16, and our
+`keep_below` threshold plus the conv1d last-dim rule already kept every one of
+them. So the Week04 damage is NOT there: it is the ~30% of parameters sitting
+at int4 RTN with 0.10 relative error. That is what GPTQ has to win back.
+
+### Finding: the 20% target has no headroom under uniform int3
+Predicted from the remote headers: uniform int3 g128 with int3 g256 embedding
+lands at **19.70%, 3.152 bits/param** - inside the 20% ceiling but outside our
+1% safety margin, so the budget assertion aborts it. Confirms the 20% target
+needs sensitivity-driven mixed precision, not a uniform bit width.
+
+### Plan
+1. Baseline eval on MoLab (uncompressed Qwen3.5-4B). Never measured. Without it
+   no quality number in this project is interpretable.
+2. Same eval on the Week04 RTN checkpoint - the gap is the quality budget.
+3. GPTQ with maths-heavy calibration, plus AWQ-style activation scaling.
+4. Recipes: 40% spends the 457 MiB of unused headroom; 20% uses a mixed
+   allocation driven by the Hessian diagonal.
+
+Track decision: one Track-2-safe artifact serves both tracks, so unstructured
+SparseGPT/Wanda is off the table. 2:4 semi-structured was considered and
+rejected on arithmetic - its index metadata costs ~1 bit/weight, putting 2:4
+plus int4 at ~3 b/w, no better than plain int3 while adding structured damage.
