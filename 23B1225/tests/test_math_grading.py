@@ -12,7 +12,8 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "evaluation"))
+# 23B1225/ on the path so the package-style import below resolves from any cwd.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from evaluation.math_common import (  # noqa: E402
     answers_equal, extract_boxed_answer, gsm8k_gold, summarise,
