@@ -1,3 +1,5 @@
 .venv
 __pycache__/
 *.pyc
+restored_w04/
+ckpt_w04_compressed/
