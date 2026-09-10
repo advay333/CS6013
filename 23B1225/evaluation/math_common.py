@@ -167,11 +167,55 @@ def answers_equal(pred, gold) -> bool:
 
 # --------------------------------------------------------------- datasets
 
-def load_examples(name: str, limit: int | None = None, seed: int = 42) -> list[Example]:
+# Candidate HF ids per benchmark, tried in order. Mirrors move and get gated,
+# so a single hard-coded id is a liability.
+_AIME_IDS = {
+    "aime24": ["HuggingFaceH4/aime_2024", "Maxwell-Jia/AIME_2024",
+               "AI-MO/aimo-validation-aime"],
+    "aime25": ["opencompass/AIME2025", "yentinglin/aime_2025",
+               "MathArena/aime_2025"],
+}
+_QCOLS = ("problem", "question", "Problem", "Question", "prompt")
+_ACOLS = ("answer", "Answer", "solution", "Solution", "expected_answer")
+
+
+def _first_col(colnames, candidates):
+    for c in candidates:
+        if c in colnames:
+            return c
+    return None
+
+
+def _load_any(ids, split="test"):
+    """Try each candidate id until one loads. Report which one won."""
+    from datasets import load_dataset
+
+    last = None
+    for ident in ids:
+        for sp in (split, "train"):
+            try:
+                ds = load_dataset(ident, split=sp)
+                print(f"[data] loaded {ident} split={sp} n={len(ds)} "
+                      f"cols={ds.column_names}")
+                return ds
+            except Exception as exc:  # noqa: BLE001 - try the next mirror
+                last = exc
+    raise RuntimeError(f"none of {ids} could be loaded; last error: {last}")
+
+
+def load_examples(name: str, limit: int | None = None, seed: int = 42,
+                  min_level: int | None = None,
+                  max_level: int | None = None) -> list[Example]:
     """Load a maths benchmark into a uniform shape.
 
-    `name` is 'gsm8k', 'math500', or any HF dataset id exposing
-    'problem'/'question' plus 'answer'.
+    `name`: 'gsm8k', 'math500', 'math500_hard', 'aime24', 'aime25', or any HF
+    dataset id exposing a problem column and an answer column.
+
+    `min_level` / `max_level` filter MATH-500 by its difficulty label. This
+    matters: measured on the Week04 RTN checkpoint, levels 1-3 showed almost no
+    degradation (0.953 -> 0.907, parse rate flat) while levels 4-5 carried the
+    entire signal (0.842 -> 0.667, parse 0.912 -> 0.737). Evaluating on easy
+    problems burns GPU time to measure nothing.
     """
     from datasets import load_dataset
 
@@ -179,15 +223,35 @@ def load_examples(name: str, limit: int | None = None, seed: int = 42) -> list[E
         ds = load_dataset("openai/gsm8k", "main", split="test")
         rows = [(str(i), r["question"], gsm8k_gold(r["answer"]), {})
                 for i, r in enumerate(ds)]
-    elif name == "math500":
+    elif name in ("math500", "math500_hard"):
+        if name == "math500_hard" and min_level is None:
+            min_level = 4
         ds = load_dataset("HuggingFaceH4/MATH-500", split="test")
         rows = [(str(r.get("unique_id", i)), r["problem"], str(r["answer"]),
                  {"subject": r.get("subject"), "level": r.get("level")})
                 for i, r in enumerate(ds)]
+    elif name in _AIME_IDS:
+        ds = _load_any(_AIME_IDS[name])
+        qc = _first_col(ds.column_names, _QCOLS)
+        ac = _first_col(ds.column_names, _ACOLS)
+        if not qc or not ac:
+            raise RuntimeError(f"{name}: cannot find problem/answer columns in "
+                               f"{ds.column_names}")
+        rows = [(str(r.get("id", i)), r[qc], str(r[ac]), {"level": 5, "subject": name})
+                for i, r in enumerate(ds)]
     else:
         ds = load_dataset(name, split="test")
-        qcol = "problem" if "problem" in ds.column_names else "question"
-        rows = [(str(i), r[qcol], str(r["answer"]), {}) for i, r in enumerate(ds)]
+        qc = _first_col(ds.column_names, _QCOLS) or "problem"
+        ac = _first_col(ds.column_names, _ACOLS) or "answer"
+        rows = [(str(i), r[qc], str(r[ac]), {}) for i, r in enumerate(ds)]
+
+    if min_level is not None or max_level is not None:
+        lo = min_level if min_level is not None else -10**9
+        hi = max_level if max_level is not None else 10**9
+        before = len(rows)
+        rows = [r for r in rows if r[3].get("level") is not None
+                and lo <= r[3]["level"] <= hi]
+        print(f"[data] level filter [{lo},{hi}]: {before} -> {len(rows)} examples")
 
     if limit and limit < len(rows):
         import random

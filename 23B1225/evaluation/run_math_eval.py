@@ -97,7 +97,8 @@ async def one(client, sem, ex, args, idx, total):
 async def run(args) -> dict:
     from openai import AsyncOpenAI
 
-    examples = load_examples(args.dataset, limit=args.limit, seed=args.seed)
+    examples = load_examples(args.dataset, limit=args.limit, seed=args.seed,
+                             min_level=args.min_level, max_level=args.max_level)
     print(f"dataset {args.dataset}: {len(examples)} examples, "
           f"concurrency {args.concurrency}, cap {args.max_new_tokens} tokens")
 
@@ -112,6 +113,8 @@ async def run(args) -> dict:
 
     summary = summarise(list(records))
     summary["dataset"] = args.dataset
+    summary["min_level"] = args.min_level
+    summary["max_level"] = args.max_level
     summary["model"] = args.model
     summary["max_new_tokens"] = args.max_new_tokens
     summary["wall_clock_s"] = round(elapsed, 1)
@@ -146,6 +149,11 @@ def main():
     ap.add_argument("--concurrency", type=int, default=8)
     ap.add_argument("--timeout", type=float, default=7200)
     ap.add_argument("--seed", type=int, default=42, help="example-sampling seed")
+    ap.add_argument("--min-level", type=int, default=None,
+                    help="MATH-500 difficulty floor. Levels 1-3 showed no "
+                         "measurable degradation under RTN int4; the signal "
+                         "lives at 4-5.")
+    ap.add_argument("--max-level", type=int, default=None)
     ap.add_argument("--output", default=None)
     ap.add_argument("--save-text", action="store_true",
                     help="store full generations (large, but the only way to "
@@ -155,7 +163,8 @@ def main():
     args = ap.parse_args()
 
     if args.dry_run:
-        exs = load_examples(args.dataset, limit=min(args.limit, 3), seed=args.seed)
+        exs = load_examples(args.dataset, limit=min(args.limit, 3), seed=args.seed,
+                            min_level=args.min_level, max_level=args.max_level)
         for e in exs:
             print(f"--- qid={e.qid} gold={e.gold!r} meta={e.meta}")
             print(e.prompt[:600])

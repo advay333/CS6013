@@ -239,3 +239,82 @@ Track decision: one Track-2-safe artifact serves both tracks, so unstructured
 SparseGPT/Wanda is off the table. 2:4 semi-structured was considered and
 rejected on arithmetic - its index metadata costs ~1 bit/weight, putting 2:4
 plus int4 at ~3 b/w, no better than plain int3 while adding structured damage.
+
+### 2026-09-10 - BASELINE MEASURED AT LAST, and the failure mode identified
+
+First quality denominator in the project. MoLab, RTX PRO 6000 Blackwell, vLLM
+0.29.0, official sampling verbatim, full 32000-token budget, n=100 each.
+
+| run | acc | parse | acc given parsed | trunc | mean tok |
+|---|---|---|---|---|---|
+| baseline GSM8K | 0.930 | 1.000 | 0.930 | 0.000 | 2178 |
+| rtn40 GSM8K | 0.920 | 1.000 | 0.920 | 0.000 | 2493 |
+| baseline MATH-500 | 0.890 | 0.940 | 0.947 | 0.080 | 9132 |
+| rtn40 MATH-500 | 0.770 | 0.840 | 0.917 | 0.160 | 11595 |
+
+**The compressed model has not forgotten how to do maths. It has forgotten how
+to stop.**
+
+Decomposition of the 12-point MATH-500 drop:
+- 9.2 points from termination / parse failure
+- 2.8 points from actual reasoning degradation
+
+`accuracy | parsed` moved only 0.947 -> 0.917. When the model produces an
+answer at all, it is nearly as accurate as the uncompressed model. What it
+stops doing is emitting a final answer.
+
+**All 16 unparsed rtn40 completions used exactly 32000 tokens.** Not most - all
+sixteen, to the token. They are not wrong, they are unterminated.
+
+Paired statistics (both runs cover identical questions, so pairing is valid and
+much stronger than independent-sample intervals):
+- 12 questions flipped correct -> wrong, ZERO flipped wrong -> correct.
+- McNemar exact two-sided p = 0.000488 (accuracy), 0.006348 (parse).
+- The naive independent-sample interval was +-10.3 points and looked
+  inconclusive. It was the wrong test.
+
+Damage is concentrated entirely in the hard tail:
+
+| level | n | base | rtn40 | base parse | rtn40 parse | base tok | rtn40 tok |
+|---|---|---|---|---|---|---|---|
+| 1 | 8 | 1.00 | 1.00 | 1.00 | 1.00 | 1991 | 1594 |
+| 2 | 16 | 1.00 | 0.94 | 1.00 | 1.00 | 3038 | 3539 |
+| 3 | 19 | 0.89 | 0.84 | 0.95 | 0.95 | 9048 | 10303 |
+| 4 | 22 | 0.82 | 0.64 | 0.95 | 0.73 | 9713 | 15313 |
+| 5 | 35 | 0.86 | 0.69 | 0.89 | 0.74 | 13230 | 15930 |
+
+Levels 1-3 carry no usable signal. Level 4 token count rises 58%.
+
+GSM8K is saturated: 0.930 vs 0.920, parse rate 1.000 for both, zero
+truncation. It cannot discriminate between recipes and should not be used to.
+
+Caveat worth stating: our MATH-500 score of 0.770 sits nowhere near the 1.6/10
+leaderboard result for the same checkpoint. Either the hidden set is far
+harder, or the leaderboard blends size with quality, or its questions are
+multiple choice like the shipped GPQA sample. We cannot tell, so the eval is
+being made harder rather than assumed representative.
+
+### Built 2026-09-10
+- `evaluation/compare_runs.py`: paired comparison - McNemar exact test, the
+  termination/reasoning decomposition, and a per-level breakdown. Reproduces
+  the analysis above from two result files.
+- `--min-level` / `--max-level` and a `math500_hard` dataset (levels 4-5, 262
+  problems available), plus `aime24`/`aime25` loaders with mirror fallback.
+
+### Candidate 40% recipe, priced before any GPU time
+Week04 shipped at 34.31% against a 40% ceiling - 457 MiB bought and never
+spent. Sweep over the remaining headroom:
+
+| recipe | ratio | margin |
+|---|---|---|
+| Week04 as shipped (g128) | 34.21% | 5.79 |
+| g64 only | 34.87% | 5.13 |
+| g128 + in_proj_qkv int8 | 37.14% | 2.86 |
+| **g64 + in_proj_qkv int8** | **37.68%** | **2.32** |
+| g128 + qkv, out_proj int8 | 38.61% | 1.39 |
+| g64 + qkv, out_proj int8 | 39.09% | 0.91 (trips assertion) |
+| g128 + qkv, out_proj, z int8 | 40.07% | OVER |
+
+Chose `w4g64_mixed` at 37.68%. Group size 64 helps every int4 tensor cheaply;
+in_proj_qkv is the largest Gated-DeltaNet content tensor and sits on the
+long-range state path where termination failures are most likely to originate.
