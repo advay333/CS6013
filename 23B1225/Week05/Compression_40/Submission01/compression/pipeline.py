@@ -63,15 +63,47 @@ def _copy_assets(source: str, out: Path, model) -> None:
 @torch.no_grad()
 def compress(model_name: str, checkpoint_path: str | None, output_path: str,
              config: dict, device: str = "cuda",
-             target_pct: float | None = None) -> dict:
+             target_pct: float | None = None,
+             calibration: str | None = None,
+             calib_samples: int = 128, calib_seqlen: int = 4096) -> dict:
     source = checkpoint_path if checkpoint_path and Path(checkpoint_path).exists() \
         else model_name
     print(f"[compress] source          : {source}")
     print(f"[compress] recipe          : {config.get('name')}")
     print(f"[compress] device          : {device}")
+    print(f"[compress] calibration     : {calibration or 'none (RTN)'}")
 
     cfg = load_config(source)
     model, class_name = load_model(source, cfg, dtype=torch.float16)
+
+    # --- optional GPTQ pass, BEFORE the state-dict walk.
+    # It mutates the model in place, so the walk below must consume its output
+    # rather than re-quantising. Failure here falls back to RTN rather than
+    # losing the run: a worse recipe still produces a valid submission.
+    precomputed: dict[str, dict] = {}
+    gptq_used = 0
+    if calibration:
+        from .calibration import build_batches, load_traces
+        from .sequential import quantize_sequential
+        from transformers import AutoTokenizer
+
+        try:
+            tok = AutoTokenizer.from_pretrained(source, trust_remote_code=True)
+            texts = load_traces(calibration)
+            batches = build_batches(tok, texts, n_samples=calib_samples,
+                                    seq_len=calib_seqlen)
+            model = model.to(device) if device.startswith("cuda") else model
+            precomputed = quantize_sequential(model, batches, config, device=device)
+        except Exception as exc:  # noqa: BLE001
+            print(f"[compress] !! GPTQ pass FAILED: {type(exc).__name__}: {exc}")
+            print("[compress] !! falling back to RTN for every tensor")
+            precomputed = {}
+        finally:
+            model = model.cpu()
+            gc.collect()
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()
+
     sd = model.state_dict()
 
     split = classify(sd)
@@ -104,11 +136,20 @@ def compress(model_name: str, checkpoint_path: str | None, output_path: str,
                        keep.numel() * keep.element_size(), vision=vision)
             continue
 
-        w = t.detach().to(device=device, dtype=torch.float16)
-        store = rtn_quantize(w, scheme.bits, scheme.group_size)
-        del w
-        if device.startswith("cuda"):
-            torch.cuda.empty_cache()
+        # GPTQ, when enabled, has already quantised this tensor using real
+        # activations. Reusing that result is not an optimisation - the
+        # sequential pass wrote DEQUANTISED weights back into the model so
+        # later layers would calibrate against the compressed model, so
+        # re-quantising `t` here would quantise an already-quantised tensor.
+        if name in precomputed:
+            store = precomputed[name]
+            gptq_used += 1
+        else:
+            w = t.detach().to(device=device, dtype=torch.float16)
+            store = rtn_quantize(w, scheme.bits, scheme.group_size)
+            del w
+            if device.startswith("cuda"):
+                torch.cuda.empty_cache()
 
         for key in ("qweight", "scales", "zeros"):
             tensors[f"{name}::{key}"] = store[key]
@@ -121,6 +162,10 @@ def compress(model_name: str, checkpoint_path: str | None, output_path: str,
         }
         budget.add(name, t.numel(), scheme.label(), storage_bytes(store))
 
+    if calibration:
+        print(f"[compress] GPTQ supplied {gptq_used} tensors; "
+              f"{len(precomputed) - gptq_used} precomputed tensors went unused "
+              f"(expected 0)")
     print(budget.report())
     if target_pct is not None:
         budget.assert_under(target_pct)
@@ -131,6 +176,12 @@ def compress(model_name: str, checkpoint_path: str | None, output_path: str,
         "model_class": class_name,
         "recipe": config,
         "meta": meta,
+        "quantiser": {
+            "gptq_tensors": gptq_used,
+            "calibration": calibration,
+            "calib_samples": calib_samples if calibration else None,
+            "calib_seqlen": calib_seqlen if calibration else None,
+        },
         "stats": {
             "baseline_language_bytes": budget.baseline_bytes,
             "compressed_language_bytes": budget.total_bytes,

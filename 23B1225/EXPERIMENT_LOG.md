@@ -318,3 +318,82 @@ spent. Sweep over the remaining headroom:
 Chose `w4g64_mixed` at 37.68%. Group size 64 helps every int4 tensor cheaply;
 in_proj_qkv is the largest Gated-DeltaNet content tensor and sits on the
 long-range state path where termination failures are most likely to originate.
+
+### 2026-09-12 - harder eval, and the MECHANISM behind the termination failure
+
+Protocol: MATH-500 levels 4-5 (n=200) and AIME 2024 (n=30), official sampling,
+32000-token budget, paired against the uncompressed baseline.
+
+| benchmark | metric | baseline | rtn40 | delta |
+|---|---|---|---|---|
+| MATH-500 L4-5 | accuracy | 0.875 | 0.765 | -0.110 |
+| | parse_rate | 0.930 | 0.820 | -0.110 |
+| | **accuracy given parsed** | **0.941** | **0.933** | **-0.008** |
+| | truncation | 0.085 | 0.205 | +0.120 |
+| | mean tokens | 11370 | 15678 | +38% |
+| AIME 2024 | accuracy | 0.667 | 0.233 | -0.433 |
+| | parse_rate | 0.667 | 0.233 | -0.433 |
+| | **accuracy given parsed** | **1.000** | **1.000** | **0.000** |
+| | truncation | 0.400 | 0.767 | +0.367 |
+
+Decomposition: MATH-hard loses 0.103 to termination and 0.007 to reasoning.
+AIME loses 0.433 to termination and EXACTLY ZERO to reasoning. McNemar
+p = 0.000010 and 0.000244. All 36 and all 23 unparsed completions were
+truncations.
+
+On AIME every single parsed answer is correct in BOTH models. The compressed
+model's reasoning is not measurably damaged. It answers less often.
+
+GSM8K smoke (n=20): 0.950 vs 0.900, parse 1.000 both, zero truncation.
+Confirms it carries no signal and should stay a smoke check.
+
+**MECHANISM - and it is not what we assumed.**
+
+We expected repetition loops. Measured 12-gram repeat rate over the tail of
+every truncated generation:
+
+| run | truncated | mean repeat rate | degenerate (>0.25) |
+|---|---|---|---|
+| baseline MATH-hard | 17 | 0.004 | 0/17 |
+| rtn40 MATH-hard | 41 | 0.002 | 0/41 |
+| baseline AIME | 12 | 0.000 | 0/12 |
+| rtn40 AIME | 23 | 0.088 | 2/23 |
+
+Only 2 of 23 truncated AIME generations are genuine loops. MATH-hard shows
+none at all. The model is NOT looping - it is reasoning at greater length and
+running out of budget.
+
+What it spends the extra tokens on, per 10K generated tokens:
+
+| marker | MATH-hard base -> rtn40 | AIME base -> rtn40 |
+|---|---|---|
+| "Wait" | 23.7 -> 36.0 (1.52x) | 31.3 -> 78.6 (2.51x) |
+| "But wait" | 0.5 -> 0.9 (1.88x) | 0.7 -> 1.3 (1.90x) |
+| "Actually" | 2.5 -> 3.1 (1.22x) | 2.9 -> 4.1 (1.40x) |
+| "Alternatively" | 0.5 -> 0.5 (0.90x) | 0.2 -> 0.2 (1.21x) |
+| "again" | 3.1 -> 3.2 (1.01x) | 2.6 -> 2.2 (0.87x) |
+
+Self-interruption markers rise sharply; every other discourse marker is flat.
+Even on generations that DO finish, mean tokens rise 9454 -> 11470 (+21%).
+
+The causal chain, end to end:
+  quantisation noise -> lower per-step confidence -> more self-interruption
+  ("Wait" 1.5-2.5x) -> ~38% more tokens -> overruns the 32K budget ->
+  truncation -> no oxed -> parse failure -> the entire measured accuracy loss.
+
+In the extreme the hesitation degenerates: the worst AIME case emitted
+"Wait." 988 times consecutively to the token cap. That is the tail of the same
+distribution, not a separate failure mode.
+
+### Consequence for the technique
+GPTQ's layer-wise reconstruction objective is the right proxy after all:
+reducing weight error reduces logit noise reduces hesitation. But two things
+change:
+1. Hesitation density and mean token count are now first-class metrics. They
+   are visible in a handful of SHORT generations, so recipe iteration no longer
+   needs 45-minute 32K runs.
+2. Calibration traces should be not merely terminating but CONFIDENT - low
+   "Wait" density. Self-distil from the uncompressed model and filter on it.
+
+Added to `math_common.summarise`: `per10k_*` hesitation markers,
+`mean_repetition_rate`, `degenerate_loop_count`.

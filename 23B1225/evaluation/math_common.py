@@ -268,10 +268,61 @@ def load_examples(name: str, limit: int | None = None, seed: int = 42,
 
 # ----------------------------------------------------------------- metrics
 
+# Self-interruption markers. Measured on the Week04 checkpoint, "Wait" density
+# rose 1.52x on MATH-500 levels 4-5 and 2.51x on AIME versus the uncompressed
+# model, while "Alternatively", "again" and "recheck" barely moved. The
+# compressed model is not reasoning differently in kind - it hesitates more,
+# which inflates token count ~38%, which overruns the 32K budget, which shows
+# up as truncation and then as lost accuracy.
+HESITATION_MARKERS = ("Wait", "But wait", "Actually", "Alternatively",
+                      "Hmm", "recheck")
+
+
+def hesitation_stats(records: list[dict]) -> dict:
+    """Markers per 10K generated tokens. Requires --save-text.
+
+    This is the EARLIEST and CHEAPEST signal of quantisation damage we have.
+    It is visible in a few short generations, long before parse_rate moves and
+    without paying for 32K-token runs.
+    """
+    import re
+
+    texts = [r["text"] for r in records if r.get("text")]
+    if not texts:
+        return {}
+    total_tok = sum(r.get("completion_tokens", 0) for r in records if r.get("text"))
+    if total_tok <= 0:
+        return {}
+    out = {}
+    for m in HESITATION_MARKERS:
+        hits = sum(len(re.findall(re.escape(m), t)) for t in texts)
+        out[f"per10k_{m.replace(' ', '_')}"] = 10000.0 * hits / total_tok
+    return out
+
+
+def repetition_rate(text: str, n: int = 12, tail_chars: int = 6000) -> float:
+    """Fraction of tail n-grams that are repeats. Detects degenerate loops.
+
+    Note: on the measured data only 2 of 23 truncated AIME generations were
+    genuine loops (rate > 0.25). Most truncations are verbose-but-coherent, so do
+    not assume looping without checking this.
+    """
+    import re
+    from collections import Counter
+
+    words = re.findall(r"\S+", (text or "")[-tail_chars:])
+    if len(words) < n + 20:
+        return 0.0
+    grams = [" ".join(words[i:i + n]) for i in range(len(words) - n + 1)]
+    c = Counter(grams)
+    return sum(v - 1 for v in c.values() if v > 1) / len(grams)
+
+
 def summarise(records: list[dict]) -> dict:
     n = len(records) or 1
     parsed = [r for r in records if r.get("pred") is not None]
-    return {
+    withtext = [r for r in records if r.get("text")]
+    out = {
         "n": len(records),
         "accuracy": sum(bool(r["correct"]) for r in records) / n,
         "parse_rate": len(parsed) / n,
@@ -281,3 +332,9 @@ def summarise(records: list[dict]) -> dict:
         "mean_completion_tokens": (
             sum(r.get("completion_tokens", 0) for r in records) / n),
     }
+    if withtext:
+        loops = [repetition_rate(r["text"]) for r in withtext]
+        out["mean_repetition_rate"] = sum(loops) / len(loops)
+        out["degenerate_loop_count"] = sum(1 for x in loops if x > 0.25)
+    out.update(hesitation_stats(records))
+    return out
