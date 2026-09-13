@@ -7,10 +7,12 @@
 
 `--checkpoint_path` is the compressed checkpoint directory produced by
 `compress.py` (or downloaded from the submitted Hugging Face repo).
-`--output_path` receives a full bf16 HF checkpoint, ready to serve with vLLM.
-bf16 matches the base model's native dtype; the harness serves with `--dtype auto`.
+`--output_path` receives a full HF checkpoint in bf16, with the Gated-DeltaNet
+decay parameters A_log in fp32 as in the base model, ready to serve with vLLM.
 
-No original weights are downloaded here.
+Nothing is downloaded. `--model_name` is accepted for interface compatibility
+and only logged: config, tokenizer and processor all come from the compressed
+checkpoint itself.
 """
 
 from __future__ import annotations
@@ -22,25 +24,21 @@ from pathlib import Path
 _HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(_HERE))
 
-from decompression.dequantize import restore  # noqa: E402
+from decompression.restore import Restorer  # noqa: E402
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(
         description="Reconstruct a bf16 HF checkpoint from a compressed one.")
     ap.add_argument("--model_name", required=True,
-                    help="HF model id, used for config/tokenizer assets only")
+                    help="accepted for interface compatibility; only logged")
     ap.add_argument("--checkpoint_path", required=True,
                     help="compressed checkpoint directory")
     ap.add_argument("--output_path", required=True,
-                    help="directory to write the bf16 checkpoint into")
+                    help="directory to write the restored checkpoint into")
     args = ap.parse_args()
 
-    restore(
-        model_name=args.model_name,
-        checkpoint_path=args.checkpoint_path,
-        output_path=args.output_path,
-    )
+    Restorer(args.model_name, args.checkpoint_path, args.output_path).flow()
 
 
 if __name__ == "__main__":

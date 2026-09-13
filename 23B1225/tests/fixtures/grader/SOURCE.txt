@@ -1,0 +1,9 @@
+Verbatim copies of files from github.com/apd10/CS6013Fall_ProjectEval at commit 31e1a8d:
+  measure_checkpoint_bits.py, ensure_visual_zero.py   size measurement and vision zeroing
+  eval_config.yaml                                     prompt text and sampling parameters
+  evaluation/common.py, evaluation/run_eval.py         request format and answer grading
+  eval.sh, pyproject.toml                              vLLM serve flags and pinned environment
+
+Used by tests, to check our pipeline against their exact code, and by
+tools/make_calibration.py and tools/generate_traces.py, to reproduce their
+prompt, request and grading exactly. Refresh them if the graders update their repo.

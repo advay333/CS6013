@@ -1,0 +1,147 @@
+"""tools/generate_traces.py, offline.
+
+  1. The request matches the graders' generate_responses() argument for
+     argument, checked by parsing their vendored source, not by trusting a copy.
+  2. Sampling values come from their eval_config.yaml; sample 0 uses their seed.
+  3. Generation records what calibration needs, resumes after a failure without
+     duplicating work, and its output feeds tools/make_calibration.py directly.
+
+    python tests/test_generate_traces.py
+"""
+
+from __future__ import annotations
+
+import ast
+import json
+import sys
+import tempfile
+from pathlib import Path
+from types import SimpleNamespace
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+
+import generate_traces as gt  # noqa: E402
+import make_calibration as mc  # noqa: E402
+
+FAIL = 0
+
+
+def check(cond: bool, msg: str) -> None:
+    global FAIL
+    print(("  PASS  " if cond else "  FAIL  ") + msg)
+    if not cond:
+        FAIL += 1
+
+
+def grader_request_shape():
+    """Keyword names of the graders' chat.completions.create call and of their
+    extra_body dict, read from the vendored source."""
+    tree = ast.parse((gt.GRADER / "evaluation" / "common.py").read_text(encoding="utf-8"))
+    fn = next(n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == "generate_responses")
+    call = next(n for n in ast.walk(fn) if isinstance(n, ast.Call)
+                and isinstance(n.func, ast.Attribute) and n.func.attr == "create")
+    kwargs = {k.arg for k in call.keywords}
+    seed = next(k.value.value for k in call.keywords if k.arg == "seed")
+    extra = next(n.value for n in ast.walk(fn) if isinstance(n, ast.Assign)
+                 and any(getattr(t, "id", None) == "extra_body" for t in n.targets))
+    extra_keys = {k.value for k in extra.keys}
+    inner = next(v for k, v in zip(extra.keys, extra.values) if k.value == "chat_template_kwargs")
+    return kwargs, extra_keys, {k.value for k in inner.keys}, seed
+
+
+def test_request_shape() -> None:
+    print("request matches the graders' generate_responses():")
+    kwargs, extra_keys, inner_keys, seed = grader_request_shape()
+    cfg = gt.load_grader_config()
+    ours = gt.request_kwargs(cfg, "qwen-3.5-4b", "P", gt.GRADER_SEED, 32000)
+    check(set(ours) == kwargs, f"top-level arguments {sorted(kwargs)}")
+    check(set(ours["extra_body"]) == extra_keys, f"extra_body keys {sorted(extra_keys)}")
+    check(set(ours["extra_body"]["chat_template_kwargs"]) == inner_keys, f"chat_template_kwargs {sorted(inner_keys)}")
+    check(seed == gt.GRADER_SEED, f"graders' seed is {seed}, sample 0 uses it")
+    check(ours["messages"] == [{"role": "user", "content": "P"}], "single user message")
+    check((ours["temperature"], ours["top_p"], ours["extra_body"]["top_k"], ours["presence_penalty"],
+           ours["extra_body"]["chat_template_kwargs"]["enable_thinking"]) == (1.0, 0.95, 20, 1.5, True),
+          "sampling values read from their eval_config.yaml")
+    check(int(cfg["max_new_tokens"]) == 32000, "their generation budget is 32000 tokens")
+
+
+class StubGrader:
+    @staticmethod
+    def build_math_prompt(problem, instruction):
+        return f"{instruction}\n\nProblem:\n{problem.strip()}"
+
+    @staticmethod
+    def extract_boxed_answer(text):
+        i = text.rfind("\\boxed{")
+        return None if i < 0 else text[i + 7:text.find("}", i)]
+
+    @staticmethod
+    def answers_match(prediction, gold):
+        return (prediction == gold, prediction, [], gold, [])
+
+
+class StubClient:
+    """Answers correctly, except: seed 44 on problem 'b' hits the length cap,
+    and requests listed in fail_once raise the first time."""
+
+    def __init__(self, fail_once=()):
+        self.fail_once = set(fail_once)
+        self.calls = []
+        self.chat = SimpleNamespace(completions=SimpleNamespace(create=self.create))
+
+    def create(self, **kw):
+        prompt = kw["messages"][0]["content"]
+        qid = prompt.rsplit("\n", 1)[-1].split()[-1]
+        self.calls.append((qid, kw["seed"]))
+        if (qid, kw["seed"]) in self.fail_once:
+            self.fail_once.discard((qid, kw["seed"]))
+            raise RuntimeError("simulated dropped connection")
+        truncated = qid == "b" and kw["seed"] == 44
+        body = " ".join(f"t{i}" for i in range(60))
+        text = f"  {body}\n</think>\n\n" + ("still thinking" if truncated else "\\boxed{7}") + "\n"
+        return SimpleNamespace(
+            choices=[SimpleNamespace(message=SimpleNamespace(content=text),
+                                     finish_reason="length" if truncated else "stop")],
+            usage=SimpleNamespace(completion_tokens=900, prompt_tokens=80))
+
+
+def test_generation(work: Path) -> None:
+    print("\ngeneration, resume, and hand-off to make_calibration:")
+    cfg = gt.load_grader_config()
+    examples = [("a", "problem a", "7", {"level": 5}), ("b", "problem b", "7", {"level": 4})]
+    partial = work / "out.partial.jsonl"
+
+    first = StubClient(fail_once={("a", 43)})
+    recs = gt.generate(examples, first, StubGrader, cfg, model="m", samples=4, max_new_tokens=32000,
+                       concurrency=4, partial=partial)
+    check(len(recs) == 7, f"first run: 7 of 8 saved, the failed request skipped ({len(recs)})")
+
+    second = StubClient()
+    recs = gt.generate(examples, second, StubGrader, cfg, model="m", samples=4, max_new_tokens=32000,
+                       concurrency=4, partial=partial)
+    check(second.calls == [("a", 43)], f"rerun sends only the missing request {second.calls}")
+    check(len(recs) == 8 and len({(r['qid'], r['sample']) for r in recs}) == 8,
+          "8 unique records after resume, no duplicates")
+    check(sorted({r["seed"] for r in recs}) == [42, 43, 44, 45], "seeds 42..45")
+    b44 = next(r for r in recs if r["qid"] == "b" and r["seed"] == 44)
+    check(b44["truncated"] and b44["finish_reason"] == "length" and not b44["correct"],
+          "a length-capped completion is recorded as truncated")
+    check(all(not r["text"].startswith(" ") and r["completion_tokens"] == 900 for r in recs),
+          "text stripped as the graders strip it; token usage recorded")
+    check(all(r["meta"] for r in recs) and all(r["gold"] == "7" for r in recs), "gold and metadata carried")
+
+    args = SimpleNamespace(samples=4, model="m", max_new_tokens=32000)
+    summary = gt.summarise(recs, "math500_hard", cfg, args, len(examples))
+    check(summary["complete"] and summary["truncation_rate"] == 1 / 8, "summary marks the run complete")
+    kept, counts = mc.select(recs, wait_quantile=1.0, max_repetition=0.05)
+    check(counts["kept"] == 7 and counts.get("incorrect") == 1,
+          f"make_calibration reads the records directly: {counts}")
+
+
+if __name__ == "__main__":
+    test_request_shape()
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
+        test_generation(Path(d))
+    print("\n" + ("ALL PASS" if FAIL == 0 else f"{FAIL} FAILURE(S)"))
+    sys.exit(1 if FAIL else 0)

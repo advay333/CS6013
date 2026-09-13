@@ -17,13 +17,22 @@ sys.path.insert(0, str(_SUB))
 
 import torch  # noqa: E402
 
-from compression.budget import bits_per_weight  # noqa: E402
-from compression.packing import (  # noqa: E402
+from compression.codecs import affine_int  # noqa: E402
+from compression.codecs.packing import (  # noqa: E402
     pack_bits, pack_trits, packed_numel, unpack_bits, unpack_trits,
 )
-from compression.quantize import rtn_dequantize, rtn_quantize, storage_bytes  # noqa: E402
 
 FAIL = 0
+
+
+def bits_per_weight(bits: int, group_size: int, scale_bits: int = 16) -> float:
+    """Amortised bits/weight for grouped affine quantisation: codes, an fp16
+    scale and a `bits`-bit zero point per group."""
+    return bits + (scale_bits + bits) / group_size
+
+
+def storage_bytes(tensors: dict) -> int:
+    return sum(t.numel() * t.element_size() for t in tensors.values())
 
 
 def check(cond: bool, msg: str) -> None:
@@ -69,8 +78,8 @@ def test_rtn() -> None:
     w = torch.randn(2560, 9216, dtype=torch.float16)
     denom = w.float().norm()
     for bits, gs in ((8, 128), (8, 256), (4, 128), (3, 128), (2, 128)):
-        store = rtn_quantize(w, bits, gs)
-        back = rtn_dequantize(store, torch.float16)
+        store, params = affine_int.encode_rtn(w, bits, gs)
+        back = affine_int.dequantize(store, params, torch.float16)
         err = (back.float() - w.float()).norm() / denom
         measured = 8.0 * storage_bytes(store) / w.numel()
         predicted = bits_per_weight(bits, gs)
@@ -84,11 +93,9 @@ def test_rtn() -> None:
 
 def test_dtypes() -> None:
     print("only uint8/fp16 leave a quantiser (anything wider is wasted budget):")
-    store = rtn_quantize(torch.randn(256, 512, dtype=torch.float16), 4, 128)
-    bad = [k for k, v in store.items()
-           if isinstance(v, torch.Tensor) and v.dtype not in (torch.uint8, torch.float16)]
-    check(not bad, f"storage dtypes ok: "
-                   f"{ {k: str(v.dtype) for k, v in store.items() if isinstance(v, torch.Tensor)} }")
+    store, _ = affine_int.encode_rtn(torch.randn(256, 512, dtype=torch.float16), 4, 128)
+    bad = [k for k, v in store.items() if v.dtype not in (torch.uint8, torch.float16)]
+    check(not bad, f"storage dtypes ok: { {k: str(v.dtype) for k, v in store.items()} }")
 
 
 if __name__ == "__main__":

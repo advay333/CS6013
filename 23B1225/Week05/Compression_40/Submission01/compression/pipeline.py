@@ -1,210 +1,235 @@
-"""The compression driver: state dict in, compressed HF-style directory out."""
+"""The compression pipeline: one flow, identical for every technique.
+
+    flow():
+      1  _validate_config()    CompressConfig + technique config; no model loaded yet
+      2  _load()               bf16 load, fp32 tensors restored from the base files
+      3  _prepare()            vision guard and hashes; tie-dedup -> aliases; eligible names
+      4  _apply_technique()    registry lookup -> Technique.run -> EncodedModel
+      5  _assemble()           technique entries + vision entries
+      6  _validate()           coverage, vision, dtypes, codecs, decode, error
+      7  _size_check()         graders' rule; raises before anything is written
+      8  _save()               weights, metadata, config and tokenizer assets
+      9  _post_save_checks()   re-measure from disk, directory contents
+
+The technique decides how each eligible tensor is encoded. Everything else -
+loading, the vision tower, validation, measurement, saving - lives here and
+does not change when the technique does.
+"""
 
 from __future__ import annotations
 
 import gc
-import json
+from dataclasses import dataclass
 from pathlib import Path
 
 import torch
 
-from . import artifact
-from .budget import Budget
-from .modeling import load_config, load_model
-from .plan import KEEP, assign
-from .quantize import rtn_quantize, storage_bytes
-from .vision import classify, guard_vision, is_vision
+from .codecs import raw
+from .pipeline_helpers import artifact, loading, validation
+from .pipeline_helpers import vision as vision_helper
+from .techniques import TECHNIQUES
+from .utils import size_check
+from .utils.config import CompressConfig
+from .utils.contracts import EncodedEntry
 
 
-def _dedup_and_baseline(state_dict) -> tuple[dict[int, str], int]:
-    """Map storage pointer -> first tensor name, and compute the fp16
-    language-only baseline.
-
-    Tied embeddings are the classic trap here: `state_dict()` reports both
-    `lm_head.weight` and `model.embed_tokens.weight` for a shared tensor, so a
-    naive walk quantises it twice and counts it twice - corrupting numerator
-    AND denominator at once.
-    """
-    first: dict[int, str] = {}
-    baseline = 0
-    for name, t in state_dict.items():
-        ptr = t.untyped_storage().data_ptr()
-        if ptr in first:
-            continue
-        first[ptr] = name
-        if not is_vision(name):
-            baseline += t.numel() * 2  # fp16
-    return first, baseline
+@dataclass
+class Loaded:
+    model: torch.nn.Module
+    model_cfg: object
+    class_name: str
+    source: str
+    reference: object   # loading.ReferenceWeights
 
 
-def _copy_assets(source: str, out: Path, model) -> None:
-    """Write everything needed to LOAD the checkpoint, and nothing else."""
-    model.config.save_pretrained(out)
-    gen = getattr(model, "generation_config", None)
-    if gen is not None:
+@dataclass
+class Prepared:
+    vision_names: list[str]
+    vision_snapshot: dict[str, str]
+    eligible: tuple[str, ...]
+    aliases: dict[str, str]
+
+
+class Pipeline:
+    def __init__(self, config: CompressConfig):
+        self.config = config
+        self.out = Path(config.output_path)
+
+    # ------------------------------------------------------------------ flow
+    def flow(self) -> dict:
+        c = self.config
+        print(f"[pipeline] technique {c.technique}  target {c.target_pct}%  "
+              f"margin {c.size_margin_pct}  device {c.device}")
+
+        tech_config, fallback_config = self._validate_config()
+        loaded = self._load()
+        prep = self._prepare(loaded)
+
+        fallback_used = False
         try:
-            gen.save_pretrained(out)
-        except Exception as exc:  # noqa: BLE001
-            print(f"[assets] generation_config skipped: {exc}")
-
-    from transformers import AutoProcessor, AutoTokenizer
-
-    try:
-        AutoTokenizer.from_pretrained(source, trust_remote_code=True).save_pretrained(out)
-    except Exception as exc:  # noqa: BLE001
-        print(f"[assets] !! tokenizer NOT saved: {exc}")
-        raise
-    try:
-        AutoProcessor.from_pretrained(source, trust_remote_code=True).save_pretrained(out)
-    except Exception as exc:  # noqa: BLE001
-        print(f"[assets] processor skipped (text-only checkpoint?): {exc}")
-
-
-@torch.no_grad()
-def compress(model_name: str, checkpoint_path: str | None, output_path: str,
-             config: dict, device: str = "cuda",
-             target_pct: float | None = None,
-             calibration: str | None = None,
-             calib_samples: int = 128, calib_seqlen: int = 4096) -> dict:
-    source = checkpoint_path if checkpoint_path and Path(checkpoint_path).exists() \
-        else model_name
-    print(f"[compress] source          : {source}")
-    print(f"[compress] recipe          : {config.get('name')}")
-    print(f"[compress] device          : {device}")
-    print(f"[compress] calibration     : {calibration or 'none (RTN)'}")
-
-    cfg = load_config(source)
-    model, class_name = load_model(source, cfg, dtype=torch.float16)
-
-    # --- optional GPTQ pass, BEFORE the state-dict walk.
-    # It mutates the model in place, so the walk below must consume its output
-    # rather than re-quantising. Failure here falls back to RTN rather than
-    # losing the run: a worse recipe still produces a valid submission.
-    precomputed: dict[str, dict] = {}
-    gptq_used = 0
-    if calibration:
-        from .calibration import build_batches, load_traces
-        from .sequential import quantize_sequential
-        from transformers import AutoTokenizer
-
-        try:
-            tok = AutoTokenizer.from_pretrained(source, trust_remote_code=True)
-            texts = load_traces(calibration)
-            batches = build_batches(tok, texts, n_samples=calib_samples,
-                                    seq_len=calib_seqlen)
-            model = model.to(device) if device.startswith("cuda") else model
-            precomputed = quantize_sequential(model, batches, config, device=device)
-        except Exception as exc:  # noqa: BLE001
-            print(f"[compress] !! GPTQ pass FAILED: {type(exc).__name__}: {exc}")
-            print("[compress] !! falling back to RTN for every tensor")
-            precomputed = {}
-        finally:
-            model = model.cpu()
+            encoded = self._apply_technique(c.technique, tech_config, loaded, prep)
+        except Exception as exc:
+            if not c.allow_fallback:
+                raise
+            print(f"[pipeline] !! technique '{c.technique}' FAILED: {type(exc).__name__}: {exc}")
+            print(f"[pipeline] !! allow_fallback: reloading, then '{c.fallback_technique}'")
+            # The failed technique may have mutated the model (GPTQ writes
+            # dequantised weights back), so the fallback needs a fresh load.
+            del loaded, prep
             gc.collect()
-            if torch.cuda.is_available():
-                torch.cuda.empty_cache()
+            loaded = self._load()
+            prep = self._prepare(loaded)
+            encoded = self._apply_technique(c.fallback_technique, fallback_config, loaded, prep)
+            fallback_used = True
 
-    sd = model.state_dict()
+        entries, tensors = self._assemble(loaded, prep, encoded)
+        report = self._validate(loaded, prep, encoded, entries, tensors)
+        size = self._size_check(tensors)
+        metadata = self._metadata(loaded, prep, encoded, fallback_used, entries, size, report)
+        self._save(loaded, tensors, metadata)
 
-    split = classify(sd)
-    guard_vision(cfg, split)   # abort NOW if the vision tower went missing
-    first, baseline_bytes = _dedup_and_baseline(sd)
-    budget = Budget(baseline_bytes=baseline_bytes)
+        del tensors, entries, encoded, loaded, prep
+        gc.collect()
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+        return self._post_save_checks(size)
 
-    tensors: dict[str, torch.Tensor] = {}
-    meta: dict[str, dict] = {}
-    seen: dict[int, str] = {}
+    # ------------------------------------------------------------------ steps
+    def _validate_config(self):
+        c = self.config
+        c.validate(TECHNIQUES)
+        tech_config = TECHNIQUES[c.technique].config_cls.from_json(c.technique_config_path)
+        tech_config.validate()
+        fallback_config = None
+        if c.allow_fallback:
+            fb_cls = TECHNIQUES[c.fallback_technique].config_cls
+            fallback_config = fb_cls.from_json(c.fallback_config_path)
+            fallback_config.validate()
+        print(f"[pipeline] configs valid: {type(tech_config).__name__}")
+        return tech_config, fallback_config
 
-    for name, t in sd.items():
-        ptr = t.untyped_storage().data_ptr()
-        if ptr in seen:
-            meta[name] = {"scheme": "alias", "source": seen[ptr]}
-            continue
-        seen[ptr] = name
+    def _load(self) -> Loaded:
+        c = self.config
+        source = loading.resolve_source(c.model_name, c.checkpoint_path)
+        print(f"[pipeline] source {source}")
+        cfg = loading.load_config(source)
+        model, class_name = loading.load_model(source, cfg)
+        reference = loading.ReferenceWeights(loading.source_dir(source))
+        loading.restore_source_dtypes(model, reference)
+        return Loaded(model, cfg, class_name, source, reference)
 
-        vision = is_vision(name)
-        scheme = assign(name, t.shape, config)
+    def _prepare(self, loaded: Loaded) -> Prepared:
+        """Guard and hash the vision tower, then split the rest into eligible
+        names and aliases. The first name per storage pointer is eligible;
+        later names become aliases, or tied embeddings get encoded - and
+        counted - twice."""
+        sd = loaded.model.state_dict()
+        split = vision_helper.classify(sd)
+        vision_helper.guard(loaded.model_cfg, split, loading.is_multimodal)
+        vision_names = split["vision_names"]
+        vision_set = set(vision_names)
 
-        # Vision weights are kept verbatim in fp16: compressing them earns
-        # nothing (they are excluded from the ratio) and only risks breaking
-        # the checkpoint.
-        if vision or scheme.kind == KEEP:
-            keep = t.detach().to(torch.float16).cpu().contiguous().clone()
-            tensors[f"{name}::w"] = keep
-            meta[name] = {"scheme": "keep", "shape": list(t.shape)}
-            budget.add(name, t.numel(), "fp16(vision)" if vision else "fp16",
-                       keep.numel() * keep.element_size(), vision=vision)
-            continue
+        first: dict[int, str] = {}
+        eligible: list[str] = []
+        aliases: dict[str, str] = {}
+        for name, t in sd.items():
+            ptr = t.untyped_storage().data_ptr()
+            if ptr in first:
+                aliases[name] = first[ptr]
+                continue
+            first[ptr] = name
+            if name not in vision_set:
+                eligible.append(name)
+        print(f"[pipeline] eligible {len(eligible)}  aliases {len(aliases)}  "
+              f"vision {len(vision_names)}")
+        return Prepared(vision_names, vision_helper.snapshot(sd, vision_names),
+                        tuple(eligible), aliases)
 
-        # GPTQ, when enabled, has already quantised this tensor using real
-        # activations. Reusing that result is not an optimisation - the
-        # sequential pass wrote DEQUANTISED weights back into the model so
-        # later layers would calibrate against the compressed model, so
-        # re-quantising `t` here would quantise an already-quantised tensor.
-        if name in precomputed:
-            store = precomputed[name]
-            gptq_used += 1
-        else:
-            w = t.detach().to(device=device, dtype=torch.float16)
-            store = rtn_quantize(w, scheme.bits, scheme.group_size)
-            del w
-            if device.startswith("cuda"):
-                torch.cuda.empty_cache()
+    def _apply_technique(self, name: str, tech_config, loaded: Loaded, prep: Prepared):
+        technique = TECHNIQUES[name]()
+        return technique.run(loaded.model, prep.eligible, tech_config, self.config.device)
 
-        for key in ("qweight", "scales", "zeros"):
-            tensors[f"{name}::{key}"] = store[key]
-        meta[name] = {
-            "scheme": "int",
-            "shape": list(store["_shape"]),
-            "bits": store["_bits"],
-            "group_size": store["_group_size"],
-            "pad": store["_pad"],
+    def _assemble(self, loaded: Loaded, prep: Prepared, encoded):
+        entries: dict[str, EncodedEntry] = dict(encoded.entries)
+        sd = loaded.model.state_dict()
+        for n in prep.vision_names:
+            t, p = raw.encode(sd[n], torch.bfloat16)
+            entries[n] = EncodedEntry(codec=raw.NAME, tensors=t, params=p,
+                                      produced_by="pipeline")
+        tensors = {f"{n}::{f}": v for n, e in entries.items() for f, v in e.tensors.items()}
+        return entries, tensors
+
+    def _validate(self, loaded: Loaded, prep: Prepared, encoded, entries, tensors) -> dict:
+        return validation.validate(
+            encoded=encoded, eligible=prep.eligible, aliases=prep.aliases,
+            vision_names=prep.vision_names, state_dict_after=loaded.model.state_dict(),
+            vision_snapshot=prep.vision_snapshot, entries=entries, tensors=tensors,
+            reference=loaded.reference, error_ceilings=self.config.error_ceilings)
+
+    def _size_check(self, tensors) -> dict:
+        size = size_check.measure_tensors(tensors)
+        print(f"[size] text {size['text_bytes']:,} bytes  vision {size['vision_bytes']:,} bytes  "
+              f"size_frac {100 * size['size_frac']:.3f}%  "
+              f"(graders' denominator {size_check.ORIGINAL_TEXT_GIB} GiB)")
+        if self.config.target_pct is not None:
+            size_check.assert_under(size["size_frac"], self.config.target_pct,
+                                    self.config.size_margin_pct)
+        return size
+
+    def _metadata(self, loaded: Loaded, prep: Prepared, encoded, fallback_used,
+                  entries, size, report) -> dict:
+        return {
+            "format": artifact.FORMAT,
+            "model_name": self.config.model_name,
+            "model_class": loaded.class_name,
+            "technique": {"name": encoded.technique, "config": encoded.technique_config},
+            "fallback_used": fallback_used,
+            "entries": {n: {"codec": e.codec, "params": e.params, "produced_by": e.produced_by}
+                        for n, e in entries.items()},
+            "aliases": prep.aliases,
+            "size": {**size, "denominator_gib": size_check.ORIGINAL_TEXT_GIB},
+            "validation": report,
+            "diagnostics": encoded.diagnostics,
         }
-        budget.add(name, t.numel(), scheme.label(), storage_bytes(store))
 
-    if calibration:
-        print(f"[compress] GPTQ supplied {gptq_used} tensors; "
-              f"{len(precomputed) - gptq_used} precomputed tensors went unused "
-              f"(expected 0)")
-    print(budget.report())
-    if target_pct is not None:
-        budget.assert_under(target_pct)
+    def _save(self, loaded: Loaded, tensors, metadata) -> None:
+        artifact.save(self.out, tensors, metadata)
+        self._copy_assets(loaded)
+        print(f"[pipeline] saved to {self.out}")
 
-    payload = {
-        "format": artifact.FORMAT,
-        "model_name": model_name,
-        "model_class": class_name,
-        "recipe": config,
-        "meta": meta,
-        "quantiser": {
-            "gptq_tensors": gptq_used,
-            "calibration": calibration,
-            "calib_samples": calib_samples if calibration else None,
-            "calib_seqlen": calib_seqlen if calibration else None,
-        },
-        "stats": {
-            "baseline_language_bytes": budget.baseline_bytes,
-            "compressed_language_bytes": budget.total_bytes,
-            "vision_bytes": budget.vision_bytes,
-            "language_params": budget.total_params,
-            "ratio_pct": 100 * budget.ratio,
-        },
-    }
+    def _copy_assets(self, loaded: Loaded) -> None:
+        artifact.copy_assets(loaded.source, self.out, loaded.model)
 
-    out = Path(output_path)
-    artifact.save(out, payload, tensors)
-    _copy_assets(source, out, model)
+    def _post_save_checks(self, size_before: dict) -> dict:
+        from safetensors import safe_open
 
-    del tensors, sd, model
-    gc.collect()
-    if torch.cuda.is_available():
-        torch.cuda.empty_cache()
+        from decompression.codecs import DECODERS
 
-    print("--- measured artifact ---")
-    result = artifact.measure(out)
-    return result
+        problems = []
+        on_disk = size_check.measure_dir(self.out)
+        if on_disk["files"] != [artifact.WEIGHTS]:
+            problems.append(f"expected exactly one weights file, found {on_disk['files']}")
+        if on_disk["text_bytes"] != size_before["text_bytes"]:
+            problems.append(f"on-disk text bytes {on_disk['text_bytes']:,} != "
+                            f"pre-save {size_before['text_bytes']:,}")
+        for req in ("config.json", "tokenizer_config.json", artifact.META):
+            if not (self.out / req).exists():
+                problems.append(f"missing {req}")
+        if not artifact.has_chat_template(self.out):
+            problems.append("no chat template in the checkpoint")
 
+        meta = artifact.load_metadata(self.out)
+        if meta.get("format") != artifact.FORMAT:
+            problems.append(f"metadata format {meta.get('format')!r}")
+        with safe_open(str(self.out / artifact.WEIGHTS), framework="pt", device="cpu") as h:
+            keys = set(h.keys())
+        for n, e in meta["entries"].items():
+            missing = [f for f in DECODERS[e["codec"]].FIELDS if f"{n}::{f}" not in keys]
+            if missing:
+                problems.append(f"metadata entry {n} has no stored {missing}")
 
-def load_recipe(path: str | Path) -> dict:
-    with open(path, encoding="utf-8") as f:
-        return json.load(f)
+        if problems:
+            raise RuntimeError("post-save checks failed:\n  - " + "\n  - ".join(problems))
+        print(f"[pipeline] post-save OK: size_frac {100 * on_disk['size_frac']:.3f}% "
+              f"measured from disk with the graders' rule")
+        return on_disk

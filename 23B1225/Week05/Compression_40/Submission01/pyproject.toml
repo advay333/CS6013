@@ -2,22 +2,35 @@
 name = "cs6013-23b1225-compression40"
 version = "0.1.0"
 description = "CS6013 Efficient AI - Qwen3.5-4B compression, 40% target (roll 23B1225)"
-requires-python = ">=3.12"
+requires-python = "==3.12.*"
 
-# Pinned to the course evaluation environment. CUDA 12.6 compatible.
+# Pinned to the course evaluation environment
+# (github.com/apd10/CS6013Fall_ProjectEval, pyproject.toml, CUDA 12.9).
+# The graders run a bare `uv sync` in this folder, with no extras, so torch is a
+# base dependency here rather than an optional extra.
 dependencies = [
-    "torch==2.12.1",
+    "torch==2.11.0",
     "transformers==5.16.1",
     "accelerate==1.14.0",
     "huggingface-hub==1.29.0",
-    "safetensors>=0.4.5",
+    "safetensors==0.8.0",
     "tokenizers==0.23.1",
     "numpy==2.2.6",
 ]
 
-[build-system]
-requires = ["setuptools>=68"]
-build-backend = "setuptools.build_meta"
+[tool.uv]
+# Scripts, not a package: compress.py and decompress.py put their own folder on
+# sys.path, so nothing needs to be built or installed.
+package = false
+index-strategy = "unsafe-best-match"
+environments = ["sys_platform == 'linux'"]
 
-[tool.setuptools]
-packages = ["compression", "decompression"]
+[[tool.uv.index]]
+name = "pytorch-cu129"
+url = "https://download.pytorch.org/whl/cu129"
+explicit = true
+
+[tool.uv.sources]
+torch = [
+    { index = "pytorch-cu129" },
+]

@@ -1,0 +1,218 @@
+#!/usr/bin/env python3
+"""Generate base-model reasoning traces in the graders' exact evaluation format.
+
+Run INSIDE the graders' environment (their pyproject: vLLM 0.22.0, torch 2.11.0
+cu129, math-verify), against a vLLM server started with their flags from
+eval.sh:
+
+    python -m vllm.entrypoints.openai.api_server --model Qwen/Qwen3.5-4B \
+        --served-model-name qwen-3.5-4b --tensor-parallel-size 1 \
+        --dtype bfloat16 --max-model-len 33000 --language-model-only ...
+
+then:
+
+    python tools/generate_traces.py --dataset math500_hard --samples 4 \
+        --port 8000 --output results/w05t_base_math500hard.json
+
+What is identical to the graders, and where it comes from:
+  * prompt       build_math_prompt() from their evaluation/common.py, with
+                 math_instruction from their eval_config.yaml
+  * request      the same chat.completions.create arguments as their
+                 generate_responses(): max_tokens, temperature, top_p,
+                 presence_penalty, seed, and top_k / min_p / repetition_penalty
+                 / chat_template_kwargs.enable_thinking in extra_body
+  * response     message.content, stripped, as they read it
+  * grading      extract_boxed_answer() and answers_match() from their code
+Their files are vendored under tests/fixtures/grader and imported, not copied.
+
+What is added, because their script does not record it:
+  * finish_reason and token usage, so truncated completions can be excluded
+  * several samples per problem. The graders send seed 42; sample k uses seed
+    42 + k, so sample 0 is exactly the request the graders would send.
+
+Progress is appended to <output>.partial.jsonl as each completion arrives, and
+a rerun skips everything already there, so a dropped session loses nothing.
+The final results JSON has the same shape as evaluation/run_math_eval.py
+output, so tools/make_calibration.py reads it directly.
+"""
+
+from __future__ import annotations
+
+import argparse
+import importlib.util
+import json
+import sys
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+GRADER = ROOT / "tests" / "fixtures" / "grader"
+GRADER_SEED = 42
+
+
+def load_grader_module(path: Path = GRADER / "evaluation" / "common.py"):
+    spec = importlib.util.spec_from_file_location("grader_common", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def load_grader_config(path: Path = GRADER / "eval_config.yaml") -> dict:
+    import yaml
+
+    return yaml.safe_load(path.read_text(encoding="utf-8"))
+
+
+def request_kwargs(cfg: dict, model: str, prompt: str, seed: int, max_new_tokens: int) -> dict:
+    """Exactly the arguments the graders' generate_responses() passes."""
+    return dict(
+        model=model,
+        messages=[{"role": "user", "content": prompt}],
+        max_tokens=max_new_tokens,
+        temperature=cfg["temperature"],
+        top_p=cfg["top_p"],
+        presence_penalty=cfg.get("presence_penalty", 1.5),
+        seed=seed,
+        extra_body={
+            "top_k": cfg["top_k"],
+            "min_p": cfg.get("min_p", 0.0),
+            "repetition_penalty": cfg.get("repetition_penalty", 1.0),
+            "chat_template_kwargs": {"enable_thinking": cfg["enable_thinking"]},
+        },
+    )
+
+
+def read_partial(path: Path) -> dict[tuple[str, int], dict]:
+    done = {}
+    if path.exists():
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                r = json.loads(line)
+                done[(r["qid"], r["sample"])] = r
+    return done
+
+
+def generate(examples, client, grader, cfg: dict, *, model: str, samples: int,
+             max_new_tokens: int, concurrency: int, partial: Path,
+             timeout: float = 7200.0) -> list[dict]:
+    """examples: [(qid, problem, gold, meta)]. Returns every record, old and new."""
+    done = read_partial(partial)
+    jobs = [(ex, k) for ex in examples for k in range(samples) if (ex[0], k) not in done]
+    print(f"[traces] {len(examples)} problems x {samples} samples: "
+          f"{len(done)} already done, {len(jobs)} to generate")
+
+    lock = threading.Lock()
+    partial.parent.mkdir(parents=True, exist_ok=True)
+
+    def one(ex, k):
+        qid, problem, gold, meta = ex
+        prompt = grader.build_math_prompt(problem, cfg["math_instruction"])
+        t0 = time.time()
+        resp = client.chat.completions.create(
+            **request_kwargs(cfg, model, prompt, GRADER_SEED + k, max_new_tokens), timeout=timeout)
+        choice = resp.choices[0]
+        text = (choice.message.content or "").strip()
+        pred = grader.extract_boxed_answer(text)
+        correct = bool(grader.answers_match(prediction=pred, gold=gold)[0])
+        usage = getattr(resp, "usage", None)
+        return {
+            "qid": qid, "sample": k, "seed": GRADER_SEED + k, "gold": gold, "pred": pred,
+            "correct": correct, "finish_reason": choice.finish_reason,
+            "truncated": choice.finish_reason == "length",
+            "completion_tokens": getattr(usage, "completion_tokens", 0) or 0,
+            "prompt_tokens": getattr(usage, "prompt_tokens", 0) or 0,
+            "seconds": round(time.time() - t0, 1), "meta": meta, "text": text,
+        }
+
+    failures = 0
+    with ThreadPoolExecutor(max_workers=max(1, min(concurrency, len(jobs) or 1))) as pool:
+        futures = {pool.submit(one, ex, k): (ex[0], k) for ex, k in jobs}
+        for i, fut in enumerate(as_completed(futures), 1):
+            key = futures[fut]
+            try:
+                rec = fut.result()
+            except Exception as exc:  # noqa: BLE001 - keep going; a rerun retries it
+                failures += 1
+                print(f"  [{i}/{len(jobs)}] FAILED {key}: {type(exc).__name__}: {exc}")
+                continue
+            with lock:
+                with open(partial, "a", encoding="utf-8", newline="\n") as f:
+                    f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+                done[key] = rec
+            mark = "OK " if rec["correct"] else ("TR " if rec["truncated"] else "-- ")
+            print(f"  [{i}/{len(jobs)}] {mark} qid={key[0]} s{key[1]} {rec['completion_tokens']:>6} tok "
+                  f"{rec['seconds']:>6.1f}s")
+    if failures:
+        print(f"[traces] {failures} requests failed; rerun the same command to retry them")
+    return [done[k] for k in sorted(done, key=lambda k: (k[0], k[1]))]
+
+
+def summarise(records: list[dict], dataset: str, cfg: dict, args, n_problems: int) -> dict:
+    n = len(records) or 1
+    return {
+        "dataset": dataset,
+        "n": len(records),
+        "problems": n_problems,
+        "samples_per_problem": args.samples,
+        "complete": len(records) == n_problems * args.samples,
+        "accuracy": sum(r["correct"] for r in records) / n,
+        "truncation_rate": sum(r["truncated"] for r in records) / n,
+        "mean_completion_tokens": sum(r["completion_tokens"] for r in records) / n,
+        "model": args.model,
+        "max_new_tokens": args.max_new_tokens,
+        "sampling": {k: cfg.get(k) for k in ("temperature", "top_p", "top_k", "min_p",
+                                              "presence_penalty", "repetition_penalty",
+                                              "enable_thinking")},
+        "seeds": [GRADER_SEED + k for k in range(args.samples)],
+        "prompt": "graders' build_math_prompt + eval_config.yaml math_instruction (31e1a8d)",
+        "grading": "graders' extract_boxed_answer + answers_match (math_verify)",
+    }
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--dataset", required=True, help="math500_hard | aime24 | aime25 | ...")
+    ap.add_argument("--samples", type=int, default=4)
+    ap.add_argument("--output", required=True)
+    ap.add_argument("--port", type=int, default=8000)
+    ap.add_argument("--model", default="qwen-3.5-4b", help="the server's --served-model-name")
+    ap.add_argument("--max_new_tokens", type=int, default=None,
+                    help="default: max_new_tokens from the graders' eval_config.yaml")
+    ap.add_argument("--concurrency", type=int, default=64)
+    ap.add_argument("--limit", type=int, default=None, help="first N problems, for a smoke run")
+    args = ap.parse_args()
+
+    from openai import OpenAI
+
+    sys.path.insert(0, str(ROOT / "evaluation"))
+    from math_common import load_examples
+
+    cfg = load_grader_config()
+    grader = load_grader_module()
+    args.max_new_tokens = args.max_new_tokens or int(cfg["max_new_tokens"])
+
+    examples = [(e.qid, e.question, e.gold, e.meta) for e in load_examples(args.dataset, limit=None)]
+    if args.limit:
+        examples = examples[: args.limit]
+    client = OpenAI(base_url=f"http://localhost:{args.port}/v1", api_key="EMPTY",
+                    timeout=float(cfg.get("request_timeout", 7200)))
+
+    out = Path(args.output)
+    partial = out.with_suffix(".partial.jsonl")
+    records = generate(examples, client, grader, cfg, model=args.model, samples=args.samples,
+                       max_new_tokens=args.max_new_tokens, concurrency=args.concurrency,
+                       partial=partial)
+    summary = summarise(records, args.dataset, cfg, args, len(examples))
+    out.parent.mkdir(parents=True, exist_ok=True)
+    # Compact: 1000+ completions of up to 32K tokens make an indented file
+    # needlessly large for git.
+    out.write_text(json.dumps({"summary": summary, "records": records}, ensure_ascii=False),
+                   encoding="utf-8")
+    print(json.dumps({k: v for k, v in summary.items() if k != "sampling"}, indent=1))
+    print(f"wrote {out}" + ("" if summary["complete"] else "  (INCOMPLETE: rerun to finish)"))
+
+
+if __name__ == "__main__":
+    main()

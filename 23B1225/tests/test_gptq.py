@@ -26,10 +26,19 @@ sys.path.insert(0, str(_SUB))
 
 import torch  # noqa: E402
 
-from compression.gptq import HessianAccumulator, gptq_quantize  # noqa: E402
-from compression.quantize import rtn_dequantize, rtn_quantize, storage_bytes  # noqa: E402
+from compression.codecs import affine_int  # noqa: E402
+from compression.techniques.gptq.gptq import HessianAccumulator, gptq_quantize  # noqa: E402
+from decompression.codecs import DECODERS  # noqa: E402
 
 FAIL = 0
+
+
+def storage_bytes(tensors: dict) -> int:
+    return sum(t.numel() * t.element_size() for t in tensors.values())
+
+
+def decode(tp) -> torch.Tensor:
+    return DECODERS["affine_int"].decode(*tp)
 
 
 def check(cond, msg):
@@ -68,21 +77,20 @@ def test_format_and_size():
     W, X = make_problem()
     acc = HessianAccumulator(W.shape[1], device="cpu")
     acc.add(X)
-    gq = gptq_quantize(W, acc.H, bits=4, group_size=128)
-    rq = rtn_quantize(W.to(torch.float16), bits=4, group_size=128)
+    gq, gp = gptq_quantize(W, acc.H, bits=4, group_size=128)
+    rq, rp = affine_int.encode_rtn(W, bits=4, group_size=128)
 
-    check(set(gq.keys()) == set(rq.keys()), f"same keys: {sorted(gq.keys())}")
+    check(set(gq.keys()) == set(rq.keys()), f"same fields: {sorted(gq.keys())}")
     for k in ("qweight", "scales", "zeros"):
         check(gq[k].dtype == rq[k].dtype and gq[k].shape == rq[k].shape,
               f"{k}: dtype {gq[k].dtype} shape {tuple(gq[k].shape)}")
     check(storage_bytes(gq) == storage_bytes(rq),
           f"identical size: {storage_bytes(gq):,} bytes (GPTQ buys accuracy, not bits)")
-    check(gq["_bits"] == rq["_bits"] and gq["_group_size"] == rq["_group_size"],
-          "same bits/group_size metadata")
+    check(gp == rp, f"identical codec params: {gp}")
 
-    back = rtn_dequantize(gq, torch.float32)
+    back = decode((gq, gp))
     check(tuple(back.shape) == tuple(W.shape),
-          "GPTQ output decodes through the RTN dequantiser unchanged")
+          "GPTQ output decodes through the graders' affine_int decoder unchanged")
 
 
 def test_beats_rtn():
@@ -92,11 +100,9 @@ def test_beats_rtn():
     acc.add(X)
 
     for bits in (4, 3, 2):
-        for gs in (128,):
-            rq = rtn_quantize(W.to(torch.float16), bits, gs)
-            gq = gptq_quantize(W, acc.H, bits, gs)
-            r_err = output_error(W, rtn_dequantize(rq, torch.float32), X)
-            g_err = output_error(W, rtn_dequantize(gq, torch.float32), X)
+        for gs in (128, 64):
+            r_err = output_error(W, decode(affine_int.encode_rtn(W, bits, gs)), X)
+            g_err = output_error(W, decode(gptq_quantize(W, acc.H, bits, gs)), X)
             gain = 100 * (1 - g_err / r_err)
             check(g_err < r_err,
                   f"int{bits} g{gs}: RTN {r_err:.5f} -> GPTQ {g_err:.5f} "
@@ -110,8 +116,7 @@ def test_dead_columns():
     acc = HessianAccumulator(W.shape[1], device="cpu")
     acc.add(X)
     try:
-        gq = gptq_quantize(W, acc.H, bits=4, group_size=64)
-        back = rtn_dequantize(gq, torch.float32)
+        back = decode(gptq_quantize(W, acc.H, bits=4, group_size=64))
         ok = torch.isfinite(back).all().item()
         check(ok, "dead input channels handled, output finite")
     except Exception as exc:  # noqa: BLE001
