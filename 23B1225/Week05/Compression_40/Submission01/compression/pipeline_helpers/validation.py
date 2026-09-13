@@ -135,12 +135,25 @@ def validate(*, encoded, eligible, aliases: dict[str, str], vision_names,
             problems.append(f"error ceiling: {name} {label} relative error {rel:.4f} > {ceiling}")
 
     errors.sort(reverse=True)
+    # Per bit width: the worst tensor and the median. The error ceilings are set
+    # from these numbers on a real 4B run, so print them even when validation
+    # is about to fail.
+    by_label: dict[str, list[float]] = {}
+    for r, _, lab in errors:
+        by_label.setdefault(lab, []).append(r)
+    stats = {lab: {"n": len(v), "max": round(max(v), 6), "median": round(sorted(v)[len(v) // 2], 6),
+                   "ceiling": error_ceilings.get(lab)}
+             for lab, v in sorted(by_label.items())}
     report = {
         "entries": len(entries),
         "compared_to_reference": len(errors),
+        "rel_error_by_label": stats,
         "worst_rel_error": [[n, lab, round(r, 6)] for r, n, lab in errors[:10]],
     }
-    print("[validation] worst relative reconstruction error:")
+    print("[validation] relative reconstruction error by storage label:")
+    for lab, s in stats.items():
+        print(f"    {lab:<5} n={s['n']:>4}  median {s['median']:.4f}  max {s['max']:.4f}  ceiling {s['ceiling']}")
+    print("[validation] worst tensors:")
     for n, lab, r in report["worst_rel_error"]:
         print(f"    {r:.4f}  {lab:<5} {n}")
 

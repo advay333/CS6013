@@ -182,6 +182,14 @@ def test_config(work: Path) -> None:
     shipped = GPTQConfig.from_json(_SUB / "compression" / "techniques" / "gptq" / "default_config.json")
     check(shipped.name == "gptq" and shipped.calib_seqlen == 4096,
           "shipped default_config.json parses")
+    try:
+        shipped.validate()
+        check(True, "shipped config validates: recipe and calibration traces are in the submission")
+    except ValueError as exc:
+        check(False, f"shipped config does not validate: {exc}")
+    sys.path.insert(0, str(_SUB))
+    import compress
+    check(compress.DEFAULT_TECHNIQUE == "gptq", "compress.py defaults to GPTQ")
 
 
 if __name__ == "__main__":

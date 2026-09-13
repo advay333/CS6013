@@ -22,6 +22,7 @@ type and each layer replays those of its own type.
 from __future__ import annotations
 
 import gc
+import time
 
 import torch
 import torch.nn as nn
@@ -158,8 +159,10 @@ def quantize_sequential(model, batches, targets: dict, device: str,
 
     entries: dict[str, EncodedEntry] = {}
     diag: dict[str, dict] = {}
+    t_start = time.time()
 
     for idx, layer in enumerate(layers):
+        t_layer = time.time()
         kws = kwargs_by_type[layer_type(layer)]
         layer_targets = by_layer.get(idx, {})
         modules = dict(layer.named_modules())
@@ -214,5 +217,9 @@ def quantize_sequential(model, batches, targets: dict, device: str,
         gc.collect()
         if str(device).startswith("cuda"):
             torch.cuda.empty_cache()
+        done = time.time() - t_start
+        eta = done / (idx + 1) * (len(layers) - idx - 1)
+        print(f"[gptq] layer {idx:>2}/{len(layers) - 1} done in {time.time() - t_layer:6.1f}s  "
+              f"elapsed {done / 60:6.1f} min  eta {eta / 60:6.1f} min")
 
     return entries, diag

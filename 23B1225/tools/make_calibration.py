@@ -1,30 +1,30 @@
 #!/usr/bin/env python3
-"""Build GPTQ calibration traces from baseline evaluation results.
+"""Build GPTQ calibration traces from base-model trace files.
 
     python tools/make_calibration.py \
-        --results results/w05h_baseline_math500hard.json \
-                  results/w05h_baseline_aime24.json \
-                  results/w05h_baseline_gsm8k_smoke.json \
+        --results results/w05t_base_aime24.json \
+                  results/w05t_base_aime25.json \
+                  results/w05t_base_math500hard.json \
         --output Week05/Compression_40/Submission01/compression/techniques/gptq/calibration_data/math_traces.jsonl
 
-What goes in, and why (see the GPTQ technique's calibration.py for the
-measurements behind it):
-  * only the BASE model's own completions, so calibration reflects the
-    behaviour we are trying to preserve;
+The inputs come from tools/generate_traces.py: the base model's completions,
+generated in the graders' environment with their prompt, request and grading.
+
+What goes in:
   * only traces that were CORRECT, NOT TRUNCATED, closed their thinking block
-    and produced a \\boxed answer;
-  * only CONFIDENT traces: "Wait" per 10K tokens at or below a quantile of the
-    kept traces in the same results file (default: the median), and a tail
-    repetition rate below a ceiling. Quantisation damage shows up as extra
-    hesitation, so calibrating on hesitant traces would preserve exactly the
-    behaviour we want gone.
+    and produced a \\boxed answer, with no degenerate repetition loop. These are
+    validity filters: a 32K-token truncated completion is not behaviour to
+    preserve, and it would dominate the token count.
+  * by default, nothing is selected on hesitation (--wait_quantile 1.0),
+    matching standard GPTQ practice of calibrating on unselected samples.
+    --wait_quantile below 1.0 keeps only traces at or below that quantile of
+    "Wait" per 10K tokens, per results file; that is an experiment, not the
+    default.
 
 Each trace is rendered as the graders will serve it: their math_instruction and
 "Problem:" framing (read from the vendored eval_config.yaml), wrapped in the
 model's chat template with thinking enabled, followed by the completion and the
-end-of-turn token. The completions themselves were generated under our own eval
-prompt wording, which differs slightly; for long traces the calibration window
-is the tail, so the prompt rarely falls inside it.
+end-of-turn token.
 
 Writes the JSONL plus a small manifest recording every setting and count.
 """
@@ -173,7 +173,10 @@ def build(results_paths, problem_lookup, tokenizer, math_instruction: str,
 
 
 def dataset_problems(dataset: str) -> dict[str, str]:
-    sys.path.insert(0, str(ROOT / "evaluation"))
+    # The project root, so `evaluation` resolves as a package whether this file
+    # runs as a script (only tools/ is on sys.path) or is imported elsewhere.
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
     from evaluation.math_common import load_examples
 
     # math500_hard filters to levels 4-5 by default, and every qid in its
@@ -187,7 +190,7 @@ def main() -> None:
     ap.add_argument("--output", required=True, help="JSONL to write")
     ap.add_argument("--tokenizer", default="Qwen/Qwen3.5-4B")
     ap.add_argument("--grader_config", default=str(DEFAULT_GRADER_CONFIG))
-    ap.add_argument("--wait_quantile", type=float, default=0.5,
+    ap.add_argument("--wait_quantile", type=float, default=1.0,
                     help="keep traces at or below this quantile of Wait-per-10K, per results file")
     ap.add_argument("--max_repetition", type=float, default=0.05)
     args = ap.parse_args()

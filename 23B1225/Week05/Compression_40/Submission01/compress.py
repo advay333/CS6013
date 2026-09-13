@@ -22,7 +22,7 @@ from compression.pipeline import Pipeline  # noqa: E402
 from compression.utils.config import CompressConfig  # noqa: E402
 
 TECHNIQUES_DIR = _HERE / "compression" / "techniques"
-DEFAULT_TECHNIQUE = "rtn"
+DEFAULT_TECHNIQUE = "gptq"
 TARGET_PCT = 40.0
 
 
