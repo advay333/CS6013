@@ -66,6 +66,38 @@ def test_request_shape() -> None:
     check(int(cfg["max_new_tokens"]) == 32000, "their generation budget is 32000 tokens")
 
 
+def test_module_loading(work: Path) -> None:
+    print("\nloading a grader module from a file path:")
+    # The shape that broke on MoLab: postponed annotations plus a dataclass.
+    # The real common.py needs math_verify, so an equivalent module stands in.
+    src = work / "shape_of_common.py"
+    src.write_text(
+        "from __future__ import annotations\n"
+        "from dataclasses import dataclass\n"
+        "from typing import Any\n\n"
+        "@dataclass\n"
+        "class EvalExample:\n"
+        "    example_id: str\n"
+        "    metadata: dict[str, Any]\n\n"
+        "def build_math_prompt(problem: str, math_instruction: str) -> str:\n"
+        "    return f'{math_instruction}\\n\\nProblem:\\n{problem.strip()}'\n",
+        encoding="utf-8")
+    try:
+        mod = gt.load_grader_module(src, name="shape_of_common")
+        ok = mod.EvalExample("q", {}).example_id == "q" and mod.build_math_prompt(" p ", "I") == "I\n\nProblem:\np"
+        check(ok, "dataclass with postponed annotations loads, functions usable")
+    except Exception as exc:  # noqa: BLE001
+        check(False, f"raised {type(exc).__name__}: {exc}")
+
+    try:
+        import math_verify  # noqa: F401
+        mod = gt.load_grader_module()
+        check(callable(mod.answers_match) and callable(mod.build_math_prompt),
+              "the real vendored common.py loads")
+    except ImportError:
+        print("  (skip) math_verify not installed here; the real common.py is loaded on MoLab")
+
+
 class StubGrader:
     @staticmethod
     def build_math_prompt(problem, instruction):
@@ -142,6 +174,7 @@ def test_generation(work: Path) -> None:
 if __name__ == "__main__":
     test_request_shape()
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
+        test_module_loading(Path(d))
         test_generation(Path(d))
     print("\n" + ("ALL PASS" if FAIL == 0 else f"{FAIL} FAILURE(S)"))
     sys.exit(1 if FAIL else 0)

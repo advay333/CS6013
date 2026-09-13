@@ -52,10 +52,17 @@ GRADER = ROOT / "tests" / "fixtures" / "grader"
 GRADER_SEED = 42
 
 
-def load_grader_module(path: Path = GRADER / "evaluation" / "common.py"):
-    spec = importlib.util.spec_from_file_location("grader_common", path)
+def load_grader_module(path: Path = GRADER / "evaluation" / "common.py", name: str = "grader_common"):
+    spec = importlib.util.spec_from_file_location(name, path)
     mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
+    # Register before executing: their dataclasses, under postponed annotations,
+    # look their own module up in sys.modules while the class is being built.
+    sys.modules[name] = mod
+    try:
+        spec.loader.exec_module(mod)
+    except BaseException:
+        sys.modules.pop(name, None)
+        raise
     return mod
 
 

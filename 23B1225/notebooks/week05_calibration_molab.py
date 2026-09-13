@@ -75,7 +75,7 @@ def diagnose_log(log, tail=200):
 
 
 def serve_like_graders(python, model="Qwen/Qwen3.5-4B", port=8000, log="logs/vllm_traces.log",
-                       gpu_util=0.80, max_num_seqs=64, wait_s=1800):
+                       gpu_util=0.80, max_num_seqs=64, wait_s=1800, extra_env=None):
     """The graders' eval.sh launch line, with only the memory knobs changed."""
     cmd = [python, "-m", "vllm.entrypoints.openai.api_server",
            "--model", model,
@@ -89,6 +89,7 @@ def serve_like_graders(python, model="Qwen/Qwen3.5-4B", port=8000, log="logs/vll
            "--max-num-seqs", str(max_num_seqs)]
     env = dict(os.environ, VLLM_USE_FLASHINFER_SAMPLER="0")
     env["PATH"] = str(Path(python).parent) + os.pathsep + env.get("PATH", "")
+    env.update(extra_env or {})
     print(" ".join(cmd))
     f = open(log, "w")
     p = subprocess.Popen(cmd, stdout=f, stderr=subprocess.STDOUT, env=env)
@@ -149,7 +150,15 @@ if not GRADER_REPO.exists():
 sh("git fetch -q && git checkout -q " + GRADER_COMMIT + " && git log -1 --oneline", cwd=GRADER_REPO)
 
 sh(f"{sys.executable} -m pip install -q -U uv")
-sh("uv sync --extra cuda129", cwd=GRADER_REPO, check=True)
+
+# marimo runs inside its own uv environment, and the variables it exports
+# (VIRTUAL_ENV, UV_PYTHON, ...) make uv resolve MoLab's Python 3.13. The graders
+# pin ==3.12.*, so strip those variables for these commands, install a managed
+# 3.12, and sync against it explicitly.
+sh("env | grep -E '^(UV_|VIRTUAL_ENV|PYTHONHOME|PYTHONPATH)' || echo '(no uv/python env vars)'")
+UV_ENV = "env -u VIRTUAL_ENV -u UV_PYTHON -u UV_PROJECT_ENVIRONMENT -u PYTHONHOME -u PYTHONPATH UV_PYTHON_DOWNLOADS=automatic"
+sh(f"{UV_ENV} uv python install 3.12", check=True)
+sh(f"{UV_ENV} uv sync --python 3.12 --extra cuda129", cwd=GRADER_REPO, check=True)
 GPY = str(GRADER_REPO / ".venv" / "bin" / "python")
 sh(f"{GPY} -c \"import sys, vllm, torch, transformers, math_verify; "
    f"print(sys.version.split()[0], '| vllm', vllm.__version__, '| torch', torch.__version__, "
@@ -162,6 +171,37 @@ for _rel in ("evaluation/common.py", "eval_config.yaml", "eval.sh", "pyproject.t
     _same = (GRADER_REPO / _src).read_bytes() == (WORK / "tests/fixtures/grader" / _rel).read_bytes()
     print(f"vendored {_rel:<22} identical to {GRADER_COMMIT}: {_same}")
 
+# ---------------------------------------------------------------- cell 3b: the CUDA 13 runtime vLLM needs
+# PyPI vllm 0.22.0 is compiled against CUDA 13 (it depends on cu13 packages, as
+# does PyPI torch 2.11.0). The graders' pyproject swaps torch for the cu129
+# build. libcudart.so.13 IS in their venv (site-packages/nvidia/cu13/lib, pulled
+# in by vLLM's cu13 dependencies), but torch cu129 only preloads its CUDA 12
+# libraries, so the loader never looks there and vllm._C cannot load. Measured
+# on MoLab: the runtime install below is a no-op; the fix is LD_LIBRARY_PATH
+# alone, for the server process. No package is added or changed.
+#
+# In the ldd output, libtorch*.so and libc10*.so stay "not found" even after
+# the fix. That is expected: `import torch` loads them into the process before
+# vllm._C, which ldd cannot know. The import test is the check that matters.
+VLLM_C = sh(f"{GPY} -c \"import importlib.util, pathlib; "
+            f"print(next(pathlib.Path(importlib.util.find_spec('vllm').origin).parent.glob('_C*.so')))\"",
+            quiet=True).strip().splitlines()[-1]
+print("vllm extension:", VLLM_C)
+sh(f"ldd {VLLM_C} | grep 'not found' || echo '(nothing missing)'")
+sh(f"find {GRADER_REPO / '.venv'} -name 'libcudart.so*'")
+sh("ldconfig -p | grep libcudart || echo '(no system libcudart)'")
+
+sh(f"{UV_ENV} uv pip install --python {GPY} 'nvidia-cuda-runtime==13.0.*'", check=True)
+CU13_LIBS = sorted({str(p.parent) for p in (GRADER_REPO / ".venv").rglob("libcudart.so.13*")})
+print("CUDA 13 runtime dirs:", CU13_LIBS)
+SERVER_ENV = {"LD_LIBRARY_PATH": os.pathsep.join(CU13_LIBS + [os.environ.get("LD_LIBRARY_PATH", "")])}
+
+sh(f"LD_LIBRARY_PATH={SERVER_ENV['LD_LIBRARY_PATH']} ldd {VLLM_C} | grep 'not found' || echo '(nothing missing)'")
+sh(f"LD_LIBRARY_PATH={SERVER_ENV['LD_LIBRARY_PATH']} {GPY} -c \"import torch, vllm._C; "
+   f"print('vllm._C loads | torch cuda', torch.version.cuda, '| device', torch.cuda.get_device_name(0))\"")
+# Expect "(nothing missing)" and "vllm._C loads". If ldd still lists a missing
+# lib, send the output before going further.
+
 # ---------------------------------------------------------------- cell 4: offline tests, in their venv
 sh(f"{GPY} tests/test_generate_traces.py | tail -3")
 sh(f"{GPY} tests/test_make_calibration.py | tail -3")
@@ -169,7 +209,7 @@ sh(f"{GPY} tests/test_make_calibration.py | tail -3")
 
 # ---------------------------------------------------------------- cell 5: serve the base model
 kill_stale()
-server_traces = serve_like_graders(GPY)
+server_traces = serve_like_graders(GPY, extra_env=SERVER_ENV)
 
 # ---------------------------------------------------------------- cell 6: smoke run
 # Two AIME problems, one sample each. Check the record by eye before the long run.
