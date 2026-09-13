@@ -6,15 +6,23 @@ import dataclasses
 from dataclasses import dataclass, field
 from pathlib import Path
 
-# Provisional per-width ceilings on relative reconstruction error, used by
-# validation to catch a silently scrambled tensor. Set at roughly 3x the RTN
-# error on Gaussian weights; to be recalibrated from the first 4B run.
+# Per-width ceilings on relative reconstruction error, used by validation to
+# catch a silently scrambled tensor. Each is 3x the WORST tensor under RTN with
+# the w4g64_mixed recipe on Qwen/Qwen3.5-4B (MoLab, 2026-09-14):
+#
+#   label  tensors  median   worst    ceiling = 3 x worst
+#   int4     144    0.0922   0.1024   0.31
+#   int8      57    0.0060   0.0070   0.021
+#   raw      225    0.0000   0.0022   0.0066   (fp32 linear_attn.norm stored bf16)
+#
+# int2 and int3 have no 4B measurement yet (no recipe uses them); they keep
+# the provisional values, 3x RTN error on Gaussian weights, until one does.
 DEFAULT_ERROR_CEILINGS = {
-    "raw": 0.01,
+    "raw": 0.0066,
     "int2": 1.35,
     "int3": 0.60,
-    "int4": 0.30,
-    "int8": 0.02,
+    "int4": 0.31,
+    "int8": 0.021,
 }
 
 
