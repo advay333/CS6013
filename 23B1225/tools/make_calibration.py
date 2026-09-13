@@ -174,7 +174,7 @@ def build(results_paths, problem_lookup, tokenizer, math_instruction: str,
 
 def dataset_problems(dataset: str) -> dict[str, str]:
     sys.path.insert(0, str(ROOT / "evaluation"))
-    from math_common import load_examples
+    from evaluation.math_common import load_examples
 
     # math500_hard filters to levels 4-5 by default, and every qid in its
     # results already passed that filter, so the default is exactly right.
