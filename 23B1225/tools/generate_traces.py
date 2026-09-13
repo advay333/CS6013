@@ -110,50 +110,76 @@ def generate(examples, client, grader, cfg: dict, *, model: str, samples: int,
     print(f"[traces] {len(examples)} problems x {samples} samples: "
           f"{len(done)} already done, {len(jobs)} to generate")
 
-    lock = threading.Lock()
     partial.parent.mkdir(parents=True, exist_ok=True)
 
     def one(ex, k):
+        """Worker thread: generation ONLY. Grading must not happen here."""
         qid, problem, gold, meta = ex
         prompt = grader.build_math_prompt(problem, cfg["math_instruction"])
         t0 = time.time()
         resp = client.chat.completions.create(
             **request_kwargs(cfg, model, prompt, GRADER_SEED + k, max_new_tokens), timeout=timeout)
         choice = resp.choices[0]
-        text = (choice.message.content or "").strip()
-        pred = grader.extract_boxed_answer(text)
-        correct = bool(grader.answers_match(prediction=pred, gold=gold)[0])
         usage = getattr(resp, "usage", None)
         return {
-            "qid": qid, "sample": k, "seed": GRADER_SEED + k, "gold": gold, "pred": pred,
-            "correct": correct, "finish_reason": choice.finish_reason,
+            "qid": qid, "sample": k, "seed": GRADER_SEED + k, "gold": gold,
+            "finish_reason": choice.finish_reason,
             "truncated": choice.finish_reason == "length",
             "completion_tokens": getattr(usage, "completion_tokens", 0) or 0,
             "prompt_tokens": getattr(usage, "prompt_tokens", 0) or 0,
-            "seconds": round(time.time() - t0, 1), "meta": meta, "text": text,
+            "seconds": round(time.time() - t0, 1), "meta": meta,
+            "text": (choice.message.content or "").strip(),
         }
 
     failures = 0
     with ThreadPoolExecutor(max_workers=max(1, min(concurrency, len(jobs) or 1))) as pool:
         futures = {pool.submit(one, ex, k): (ex[0], k) for ex, k in jobs}
+        # as_completed is consumed here, on the main thread, so grading below
+        # runs on the main thread too.
         for i, fut in enumerate(as_completed(futures), 1):
             key = futures[fut]
             try:
-                rec = fut.result()
+                rec = grade(fut.result(), grader)
             except Exception as exc:  # noqa: BLE001 - keep going; a rerun retries it
                 failures += 1
                 print(f"  [{i}/{len(jobs)}] FAILED {key}: {type(exc).__name__}: {exc}")
                 continue
-            with lock:
-                with open(partial, "a", encoding="utf-8", newline="\n") as f:
-                    f.write(json.dumps(rec, ensure_ascii=False) + "\n")
-                done[key] = rec
+            with open(partial, "a", encoding="utf-8", newline="\n") as f:
+                f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+            done[key] = rec
             mark = "OK " if rec["correct"] else ("TR " if rec["truncated"] else "-- ")
             print(f"  [{i}/{len(jobs)}] {mark} qid={key[0]} s{key[1]} {rec['completion_tokens']:>6} tok "
                   f"{rec['seconds']:>6.1f}s")
     if failures:
         print(f"[traces] {failures} requests failed; rerun the same command to retry them")
-    return [done[k] for k in sorted(done, key=lambda k: (k[0], k[1]))]
+
+    # Re-grade everything, including records resumed from the partial file, so
+    # a record graded by an older version of this script cannot slip through.
+    records = [done[k] for k in sorted(done, key=lambda k: (k[0], k[1]))]
+    changed = 0
+    for i, r in enumerate(records):
+        fresh = grade(r, grader)
+        changed += int(fresh["correct"] != r.get("correct") or fresh["pred"] != r.get("pred"))
+        records[i] = fresh
+    if changed:
+        print(f"[traces] re-grading changed {changed} resumed records")
+    return records
+
+
+def grade(rec: dict, grader) -> dict:
+    """The graders' extraction and answer check, on the MAIN thread.
+
+    math_verify's parse() enforces its timeout with signal.alarm, which only
+    works on the main thread. Called from a worker it raises, the graders'
+    answers_match catches that and returns False, and a correct answer is
+    silently marked wrong. The graders themselves grade after generation, on
+    the main thread; so do we.
+    """
+    if threading.current_thread() is not threading.main_thread():
+        raise RuntimeError("grade() must run on the main thread (math_verify uses signal.alarm)")
+    pred = grader.extract_boxed_answer(rec["text"])
+    correct = bool(grader.answers_match(prediction=pred, gold=rec["gold"])[0])
+    return {**rec, "pred": pred, "correct": correct}
 
 
 def summarise(records: list[dict], dataset: str, cfg: dict, args, n_problems: int) -> dict:

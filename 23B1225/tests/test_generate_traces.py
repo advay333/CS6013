@@ -108,8 +108,16 @@ class StubGrader:
         i = text.rfind("\\boxed{")
         return None if i < 0 else text[i + 7:text.find("}", i)]
 
+    main_thread_calls = 0
+
     @staticmethod
     def answers_match(prediction, gold):
+        # Mirrors math_verify: its signal.alarm timeout only works on the main
+        # thread, and the graders' wrapper turns the failure into False.
+        import threading
+        if threading.current_thread() is not threading.main_thread():
+            return (False, None, [], gold, [])
+        StubGrader.main_thread_calls += 1
         return (prediction == gold, prediction, [], gold, [])
 
 
@@ -156,6 +164,18 @@ def test_generation(work: Path) -> None:
     check(len(recs) == 8 and len({(r['qid'], r['sample']) for r in recs}) == 8,
           "8 unique records after resume, no duplicates")
     check(sorted({r["seed"] for r in recs}) == [42, 43, 44, 45], "seeds 42..45")
+    check(sum(r["correct"] for r in recs) == 7 and StubGrader.main_thread_calls > 0,
+          "every correct answer graded correct: grading ran on the main thread")
+
+    stale = partial.read_text(encoding="utf-8").splitlines()
+    wrong = json.loads(stale[0])
+    wrong["correct"] = not wrong["correct"]
+    partial.write_text("\n".join([json.dumps(wrong)] + stale[1:]) + "\n", encoding="utf-8")
+    regraded = gt.generate(examples, StubClient(), StubGrader, cfg, model="m", samples=4,
+                           max_new_tokens=32000, concurrency=4, partial=partial)
+    fixed = next(r for r in regraded if (r["qid"], r["sample"]) == (wrong["qid"], wrong["sample"]))
+    check(fixed["correct"] != wrong["correct"], "a resumed record with a stale grade is re-graded")
+
     b44 = next(r for r in recs if r["qid"] == "b" and r["seed"] == 44)
     check(b44["truncated"] and b44["finish_reason"] == "length" and not b44["correct"],
           "a length-capped completion is recorded as truncated")
