@@ -1,12 +1,14 @@
-# CS6013 Efficient AI - Submission 01, 40% compression target
+# CS6013 Efficient AI - Week 05, Submission 01, 40% compression target
 
 Roll number **23B1225**. Base model **Qwen/Qwen3.5-4B** (multimodal checkpoint).
 
 **Dtype transition: `torch.bfloat16` -> `int4` / `int8` (packed `uint8`), restored to `torch.bfloat16`.**
 
-The base model publishes `bfloat16`; the compressed checkpoint stores packed
-`uint8` codes with `float16` group scales; `decompress.py` reconstructs to
-`bfloat16`.
+| Stage | Dtypes |
+| --- | --- |
+| Base model | `bfloat16`; the Gated-DeltaNet `linear_attn.A_log` and `linear_attn.norm.weight` tensors are `float32` |
+| Compressed checkpoint | quantised weights as packed `uint8` codes with `float16` group scales and packed `uint8` zero points; unquantised tensors (including the vision tower) as `bfloat16`; `linear_attn.A_log` as `float32` |
+| Restored checkpoint | `bfloat16` everywhere except `linear_attn.A_log`, which stays `float32` as in the base model; `config.json` declares `bfloat16` |
 
 Compressed checkpoint:
 <https://huggingface.co/advay333/23B1225-Week05-Compression40-Submission01>
@@ -15,18 +17,20 @@ Compressed checkpoint:
 
 ## Setup
 
-Python >= 3.12, CUDA 12.6 compatible. From this directory:
+Linux, Python 3.12. Dependencies are pinned in `pyproject.toml` to the course
+evaluation environment (PyTorch built for CUDA 12.9). From this directory:
 
 ```
-pip install -e .
+uv sync
 ```
 
-Dependency versions are pinned in `pyproject.toml` to match the course
-evaluation environment.
+This creates `.venv` in this directory. Run the commands below with
+`.venv/bin/python`, or after `source .venv/bin/activate`. Nothing needs to be
+built or installed as a package.
 
 ## Usage
 
-Compress a base checkpoint:
+### Compress
 
 ```
 python compress.py \
@@ -35,23 +39,29 @@ python compress.py \
     --output_path /path/to/compressed
 ```
 
-Reconstruct a full `bfloat16` checkpoint from a compressed one:
+- `--checkpoint_path` is a local copy of the base model. If that path does not
+  exist, the base model is downloaded from Hugging Face using `--model_name`.
+- The defaults reproduce the submitted checkpoint. No other flags and no manual
+  steps are needed; the calibration data used is shipped inside `compression/`.
+- A CUDA GPU is expected. The run aborts before writing anything if the result
+  would exceed the 40% size target.
+
+### Decompress
 
 ```
 python decompress.py \
     --model_name Qwen/Qwen3.5-4B \
     --checkpoint_path /path/to/compressed \
-    --output_path /path/to/restored_fp16
+    --output_path /path/to/restored
 ```
 
-`--checkpoint_path` for `decompress.py` is the compressed checkpoint directory,
-either produced by `compress.py` or downloaded from the Hugging Face link above.
-`decompress.py` does not download the original model weights; `--model_name` is
-used for configuration and tokenizer assets only, and even those are read from
-the compressed checkpoint when it contains them.
-
-`--output_path` receives a standard Hugging Face `bfloat16` checkpoint directory,
-ready to serve with vLLM.
+- `--checkpoint_path` is the compressed checkpoint directory, either produced by
+  `compress.py` or downloaded from the Hugging Face link above.
+- Nothing is downloaded. The configuration, tokenizer, chat template and
+  processor files are all read from the compressed checkpoint; `--model_name` is
+  accepted for interface compatibility and only logged.
+- `--output_path` receives a standard Hugging Face checkpoint directory, ready to
+  serve with vLLM (`--dtype bfloat16`). Decompression also runs on CPU.
 
 ## Checkpoint contents
 
@@ -59,12 +69,13 @@ The compressed checkpoint is a self-contained Hugging Face style directory:
 
 | File | Purpose |
 | --- | --- |
-| `model.safetensors` | packed `uint8` codes and `float16` scales |
+| `model.safetensors` | all stored tensors (packed codes, scales, zero points, unquantised tensors) |
 | `compression_config.json` | per-tensor reconstruction metadata |
-| `config.json` | base architecture configuration |
+| `config.json` | architecture configuration |
 | `generation_config.json` | generation defaults |
-| `tokenizer.json`, `tokenizer_config.json`, `special_tokens_map.json` | tokenizer |
-| `preprocessor_config.json` | processor, when the base checkpoint ships one |
+| `tokenizer.json`, `tokenizer_config.json`, `vocab.json`, `merges.txt` | tokenizer, copied from the base model |
+| `chat_template.jinja` | chat template, copied from the base model |
+| `preprocessor_config.json`, `video_preprocessor_config.json` | processor configuration, copied from the base model |
 
 Nothing else is included. No source code, notebooks, logs or experiment
 outputs are shipped with the checkpoint.
@@ -72,11 +83,12 @@ outputs are shipped with the checkpoint.
 ## Layout
 
 ```
-compress.py               entry point, argument parsing only
-decompress.py             entry point, argument parsing only
-compression/              all compression logic
-decompression/            all decompression logic
-pyproject.toml
+compress.py               entry point: builds the configuration, runs compression
+decompress.py             entry point: runs decompression
+compression/              all compression logic, recipe and calibration data
+decompression/            all decompression logic (imports nothing from compression/)
+pyproject.toml            pinned dependencies
+README.md
 ```
 
 No manual source modification is required to run either pipeline.
