@@ -99,6 +99,9 @@ def test_graders_flow(work: Path) -> None:
     check((out / "tokenizer_config.json").exists()
           and "chat_template" in json.loads((out / "tokenizer_config.json").read_text(encoding="utf-8")),
           "tokenizer config and chat template copied")
+    check(all((out / n).exists() for n in ("preprocessor_config.json", "video_preprocessor_config.json",
+                                          "chat_template.jinja", "vocab.json", "merges.txt")),
+          "processor configs, chat template, vocab and merges reach the restored checkpoint")
     check(not (out / "compression_config.json").exists() and not (out / ".gitattributes").exists(),
           "artifact metadata and dotfiles not copied")
 

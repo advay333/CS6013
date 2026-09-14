@@ -51,12 +51,8 @@ def load_grader(name: str):
 
 
 class TinyPipeline(Pipeline):
-    """The tiny checkpoint has no tokenizer; write the files post-save checks need."""
-
-    def _copy_assets(self, loaded) -> None:
-        loaded.model.config.save_pretrained(self.out)
-        (self.out / "tokenizer_config.json").write_text(
-            json.dumps({"chat_template": "{{ messages }}"}), encoding="utf-8")
+    """The real pipeline, asset copy included. Kept as a name other tests import;
+    the tiny base checkpoint ships stand-in asset files like the real repo."""
 
 
 @dataclass(frozen=True)
@@ -104,6 +100,15 @@ def test_end_to_end(work: Path, base: Path) -> None:
     check(meta["aliases"] == {"lm_head.weight": "model.language_model.embed_tokens.weight"},
           "tied lm_head stored once, recorded as alias")
     check(not meta["fallback_used"] and meta["technique"]["name"] == "rtn", "rtn, no fallback")
+
+    shipped = {p.name for p in out.iterdir()}
+    want = {"config.json", "model.safetensors", "compression_config.json", "tokenizer.json",
+            "tokenizer_config.json", "vocab.json", "merges.txt", "chat_template.jinja",
+            "preprocessor_config.json", "video_preprocessor_config.json"}
+    check(want <= shipped, f"base assets copied verbatim, processor configs included {sorted(want - shipped)}")
+    check(not shipped & {"README.md", "LICENSE"}, "no model card or license in the artifact")
+    check((out / "preprocessor_config.json").read_bytes() == (base / "preprocessor_config.json").read_bytes(),
+          "asset bytes identical to the base model's")
 
     with safe_open(str(out / "model.safetensors"), "pt") as h:
         dtypes = {k: h.get_slice(k).get_dtype() for k in h.keys()}

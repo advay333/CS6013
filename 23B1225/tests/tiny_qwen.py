@@ -67,4 +67,16 @@ def build_tiny_checkpoint(directory: Path, seed: int = 0) -> Path:
         if name.endswith("linear_attn.A_log") or name.endswith("linear_attn.norm.weight"):
             p.data = p.data.float()   # match the base checkpoint's fp32 tensors
     model.save_pretrained(directory)
+
+    # Stand-ins for the non-weight files Qwen/Qwen3.5-4B ships, plus two that
+    # must NOT end up in an artifact.
+    (directory / "tokenizer_config.json").write_text(
+        json.dumps({"chat_template": "{{ messages }}"}), encoding="utf-8")
+    for name in ("tokenizer.json", "vocab.json", "preprocessor_config.json",
+                 "video_preprocessor_config.json"):
+        (directory / name).write_text(json.dumps({"stand_in": name}), encoding="utf-8")
+    (directory / "merges.txt").write_text("#version: stand-in\n", encoding="utf-8")
+    (directory / "chat_template.jinja").write_text("{{ messages }}", encoding="utf-8")
+    (directory / "README.md").write_text("model card", encoding="utf-8")
+    (directory / "LICENSE").write_text("license", encoding="utf-8")
     return directory

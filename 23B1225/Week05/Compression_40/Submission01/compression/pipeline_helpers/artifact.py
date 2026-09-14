@@ -37,9 +37,35 @@ def save(out: Path, tensors: dict[str, torch.Tensor], metadata: dict) -> None:
         json.dump(metadata, f, indent=2)
 
 
-def copy_assets(source: str, out: Path, model) -> None:
-    """Config, generation config, tokenizer and processor."""
-    from transformers import AutoProcessor, AutoTokenizer
+# Everything a server needs besides config.json and the weights, copied VERBATIM
+# from the base model. Re-instantiating the processor and saving it is not
+# safe: on the 4B MoLab run AutoProcessor failed in the submission venv, was
+# logged as skipped, and the artifact shipped without preprocessor_config.json
+# and video_preprocessor_config.json. vLLM may build the multimodal processor
+# at startup even under --language-model-only, so these files must be present.
+ASSET_PATTERNS = (
+    "tokenizer.json", "tokenizer_config.json", "tokenizer.model",
+    "vocab.json", "merges.txt", "special_tokens_map.json", "added_tokens.json",
+    "chat_template.jinja", "chat_template.json",
+    "preprocessor_config.json", "video_preprocessor_config.json", "processor_config.json",
+    "generation_config.json",
+)
+
+
+def _asset_dir(source: str) -> Path:
+    """A local directory holding the base model's asset files."""
+    p = Path(source)
+    if p.is_dir():
+        return p
+    from huggingface_hub import snapshot_download
+
+    return Path(snapshot_download(source, allow_patterns=list(ASSET_PATTERNS)))
+
+
+def copy_assets(source: str, out: Path, model) -> list[str]:
+    """config.json from the loaded model, then every base asset file verbatim.
+    Returns the names copied."""
+    import shutil
 
     model.config.save_pretrained(out)
     gen = getattr(model, "generation_config", None)
@@ -47,13 +73,19 @@ def copy_assets(source: str, out: Path, model) -> None:
         try:
             gen.save_pretrained(out)
         except Exception as exc:  # noqa: BLE001
-            print(f"[artifact] generation_config skipped: {exc}")
+            print(f"[artifact] generation_config not written from the model: {exc}")
 
-    AutoTokenizer.from_pretrained(source, trust_remote_code=True).save_pretrained(out)
-    try:
-        AutoProcessor.from_pretrained(source, trust_remote_code=True).save_pretrained(out)
-    except Exception as exc:  # noqa: BLE001
-        print(f"[artifact] processor skipped (text-only checkpoint?): {exc}")
+    src = _asset_dir(source)
+    copied = []
+    for name in ASSET_PATTERNS:
+        f = src / name
+        if f.is_file():
+            shutil.copy2(f, out / name)       # overwrites the model's generation_config if the base ships one
+            copied.append(name)
+    print(f"[artifact] copied base assets verbatim: {copied}")
+    if "tokenizer_config.json" not in copied:
+        raise RuntimeError(f"base model at {src} has no tokenizer_config.json to ship")
+    return copied
 
 
 def load_metadata(out: Path) -> dict:
