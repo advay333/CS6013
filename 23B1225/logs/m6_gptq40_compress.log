@@ -1,0 +1,266 @@
+[pipeline] technique gptq  target 40.0%  margin 0.25  device cuda
+[pipeline] configs valid: GPTQConfig
+[pipeline] source Qwen/Qwen3.5-4B
+[loading] Qwen3_5ForConditionalGeneration  (config.architectures:Qwen3_5ForConditionalGeneration)
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files: 100%|██████████| 2/2 [00:00<00:00, 1062.12it/s]
+Loading weights:   0%|          | 0/723 [00:00<?, ?it/s]Loading weights:  46%|████▌     | 331/723 [00:00<00:00, 3295.76it/s]Loading weights: 100%|██████████| 723/723 [00:00<00:00, 4668.54it/s]
+[loading] restored 48 fp32 tensors from the base files
+[vision] vision tensors   297  params    333,514,240 (6.44%)
+[vision] language tensors   427  params  4,841,450,496 (93.56%)
+[pipeline] eligible 426  aliases 1  vision 297
+[calib] 128 sequences  tokens min=970 max=4096 total=456,023
+[gptq] 200 GPTQ targets; 226 other tensors encoded: int8_g256 x1, raw x225
+[gptq] captured 128 batches; layer types linear_attention (first at 0), full_attention (first at 3)
+[gptq] layer  0 linear_attn.out_proj         int4_g64   gptq  gptq/rtn=0.026
+[gptq] layer  0 linear_attn.in_proj_qkv      int8_g128  gptq  gptq/rtn=0.086
+[gptq] layer  0 linear_attn.in_proj_z        int4_g64   gptq  gptq/rtn=0.090
+[gptq] layer  0 mlp.gate_proj                int4_g64   gptq  gptq/rtn=0.227
+[gptq] layer  0 mlp.up_proj                  int4_g64   gptq  gptq/rtn=0.238
+[gptq] layer  0 mlp.down_proj                int8_g128  gptq  gptq/rtn=0.188
+[gptq] layer  0/31 done in    9.2s  elapsed    0.2 min  eta    4.7 min
+[gptq] layer  1 linear_attn.out_proj         int4_g64   gptq  gptq/rtn=0.355
+[gptq] layer  1 linear_attn.in_proj_qkv      int8_g128  gptq  gptq/rtn=0.065
+[gptq] layer  1 linear_attn.in_proj_z        int4_g64   gptq  gptq/rtn=0.063
+[gptq] layer  1 mlp.gate_proj                int4_g64   gptq  gptq/rtn=0.294
+[gptq] layer  1 mlp.up_proj                  int4_g64   gptq  gptq/rtn=0.312
+[gptq] layer  1 mlp.down_proj                int8_g128  gptq  gptq/rtn=0.304
+[gptq] layer  1/31 done in    9.1s  elapsed    0.3 min  eta    4.6 min
+[gptq] layer  2 linear_attn.out_proj         int4_g64   gptq  gptq/rtn=0.386
+[gptq] layer  2 linear_attn.in_proj_qkv      int8_g128  gptq  gptq/rtn=0.095
+[gptq] layer  2 linear_attn.in_proj_z        int4_g64   gptq  gptq/rtn=0.090
+[gptq] layer  2 mlp.gate_proj                int4_g64   gptq  gptq/rtn=0.344
+[gptq] layer  2 mlp.up_proj                  int4_g64   gptq  gptq/rtn=0.360
+[gptq] layer  2 mlp.down_proj                int8_g128  gptq  gptq/rtn=0.283
+[gptq] layer  2/31 done in    9.0s  elapsed    0.5 min  eta    4.4 min
+[gptq] layer  3 self_attn.q_proj             int4_g64   gptq  gptq/rtn=0.086
+[gptq] layer  3 self_attn.k_proj             int4_g64   gptq  gptq/rtn=0.087
+[gptq] layer  3 self_attn.v_proj             int4_g64   gptq  gptq/rtn=0.163
+[gptq] layer  3 self_attn.o_proj             int4_g64   gptq  gptq/rtn=0.220
+[gptq] layer  3 mlp.gate_proj                int4_g64   gptq  gptq/rtn=0.348
+[gptq] layer  3 mlp.up_proj                  int4_g64   gptq  gptq/rtn=0.378
+[gptq] layer  3 mlp.down_proj                int8_g128  gptq  gptq/rtn=0.386
+[gptq] layer  3/31 done in    6.8s  elapsed    0.6 min  eta    4.0 min
+[gptq] layer  4 linear_attn.out_proj         int4_g64   gptq  gptq/rtn=0.433
+[gptq] layer  4 linear_attn.in_proj_qkv      int8_g128  gptq  gptq/rtn=0.153
+[gptq] layer  4 linear_attn.in_proj_z        int4_g64   gptq  gptq/rtn=0.157
+[gptq] layer  4 mlp.gate_proj                int4_g64   gptq  gptq/rtn=0.229
+[gptq] layer  4 mlp.up_proj                  int4_g64   gptq  gptq/rtn=0.275
+[gptq] layer  4 mlp.down_proj                int8_g128  gptq  gptq/rtn=0.415
+[gptq] layer  4/31 done in    9.1s  elapsed    0.7 min  eta    3.9 min
+[gptq] layer  5 linear_attn.out_proj         int4_g64   gptq  gptq/rtn=0.367
+[gptq] layer  5 linear_attn.in_proj_qkv      int8_g128  gptq  gptq/rtn=0.129
+[gptq] layer  5 linear_attn.in_proj_z        int4_g64   gptq  gptq/rtn=0.130
+[gptq] layer  5 mlp.gate_proj                int4_g64   gptq  gptq/rtn=0.243
+[gptq] layer  5 mlp.up_proj                  int4_g64   gptq  gptq/rtn=0.298
+[gptq] layer  5 mlp.down_proj                int8_g128  gptq  gptq/rtn=0.435
+[gptq] layer  5/31 done in    9.0s  elapsed    0.9 min  eta    3.8 min
+[gptq] layer  6 linear_attn.out_proj         int4_g64   gptq  gptq/rtn=0.432
+[gptq] layer  6 linear_attn.in_proj_qkv      int8_g128  gptq  gptq/rtn=0.136
+[gptq] layer  6 linear_attn.in_proj_z        int4_g64   gptq  gptq/rtn=0.118
+[gptq] layer  6 mlp.gate_proj                int4_g64   gptq  gptq/rtn=0.192
+[gptq] layer  6 mlp.up_proj                  int4_g64   gptq  gptq/rtn=0.245
+[gptq] layer  6 mlp.down_proj                int8_g128  gptq  gptq/rtn=0.391
+[gptq] layer  6/31 done in    8.9s  elapsed    1.0 min  eta    3.6 min
+[gptq] layer  7 self_attn.q_proj             int4_g64   gptq  gptq/rtn=0.130
+[gptq] layer  7 self_attn.k_proj             int4_g64   gptq  gptq/rtn=0.110
+[gptq] layer  7 self_attn.v_proj             int4_g64   gptq  gptq/rtn=0.145
+[gptq] layer  7 self_attn.o_proj             int4_g64   gptq  gptq/rtn=0.187
+[gptq] layer  7 mlp.gate_proj                int4_g64   gptq  gptq/rtn=0.276
+[gptq] layer  7 mlp.up_proj                  int4_g64   gptq  gptq/rtn=0.342
+[gptq] layer  7 mlp.down_proj                int8_g128  gptq  gptq/rtn=0.436
+[gptq] layer  7/31 done in    6.8s  elapsed    1.1 min  eta    3.4 min
+[gptq] layer  8 linear_attn.out_proj         int4_g64   gptq  gptq/rtn=0.483
+[gptq] layer  8 linear_attn.in_proj_qkv      int8_g128  gptq  gptq/rtn=0.173
+[gptq] layer  8 linear_attn.in_proj_z        int4_g64   gptq  gptq/rtn=0.176
+[gptq] layer  8 mlp.gate_proj                int4_g64   gptq  gptq/rtn=0.281
+[gptq] layer  8 mlp.up_proj                  int4_g64   gptq  gptq/rtn=0.332
+[gptq] layer  8 mlp.down_proj                int8_g128  gptq  gptq/rtn=0.435
+[gptq] layer  8/31 done in    9.1s  elapsed    1.3 min  eta    3.3 min
+[gptq] layer  9 linear_attn.out_proj         int4_g64   gptq  gptq/rtn=0.426
+[gptq] layer  9 linear_attn.in_proj_qkv      int8_g128  gptq  gptq/rtn=0.171
+[gptq] layer  9 linear_attn.in_proj_z        int4_g64   gptq  gptq/rtn=0.168
+[gptq] layer  9 mlp.gate_proj                int4_g64   gptq  gptq/rtn=0.279
+[gptq] layer  9 mlp.up_proj                  int4_g64   gptq  gptq/rtn=0.334
+[gptq] layer  9 mlp.down_proj                int8_g128  gptq  gptq/rtn=0.469
+[gptq] layer  9/31 done in    9.1s  elapsed    1.4 min  eta    3.2 min
+[gptq] layer 10 linear_attn.out_proj         int4_g64   gptq  gptq/rtn=0.451
+[gptq] layer 10 linear_attn.in_proj_qkv      int8_g128  gptq  gptq/rtn=0.177
+[gptq] layer 10 linear_attn.in_proj_z        int4_g64   gptq  gptq/rtn=0.153
+[gptq] layer 10 mlp.gate_proj                int4_g64   gptq  gptq/rtn=0.243
+[gptq] layer 10 mlp.up_proj                  int4_g64   gptq  gptq/rtn=0.295
+[gptq] layer 10 mlp.down_proj                int8_g128  gptq  gptq/rtn=0.444
+[gptq] layer 10/31 done in    9.1s  elapsed    1.6 min  eta    3.0 min
+[gptq] layer 11 self_attn.q_proj             int4_g64   gptq  gptq/rtn=0.172
+[gptq] layer 11 self_attn.k_proj             int4_g64   gptq  gptq/rtn=0.132
+[gptq] layer 11 self_attn.v_proj             int4_g64   gptq  gptq/rtn=0.208
+[gptq] layer 11 self_attn.o_proj             int4_g64   gptq  gptq/rtn=0.165
+[gptq] layer 11 mlp.gate_proj                int4_g64   gptq  gptq/rtn=0.280
+[gptq] layer 11 mlp.up_proj                  int4_g64   gptq  gptq/rtn=0.355
+[gptq] layer 11 mlp.down_proj                int8_g128  gptq  gptq/rtn=0.465
+[gptq] layer 11/31 done in    6.8s  elapsed    1.7 min  eta    2.8 min
+[gptq] layer 12 linear_attn.out_proj         int4_g64   gptq  gptq/rtn=0.403
+[gptq] layer 12 linear_attn.in_proj_qkv      int8_g128  gptq  gptq/rtn=0.175
+[gptq] layer 12 linear_attn.in_proj_z        int4_g64   gptq  gptq/rtn=0.152
+[gptq] layer 12 mlp.gate_proj                int4_g64   gptq  gptq/rtn=0.279
+[gptq] layer 12 mlp.up_proj                  int4_g64   gptq  gptq/rtn=0.349
+[gptq] layer 12 mlp.down_proj                int8_g128  gptq  gptq/rtn=0.493
+[gptq] layer 12/31 done in    9.1s  elapsed    1.9 min  eta    2.7 min
+[gptq] layer 13 linear_attn.out_proj         int4_g64   gptq  gptq/rtn=0.454
+[gptq] layer 13 linear_attn.in_proj_qkv      int8_g128  gptq  gptq/rtn=0.217
+[gptq] layer 13 linear_attn.in_proj_z        int4_g64   gptq  gptq/rtn=0.167
+[gptq] layer 13 mlp.gate_proj                int4_g64   gptq  gptq/rtn=0.309
+[gptq] layer 13 mlp.up_proj                  int4_g64   gptq  gptq/rtn=0.375
+[gptq] layer 13 mlp.down_proj                int8_g128  gptq  gptq/rtn=0.527
+[gptq] layer 13/31 done in    8.8s  elapsed    2.0 min  eta    2.6 min
+[gptq] layer 14 linear_attn.out_proj         int4_g64   gptq  gptq/rtn=0.427
+[gptq] layer 14 linear_attn.in_proj_qkv      int8_g128  gptq  gptq/rtn=0.208
+[gptq] layer 14 linear_attn.in_proj_z        int4_g64   gptq  gptq/rtn=0.186
+[gptq] layer 14 mlp.gate_proj                int4_g64   gptq  gptq/rtn=0.279
+[gptq] layer 14 mlp.up_proj                  int4_g64   gptq  gptq/rtn=0.339
+[gptq] layer 14 mlp.down_proj                int8_g128  gptq  gptq/rtn=0.507
+[gptq] layer 14/31 done in    8.8s  elapsed    2.1 min  eta    2.4 min
+[gptq] layer 15 self_attn.q_proj             int4_g64   gptq  gptq/rtn=0.239
+[gptq] layer 15 self_attn.k_proj             int4_g64   gptq  gptq/rtn=0.181
+[gptq] layer 15 self_attn.v_proj             int4_g64   gptq  gptq/rtn=0.297
+[gptq] layer 15 self_attn.o_proj             int4_g64   gptq  gptq/rtn=0.164
+[gptq] layer 15 mlp.gate_proj                int4_g64   gptq  gptq/rtn=0.311
+[gptq] layer 15 mlp.up_proj                  int4_g64   gptq  gptq/rtn=0.382
+[gptq] layer 15 mlp.down_proj                int8_g128  gptq  gptq/rtn=0.495
+[gptq] layer 15/31 done in    6.9s  elapsed    2.3 min  eta    2.3 min
+[gptq] layer 16 linear_attn.out_proj         int4_g64   gptq  gptq/rtn=0.440
+[gptq] layer 16 linear_attn.in_proj_qkv      int8_g128  gptq  gptq/rtn=0.240
+[gptq] layer 16 linear_attn.in_proj_z        int4_g64   gptq  gptq/rtn=0.208
+[gptq] layer 16 mlp.gate_proj                int4_g64   gptq  gptq/rtn=0.330
+[gptq] layer 16 mlp.up_proj                  int4_g64   gptq  gptq/rtn=0.400
+[gptq] layer 16 mlp.down_proj                int8_g128  gptq  gptq/rtn=0.496
+[gptq] layer 16/31 done in    9.0s  elapsed    2.4 min  eta    2.1 min
+[gptq] layer 17 linear_attn.out_proj         int4_g64   gptq  gptq/rtn=0.494
+[gptq] layer 17 linear_attn.in_proj_qkv      int8_g128  gptq  gptq/rtn=0.254
+[gptq] layer 17 linear_attn.in_proj_z        int4_g64   gptq  gptq/rtn=0.215
+[gptq] layer 17 mlp.gate_proj                int4_g64   gptq  gptq/rtn=0.314
+[gptq] layer 17 mlp.up_proj                  int4_g64   gptq  gptq/rtn=0.385
+[gptq] layer 17 mlp.down_proj                int8_g128  gptq  gptq/rtn=0.459
+[gptq] layer 17/31 done in    9.0s  elapsed    2.6 min  eta    2.0 min
+[gptq] layer 18 linear_attn.out_proj         int4_g64   gptq  gptq/rtn=0.424
+[gptq] layer 18 linear_attn.in_proj_qkv      int8_g128  gptq  gptq/rtn=0.257
+[gptq] layer 18 linear_attn.in_proj_z        int4_g64   gptq  gptq/rtn=0.232
+[gptq] layer 18 mlp.gate_proj                int4_g64   gptq  gptq/rtn=0.265
+[gptq] layer 18 mlp.up_proj                  int4_g64   gptq  gptq/rtn=0.342
+[gptq] layer 18 mlp.down_proj                int8_g128  gptq  gptq/rtn=0.396
+[gptq] layer 18/31 done in    9.0s  elapsed    2.7 min  eta    1.9 min
+[gptq] layer 19 self_attn.q_proj             int4_g64   gptq  gptq/rtn=0.304
+[gptq] layer 19 self_attn.k_proj             int4_g64   gptq  gptq/rtn=0.228
+[gptq] layer 19 self_attn.v_proj             int4_g64   gptq  gptq/rtn=0.296
+[gptq] layer 19 self_attn.o_proj             int4_g64   gptq  gptq/rtn=0.218
+[gptq] layer 19 mlp.gate_proj                int4_g64   gptq  gptq/rtn=0.292
+[gptq] layer 19 mlp.up_proj                  int4_g64   gptq  gptq/rtn=0.381
+[gptq] layer 19 mlp.down_proj                int8_g128  gptq  gptq/rtn=0.374
+[gptq] layer 19/31 done in    6.9s  elapsed    2.8 min  eta    1.7 min
+[gptq] layer 20 linear_attn.out_proj         int4_g64   gptq  gptq/rtn=0.384
+[gptq] layer 20 linear_attn.in_proj_qkv      int8_g128  gptq  gptq/rtn=0.250
+[gptq] layer 20 linear_attn.in_proj_z        int4_g64   gptq  gptq/rtn=0.236
+[gptq] layer 20 mlp.gate_proj                int4_g64   gptq  gptq/rtn=0.285
+[gptq] layer 20 mlp.up_proj                  int4_g64   gptq  gptq/rtn=0.367
+[gptq] layer 20 mlp.down_proj                int8_g128  gptq  gptq/rtn=0.415
+[gptq] layer 20/31 done in    9.0s  elapsed    3.0 min  eta    1.6 min
+[gptq] layer 21 linear_attn.out_proj         int4_g64   gptq  gptq/rtn=0.408
+[gptq] layer 21 linear_attn.in_proj_qkv      int8_g128  gptq  gptq/rtn=0.260
+[gptq] layer 21 linear_attn.in_proj_z        int4_g64   gptq  gptq/rtn=0.231
+[gptq] layer 21 mlp.gate_proj                int4_g64   gptq  gptq/rtn=0.293
+[gptq] layer 21 mlp.up_proj                  int4_g64   gptq  gptq/rtn=0.366
+[gptq] layer 21 mlp.down_proj                int8_g128  gptq  gptq/rtn=0.424
+[gptq] layer 21/31 done in    9.0s  elapsed    3.1 min  eta    1.4 min
+[gptq] layer 22 linear_attn.out_proj         int4_g64   gptq  gptq/rtn=0.498
+[gptq] layer 22 linear_attn.in_proj_qkv      int8_g128  gptq  gptq/rtn=0.272
+[gptq] layer 22 linear_attn.in_proj_z        int4_g64   gptq  gptq/rtn=0.247
+[gptq] layer 22 mlp.gate_proj                int4_g64   gptq  gptq/rtn=0.295
+[gptq] layer 22 mlp.up_proj                  int4_g64   gptq  gptq/rtn=0.369
+[gptq] layer 22 mlp.down_proj                int8_g128  gptq  gptq/rtn=0.371
+[gptq] layer 22/31 done in    9.1s  elapsed    3.3 min  eta    1.3 min
+[gptq] layer 23 self_attn.q_proj             int4_g64   gptq  gptq/rtn=0.295
+[gptq] layer 23 self_attn.k_proj             int4_g64   gptq  gptq/rtn=0.196
+[gptq] layer 23 self_attn.v_proj             int4_g64   gptq  gptq/rtn=0.315
+[gptq] layer 23 self_attn.o_proj             int4_g64   gptq  gptq/rtn=0.219
+[gptq] layer 23 mlp.gate_proj                int4_g64   gptq  gptq/rtn=0.304
+[gptq] layer 23 mlp.up_proj                  int4_g64   gptq  gptq/rtn=0.383
+[gptq] layer 23 mlp.down_proj                int8_g128  gptq  gptq/rtn=0.356
+[gptq] layer 23/31 done in    6.9s  elapsed    3.4 min  eta    1.1 min
+[gptq] layer 24 linear_attn.out_proj         int4_g64   gptq  gptq/rtn=0.368
+[gptq] layer 24 linear_attn.in_proj_qkv      int8_g128  gptq  gptq/rtn=0.265
+[gptq] layer 24 linear_attn.in_proj_z        int4_g64   gptq  gptq/rtn=0.234
+[gptq] layer 24 mlp.gate_proj                int4_g64   gptq  gptq/rtn=0.283
+[gptq] layer 24 mlp.up_proj                  int4_g64   gptq  gptq/rtn=0.358
+[gptq] layer 24 mlp.down_proj                int8_g128  gptq  gptq/rtn=0.365
+[gptq] layer 24/31 done in    9.1s  elapsed    3.5 min  eta    1.0 min
+[gptq] layer 25 linear_attn.out_proj         int4_g64   gptq  gptq/rtn=0.454
+[gptq] layer 25 linear_attn.in_proj_qkv      int8_g128  gptq  gptq/rtn=0.249
+[gptq] layer 25 linear_attn.in_proj_z        int4_g64   gptq  gptq/rtn=0.223
+[gptq] layer 25 mlp.gate_proj                int4_g64   gptq  gptq/rtn=0.281
+[gptq] layer 25 mlp.up_proj                  int4_g64   gptq  gptq/rtn=0.360
+[gptq] layer 25 mlp.down_proj                int8_g128  gptq  gptq/rtn=0.352
+[gptq] layer 25/31 done in    9.0s  elapsed    3.7 min  eta    0.9 min
+[gptq] layer 26 linear_attn.out_proj         int4_g64   gptq  gptq/rtn=0.507
+[gptq] layer 26 linear_attn.in_proj_qkv      int8_g128  gptq  gptq/rtn=0.264
+[gptq] layer 26 linear_attn.in_proj_z        int4_g64   gptq  gptq/rtn=0.232
+[gptq] layer 26 mlp.gate_proj                int4_g64   gptq  gptq/rtn=0.284
+[gptq] layer 26 mlp.up_proj                  int4_g64   gptq  gptq/rtn=0.364
+[gptq] layer 26 mlp.down_proj                int8_g128  gptq  gptq/rtn=0.277
+[gptq] layer 26/31 done in    9.0s  elapsed    3.8 min  eta    0.7 min
+[gptq] layer 27 self_attn.q_proj             int4_g64   gptq  gptq/rtn=0.243
+[gptq] layer 27 self_attn.k_proj             int4_g64   gptq  gptq/rtn=0.157
+[gptq] layer 27 self_attn.v_proj             int4_g64   gptq  gptq/rtn=0.299
+[gptq] layer 27 self_attn.o_proj             int4_g64   gptq  gptq/rtn=0.187
+[gptq] layer 27 mlp.gate_proj                int4_g64   gptq  gptq/rtn=0.278
+[gptq] layer 27 mlp.up_proj                  int4_g64   gptq  gptq/rtn=0.347
+[gptq] layer 27 mlp.down_proj                int8_g128  gptq  gptq/rtn=0.252
+[gptq] layer 27/31 done in    6.9s  elapsed    4.0 min  eta    0.6 min
+[gptq] layer 28 linear_attn.out_proj         int4_g64   gptq  gptq/rtn=0.346
+[gptq] layer 28 linear_attn.in_proj_qkv      int8_g128  gptq  gptq/rtn=0.246
+[gptq] layer 28 linear_attn.in_proj_z        int4_g64   gptq  gptq/rtn=0.227
+[gptq] layer 28 mlp.gate_proj                int4_g64   gptq  gptq/rtn=0.265
+[gptq] layer 28 mlp.up_proj                  int4_g64   gptq  gptq/rtn=0.320
+[gptq] layer 28 mlp.down_proj                int8_g128  gptq  gptq/rtn=0.273
+[gptq] layer 28/31 done in    9.1s  elapsed    4.1 min  eta    0.4 min
+[gptq] layer 29 linear_attn.out_proj         int4_g64   gptq  gptq/rtn=0.415
+[gptq] layer 29 linear_attn.in_proj_qkv      int8_g128  gptq  gptq/rtn=0.241
+[gptq] layer 29 linear_attn.in_proj_z        int4_g64   gptq  gptq/rtn=0.228
+[gptq] layer 29 mlp.gate_proj                int4_g64   gptq  gptq/rtn=0.259
+[gptq] layer 29 mlp.up_proj                  int4_g64   gptq  gptq/rtn=0.307
+[gptq] layer 29 mlp.down_proj                int8_g128  gptq  gptq/rtn=0.235
+[gptq] layer 29/31 done in    9.0s  elapsed    4.3 min  eta    0.3 min
+[gptq] layer 30 linear_attn.out_proj         int4_g64   gptq  gptq/rtn=0.317
+[gptq] layer 30 linear_attn.in_proj_qkv      int8_g128  gptq  gptq/rtn=0.230
+[gptq] layer 30 linear_attn.in_proj_z        int4_g64   gptq  gptq/rtn=0.221
+[gptq] layer 30 mlp.gate_proj                int4_g64   gptq  gptq/rtn=0.270
+[gptq] layer 30 mlp.up_proj                  int4_g64   gptq  gptq/rtn=0.298
+[gptq] layer 30 mlp.down_proj                int8_g128  gptq  gptq/rtn=0.227
+[gptq] layer 30/31 done in    9.0s  elapsed    4.4 min  eta    0.1 min
+[gptq] layer 31 self_attn.q_proj             int4_g64   gptq  gptq/rtn=0.261
+[gptq] layer 31 self_attn.k_proj             int4_g64   gptq  gptq/rtn=0.176
+[gptq] layer 31 self_attn.v_proj             int4_g64   gptq  gptq/rtn=0.286
+[gptq] layer 31 self_attn.o_proj             int4_g64   gptq  gptq/rtn=0.153
+[gptq] layer 31 mlp.gate_proj                int4_g64   gptq  gptq/rtn=0.266
+[gptq] layer 31 mlp.up_proj                  int4_g64   gptq  gptq/rtn=0.285
+[gptq] layer 31 mlp.down_proj                int8_g128  gptq  gptq/rtn=0.136
+[gptq] layer 31/31 done in    6.9s  elapsed    4.5 min  eta    0.0 min
+[gptq] {'targets': 200, 'gptq_chosen': 200, 'rtn_chosen': 0, 'gptq_exceptions': 0}
+[validation] relative reconstruction error by storage label:
+    int4  n= 144  median 0.1136  max 0.1451  ceiling 0.31
+    int8  n=  57  median 0.0075  max 0.0107  ceiling 0.021
+    raw   n= 225  median 0.0000  max 0.0022  ceiling 0.0066
+[validation] worst tensors:
+    0.1451  int4  model.language_model.layers.29.linear_attn.out_proj.weight
+    0.1443  int4  model.language_model.layers.26.linear_attn.out_proj.weight
+    0.1421  int4  model.language_model.layers.27.self_attn.k_proj.weight
+    0.1409  int4  model.language_model.layers.28.linear_attn.out_proj.weight
+    0.1374  int4  model.language_model.layers.30.linear_attn.out_proj.weight
+    0.1350  int4  model.language_model.layers.25.linear_attn.out_proj.weight
+    0.1342  int4  model.language_model.layers.27.self_attn.v_proj.weight
+    0.1313  int4  model.language_model.layers.24.linear_attn.out_proj.weight
+    0.1311  int4  model.language_model.layers.31.self_attn.o_proj.weight
+    0.1310  int4  model.language_model.layers.23.self_attn.k_proj.weight
+[size] text 3,184,265,728 bytes  vision 667,028,480 bytes  size_frac 36.801%  (graders' denominator 8.0585 GiB)
+Fetching 7 files:   0%|          | 0/7 [00:00<?, ?it/s]Fetching 7 files: 100%|██████████| 7/7 [00:00<00:00, 1284.23it/s]
+[artifact] copied base assets verbatim: ['tokenizer.json', 'tokenizer_config.json', 'vocab.json', 'merges.txt', 'chat_template.jinja', 'preprocessor_config.json', 'video_preprocessor_config.json']
+[pipeline] saved to /home/marimo/CS6013/23B1225/artifacts/gptq40/compressed
+[pipeline] post-save OK: size_frac 36.801% measured from disk with the graders' rule
