@@ -397,3 +397,167 @@ change:
 
 Added to `math_common.summarise`: `per10k_*` hesitation markers,
 `mean_repetition_rate`, `degenerate_loop_count`.
+
+---
+
+## Week 06 (from 2026-09-20)
+
+Week 05 scored **6.4/10** on the leaderboard with the GPTQ 40% artifact
+(`size_frac` 0.368006), against 1.6/10 for the Week 04 RTN artifact. The
+technique and the dtype/recipe fixes between those two submissions are worth
+4.8 leaderboard points; which part contributed what is still unseparated
+(open item 2).
+
+Plan for the week: submit **both** 20% and 40%. Technique direction is GPTQv2
+(asymmetric calibration) plus AWQ per-channel scaling, with different recipes
+per target. Calibration traces carry over from Week 05 unchanged for the
+submissions; a held-out split is deferred to a later measurement.
+
+### 2026-09-20 - the 20% budget, priced before any GPU time
+
+20% of the graders' 8.0585 GiB is **3.29 bits/param for everything** - codes,
+fp16 group scales and packed zero points included. Week 05 shipped at 6.06.
+Priced with `tools/predict_budget.py` against the vendored tensor manifest:
+
+| recipe | size_frac | headroom to 20% |
+|---|---|---|
+| int3 g128 uniform, embedding included | 19.220% | +0.78 |
+| int3 g64 uniform | 19.984% | +0.02 |
+| int3 g128 + int4 g128 on `down_proj` only | 20.319% | **over** |
+| int3 g128 + int4 on `down_proj` and `in_proj_qkv` | 21.052% | over |
+| int2 g64 on gate/up + int4 g128 elsewhere | 19.639% | +0.36 |
+| int2 g64 uniform, embedding int4 g128 | 15.679% | +4.32 |
+
+**The Week 05 strategy does not transfer.** Protecting a single large family at
+higher precision busts the budget: `mlp.down_proj` alone is 17.95% of text
+params. At 20% the choice is flat int3, or bimodal int2/int4 - there is no
+room for a Week-05-style "int4 default plus int8 on the sensitive ones".
+
+Parameter inventory (text only, `mtp.*` excluded): MLP 53.9% (down/gate/up
+17.95% each), `embed_tokens` 15.1%, DeltaNet projections 23.9%, full attention
+7.0%.
+
+`tie_word_embeddings` is **true**, so `embed_tokens` *is* the lm_head. The
+cheapest 1.6 points available is int2 on that tensor, and it is also the single
+riskiest move in the model: our established failure mode is termination, i.e.
+EOS selection, which is exactly what output-head precision controls. Scales on
+it are nearly free (grouping runs along hidden=2560), so whatever width it
+gets, it should get fine groups.
+
+### 2026-09-20 - `tools/predict_budget.py` was broken, and underpriced by design
+
+It still imported `compression.budget`, `compression.plan` and
+`compression.vision`, all deleted by the Week 05 refactor - it died on import
+and nothing noticed, because no test ran it. Rewritten against the current
+modules, with three corrections beyond the import fix:
+
+1. It now measures against the graders' **fixed 8.0585 GiB** denominator. The
+   old version computed its own baseline from the model's bf16 text bytes,
+   which is precisely the ~2.8% relative underpricing the graders' constant
+   causes (their constant includes the `mtp.*` head).
+2. `mtp.*` is excluded from the numerator - 15 tensors, 241 MiB, never loaded
+   by the multimodal class, never shipped. The old version counted it.
+3. Shapes come from the vendored manifest by default, so it needs no network.
+
+Validated: it prices the shipped Week 05 recipe at **36.801%** against the
+graders' measured **0.368006**, delta 2.7e-07. `tests/test_predict_budget.py`
+pins that number, plus the label split and the 4.3125 b/p arithmetic for
+int4 g64, so the tool cannot rot silently again.
+
+### 2026-09-20 - real RTN error at every bit width, on the real 4B
+
+New tool `tools/measure_rtn_error.py`; results in
+`results/rtn_error_4b.json`. All 273 quantisable text tensors of the real
+checkpoint at 9 (bits x group size) combinations, **3.2 minutes on CPU**, no
+GPU and no network. It streams row-chunks out of the memory-mapped
+safetensors (4.5 GB RAM free locally; `embed_tokens` alone is 2.5 GB in fp32)
+and skips the lossless bit-packing, after verifying that shortcut is
+bit-identical to the real codec.
+
+Cross-check against the earlier MoLab numbers that set the current ceilings:
+int4 g64 worst **0.1024** (config.py documents 0.1024), int8 g128 worst
+0.0069 (documents 0.0070), same worst tensor
+(`layers.31.self_attn.o_proj.weight`). The methods agree.
+
+**Finding A - the int3 ceiling would have aborted the first 20% run.**
+Over tensors a recipe actually quantises (control parameters pinned to keep,
+as the recipe requires):
+
+| width | worst measured | ceiling needed (3x) | `config.py` today | |
+|---|---|---|---|---|
+| int2 | 0.5563 (g128) | **1.67** | 1.35 | too low |
+| int3 | 0.2505 (g128) | **0.75** | 0.60 | **too low** |
+| int4 | 0.1024 (g64), 0.1171 (g128) | 0.31 / **0.35** | 0.31 | ok at g64 only |
+| int8 | 0.0078 (g256) | 0.023 | 0.021 | ok at g128 only |
+
+int2 and int3 were provisional Gaussian estimates because no recipe used them.
+Both are under the real numbers. A flat int3 g128 run - the leading 20%
+candidate - would have completed the whole GPTQ pass and then aborted in
+validation before saving. The int4 ceiling is also group-size-sensitive: 0.31
+is correct for g64 and too tight for g128. Corrected values go into the
+Week 06 `compression/utils/config.py`; Week 05 is frozen and untouched.
+
+**Finding B - weight error carries no family signal.** Params-weighted mean
+relative error at int3 g128, every family:
+
+```
+in_proj_a 0.2362 · in_proj_b 0.2328 · o_proj 0.2283 · v_proj 0.2273
+embed_tokens 0.2271 · k_proj 0.2256 · out_proj 0.2235 · down_proj 0.2211
+q_proj 0.2204 · in_proj_qkv 0.2198 · in_proj_z 0.2192 · gate_proj 0.2190
+up_proj 0.2180
+```
+
+A **7% spread across the entire model**. The int2/int3 ratio is 1.97-2.11x for
+every family. Layer depth is flat too (+0.2% from the first third of layers to
+the last). The weights are near-Gaussian everywhere, so error tracks bit width
+and group size and nothing else.
+
+Consequence: **no mixed-precision recipe can be justified by weight error.**
+`down_proj` is not intrinsically harder to quantise than `up_proj`; it is
+riskier because of what flows through it (SwiGLU outliers), which is an
+activation property this measurement cannot see. Flat int3 vs bimodal
+int2/int4 has to be settled with Hessian-weighted error from the calibration
+pass - which `quantize_sequential` already computes per tensor and stores in
+`diag[key]["rtn_error"]`, so the evidence is nearly free to collect on the
+next GPU run.
+
+Two smaller results: `conv1d` shows much lower error (0.0749 at int3) because
+its last dim is 4, so it gets one scale per 4 weights - it is kept anyway by
+the shape rule. And `embed_tokens` sits mid-pack in weight error, so there is
+still no weight-side argument for protecting it; the argument is functional.
+
+### 2026-09-20 - technique survey for the 20% regime
+
+Literature position, for the report's related-work section:
+
+- 4-bit weight-only is ~lossless on reasoning benchmarks; **3-bit induces
+  non-negligible loss** for both AWQ and GPTQ (>7% on LiveCodeBench, COLM 2025
+  study of quantized reasoning models). Expect the 20% submission to score
+  materially below the 40% one regardless of technique.
+- AWQ vs GPTQ at 3-4 bits is a coin flip on accuracy. AWQ's uncontested
+  advantages are robustness to calibration data and no Hessian inversion. They
+  are not alternatives: AWQ is a reparametrisation, GPTQ a rounding rule, and
+  the standard combination is AWQ scaling followed by GPTQ rounding.
+- **GPTQv2 / GPTAQ** (asymmetric calibration) matches each quantized layer's
+  output to the *original* model's output rather than its own full-precision
+  output, cancelling error accumulated in earlier layers. Reported to roughly
+  halve GPTQ's gap, ~20 lines on top of GPTQ, and it needs no new codec, no new
+  stored bytes and no recipe change. Highest value per unit of risk here, and
+  it targets exactly the 32-layer error accumulation that dominates at int3.
+- AWQ's per-channel scale folds into the preceding RMSNorm for gate/up and
+  q/k/v/in_proj_*, costing zero bytes. `down_proj`, `o_proj` and `out_proj`
+  have no preceding op, so their scale must be stored - a new codec field
+  (`pre_scale [in_features]` fp16, ~590 KB total) folded back at decompression
+  as `W_hat = Q(W/s) diag(s)`. Restored checkpoint stays standard dense bf16.
+- Rotation methods (QuaRot, SpinQuant) are what genuinely move 2-3 bit
+  accuracy and inflate output length less than RTN, but they are designed for
+  activation quantisation and the residual-stream rotation must cancel exactly
+  across 24 Gated-DeltaNet layers carrying recurrent state through `conv1d` and
+  an internal norm. Deferred as research, not a week's work. A subtly wrong
+  rotation would not be caught by validation, whose reference is the base
+  weights - which rotation legitimately changes.
+- Low-rank residual (CALDERA / LQER / FLRQ) is Track 2 admissible and targets
+  the sub-2.5-bit regime; rank 32 on `down_proj` costs ~8.5% on top of its int3
+  payload. Held in reserve for the 10% target.
+- **Not admissible** for Track 2: QuIP#, AQLM and the lattice/codebook methods
+  that dominate 2-bit leaderboards all need codebook lookup.
