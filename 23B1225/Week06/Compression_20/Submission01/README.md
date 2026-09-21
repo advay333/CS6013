@@ -13,6 +13,15 @@ Roll number **23B1225**. Base model **Qwen/Qwen3.5-4B** (multimodal checkpoint).
 Compressed checkpoint:
 <https://huggingface.co/advay333/23B1225-Week06-Compression20-Submission01>
 
+### This checkpoint
+
+| | |
+| --- | --- |
+| Size against the evaluation baseline | **19.356%** of the 8.0585 GiB text baseline (target 20%) |
+| Text tensors | 1.5598 GiB - these are what count toward the target |
+| Vision tower | 0.6212 GiB - shipped so the checkpoint loads, excluded from the ratio |
+| Weights file on disk | about 2.18 GiB |
+
 ---
 
 ## Setup
@@ -27,6 +36,18 @@ uv sync
 This creates `.venv` in this directory. Run the commands below with
 `.venv/bin/python`, or after `source .venv/bin/activate`. Nothing needs to be
 built or installed as a package.
+
+### Resources
+
+Measured on the run that produced this checkpoint (RTX PRO 6000, 96 GiB):
+
+| | |
+| --- | --- |
+| `compress.py` | about 19.8 minutes, 21.8 GiB peak GPU memory |
+| `decompress.py` | a few minutes, CPU only, no GPU required |
+
+`decompress.py` needs enough RAM to hold the restored model; it decodes one
+tensor at a time rather than building a second full state dict.
 
 ## Usage
 
@@ -43,8 +64,9 @@ python compress.py \
   exist, the base model is downloaded from Hugging Face using `--model_name`.
 - The defaults reproduce the submitted checkpoint. No other flags and no manual
   steps are needed; the calibration data used is shipped inside `compression/`.
-- A CUDA GPU is expected. The run aborts before writing anything if the result
-  would exceed the 20% size target.
+- A CUDA GPU is expected. The run aborts before writing anything if the
+  result would exceed the 20% size target; the shipped checkpoint
+  measures 19.356%.
 
 ### Decompress
 
@@ -59,7 +81,8 @@ python decompress.py \
   `compress.py` or downloaded from the Hugging Face link above.
 - Nothing is downloaded. The configuration, tokenizer, chat template and
   processor files are all read from the compressed checkpoint; `--model_name` is
-  accepted for interface compatibility and only logged.
+  accepted for interface compatibility and only logged, so any string works
+  (including one that is not a valid Hugging Face repository id).
 - `--output_path` receives a standard Hugging Face checkpoint directory, ready to
   serve with vLLM (`--dtype bfloat16`). Decompression also runs on CPU.
 

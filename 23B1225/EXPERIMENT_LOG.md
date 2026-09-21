@@ -1076,3 +1076,35 @@ proof bug 2 is gone.
 Lesson worth keeping: when mirroring someone else's script, read the code path
 that consumes the thing you are producing, not a different one that happens to
 use similar names.
+
+### 2026-09-21 - Week06 READMEs updated
+
+Both submission READMEs now carry what someone needs to USE the checkpoint,
+which they previously lacked - they were Week05's file with the headings, links
+and dtype line swapped.
+
+Added, per target, every number measured on the run that produced the shipped
+checkpoint rather than estimated:
+
+  * a "This checkpoint" table: size against the evaluation baseline (36.801%
+    and 19.356% of the 8.0585 GiB text baseline), the text tensors that count
+    toward the target, the vision tower that is shipped but excluded from the
+    ratio, and the weights file size on disk
+  * a "Resources" table: compress.py wall time and peak GPU memory
+    (9.3 min / 21.2 GiB at 40%, 19.8 min / 21.8 GiB at 20%), decompress.py
+    being CPU-only
+  * the size-abort note now states what the checkpoint actually measures
+  * the decompress note now says explicitly that --model_name accepts any
+    string, including one that is not a valid hub id - which is exactly what
+    the evaluation harness passes
+
+Deliberately NOT added: anything about the compression technique. The spec says
+a README documents setup, usage and checkpoint contents only. No technique
+name, no recipe, no bit allocation beyond the dtype transition, which is
+required. The three pre-existing mentions of "calibration data", "packed codes"
+and "recipe" are a directory listing and the storage description the dtype
+requirement needs; they are unchanged from the Week05 README, which passed.
+
+Arithmetic cross-checked: text_gib / 8.0585 reproduces the stated size_frac to
+three decimals for both targets, and text + vision matches the stated on-disk
+size.
