@@ -664,50 +664,71 @@ if DO_UPLOAD:
 
 # ---------------------------------------------------------------- cell L: eval.sh rehearsal (GUARDED)
 # The graders' own script, against the real GitHub folder and the real HF repo.
-# This is the only check that exercises the whole chain the way they will:
-# sparse clone, hf download, size measurement, vision zeroing, BARE `uv sync`,
-# decompress with the invalid model name "Qwen-3.5-4B", vLLM, eval.
+# The only check that exercises the whole chain the way they will: sparse clone,
+# hf download, size measurement, vision zeroing, BARE `uv sync`, decompress with
+# the invalid model name "Qwen-3.5-4B", vLLM, eval.
 #
-# Needs GITHUB_USERNAME / GITHUB_TOKEN (define in a scratch cell, never here)
-# and a CSV with the columns their DictReader reads:
-#   roll, name, compression_target, github_url, huggingface_url
+# Requires cells J and K: it reads from GitHub and Hugging Face, not from disk.
+# Needs GITHUB_USERNAME / GITHUB_TOKEN in a scratch cell, never in this file.
 #
-# Requires cells J and K to have happened: it reads from GitHub and HF, not disk.
+# TWO THINGS THAT ARE EASY TO GET WRONG, both learned the hard way:
+#
+# 1. STRIP MARIMO'S UV VARIABLES. eval.sh runs `uv sync --extra cuda129` itself.
+#    With VIRTUAL_ENV / UV_PROJECT_ENVIRONMENT still pointing at marimo's
+#    environment, uv resolves the wrong Python and exits 2; `set -e` then kills
+#    eval.sh immediately after its [config] banner, with no other message.
+#
+# 2. THE INPUT CSV USES THE GOOGLE FORM HEADERS, not the lowercase ones in the
+#    RESULTS csv. eval.sh reads the input with
+#        norm.get("Roll no."), norm.get("Compression Target"),
+#        norm.get("GitHub URL"), norm.get("HuggingFace URL")
+#    and SILENTLY SKIPS any row whose GitHub/HF cell comes back empty - so a
+#    snake_case header produces "Found 0 submissions" and a clean exit, which
+#    looks like success. Watch for the "Found 2 submissions" line.
 DO_GRADER_EVAL = False
 
 if DO_GRADER_EVAL:
-    import csv
+    _csv = GRADER_REPO / "rehearsal_week06.csv"
+    _rows = "".join(
+        f"1/1/2026 0:00:00,x@iitb.ac.in,rehearsal,{ROLL},{_t}%,"
+        f"{URLS[_t]['gh_url']},{URLS[_t]['hf_url']},No,yes\n"
+        for _t in sorted(SUBMIT, reverse=True))
+    _csv.write_text(
+        "Timestamp,Email Address,Name,Roll no.,Compression Target,GitHub URL,"
+        "HuggingFace URL,Are you submitting this model for Track 2? ,"
+        "You must sign the honor code pledge for every submission. \n" + _rows,
+        encoding="utf-8")
+    print(_csv.read_text())
 
-    _csv = WORK / "logs" / "week06_rehearsal.csv"
-    with open(_csv, "w", newline="", encoding="utf-8") as _f:
-        _w = csv.DictWriter(_f, fieldnames=["roll", "name", "compression_target",
-                                            "github_url", "huggingface_url"])
-        _w.writeheader()
-        for _target in SUBMIT:
-            _w.writerow({"roll": ROLL, "name": "rehearsal",
-                         "compression_target": _target,
-                         "github_url": URLS[_target]["gh_url"],
-                         "huggingface_url": URLS[_target]["hf_url"]})
-    print(open(_csv).read())
-
-    _env = dict(os.environ)
+    # marimo's uv variables must not reach eval.sh (see note 1 above).
+    _env = {_k: _v for _k, _v in os.environ.items()
+            if _k not in ("VIRTUAL_ENV", "UV_PYTHON", "UV_PROJECT_ENVIRONMENT",
+                          "PYTHONHOME", "PYTHONPATH")}
     for _k in ("GITHUB_USERNAME", "GITHUB_TOKEN"):
         if _k in globals():
             _env[_k] = globals()[_k]
-    assert _env.get("GITHUB_TOKEN"), "set GITHUB_USERNAME / GITHUB_TOKEN in a scratch cell"
-    _env.setdefault("SLACK_WEBHOOK_URL", "")
-    _env.update(SERVER_ENV)
+    assert _env.get("GITHUB_USERNAME") and _env.get("GITHUB_TOKEN"), \
+        "set GITHUB_USERNAME / GITHUB_TOKEN in a scratch cell first"
+    _env.update(WEEK="6", LIMIT="30", MAX_CONCURRENCY="30",
+                VLLM_USE_FLASHINFER_SAMPLER="0",          # FlashInfer JIT needs nvcc
+                VLLM_GPU_MEMORY_UTILIZATION="0.80",       # fraction of TOTAL VRAM
+                VLLM_MAX_NUM_SEQS="50",
+                LD_LIBRARY_PATH=SERVER_ENV["LD_LIBRARY_PATH"],
+                SLACK_WEBHOOK_URL=os.environ.get("SLACK_WEBHOOK_URL", ""))
 
-    _rc = run_logged(f"bash eval.sh --week 6 {_csv} {WORK}/logs/Week06.results.csv --interact",
-                     "logs/w06_grader_evalsh.log", cwd=GRADER_REPO, env=_env)
-    tail("logs/w06_grader_evalsh.log", 80,
-         grep=("status", "size_frac", "OK", "FAIL", "ERROR", "Error", "accuracy",
-               "Submission layout", "decompress", "measure"))
-    if Path(f"{WORK}/logs/Week06.results.csv").exists():
-        print(open(f"{WORK}/logs/Week06.results.csv").read())
+    _rc = run_logged("bash eval.sh rehearsal_week06.csv rehearsal_week06.results.csv "
+                     "--week 6 --interact", "logs/w06_grader_evalsh.log",
+                     cwd=GRADER_REPO, env=_env)
+    # No grep. A narrow filter hid the real error the first time this ran, which
+    # is the same way the missing-processor-configs bug hid in Week05.
+    tail("logs/w06_grader_evalsh.log", 100)
+    _res = GRADER_REPO / "rehearsal_week06.results.csv"
+    if _res.exists():
+        print("\n" + _res.read_text())
+
     # Both rows must read status=ok, and their size_frac must equal ours to the
-    # digit: 36.801% and 19.356%. A mismatch means they are measuring something
-    # we are not.
+    # digit: 0.368006 for 40%, 0.193560 for 20%. A mismatch means they are
+    # measuring something we are not.
 
 # ---------------------------------------------------------------- cell M: the form
 # Nothing is submitted until the Google Form is. One submission per target per

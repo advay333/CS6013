@@ -1037,3 +1037,42 @@ not by reading it. Worth keeping as a habit for these runbooks: they are never
 executed locally, so an undefined name costs a MoLab round trip. The only
 remaining undefined name is HF_TOKEN, which is intentional - it is guarded by
 `if "HF_TOKEN" in globals()` and lives in a scratch cell, never in a repo file.
+
+### 2026-09-21 - eval.sh rehearsal failed: two bugs in MY cell, not in the submission
+
+`bash eval.sh --week 6 ... --interact` exited 2 immediately after its [config]
+banner. Nothing wrong with either artifact; two mistakes in the notebook cell.
+
+**1. marimo's uv variables were not stripped.** eval.sh runs
+`uv sync --extra cuda129` itself. With VIRTUAL_ENV / UV_PROJECT_ENVIRONMENT
+still set, uv resolves the wrong Python and exits 2; `set -e` then kills eval.sh
+on the spot with no further output. This is the exact failure mode CLAUDE_CONTEXT
+section 7 documents, and the Week05 notebook already stripped them - I simply
+passed `dict(os.environ)` straight through.
+
+**2. The input CSV header was wrong, and would have failed SILENTLY.** I read
+`row.get("roll")`, `row.get("github_url")` in eval.sh and built a snake_case
+CSV. Those reads are in the RESULTS writer and the resume check. The INPUT
+reader is a different code path (line ~1332) and maps the Google Form headers:
+
+    Roll no.  |  Compression Target  |  GitHub URL  |  HuggingFace URL
+
+and then `if not payload["github_url"] or not payload["huggingface_url"]:
+continue` - so a snake_case header yields "Found 0 submissions" and a clean
+exit 0. Had bug 1 not stopped the run, this would have looked like success while
+evaluating nothing.
+
+**3. The cell's own `tail(..., grep=...)` hid the error.** A narrow filter meant
+the log showed only the config banner. The notebook's own GREP comment warns
+about exactly this - it is how the missing-processor-configs bug hid for a week
+in Week05 - and I did it again one cell later. Cell L now tails the log raw.
+
+Fixed by matching the Week05 invocation, which was proven at week 5: Google Form
+CSV written inside the grader repo, uv variables stripped, WEEK/LIMIT/
+MAX_CONCURRENCY/VLLM_* set explicitly, LD_LIBRARY_PATH for the CUDA 13 runtime,
+positional CSV before --week. Watch for "Found 2 submissions" - that line is the
+proof bug 2 is gone.
+
+Lesson worth keeping: when mirroring someone else's script, read the code path
+that consumes the thing you are producing, not a different one that happens to
+use similar names.
