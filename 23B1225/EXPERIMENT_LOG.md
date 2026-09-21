@@ -821,3 +821,159 @@ streams; over ~45 min means ship with compare_v1 false; a non-negative
 v2_minus_v1 median triggers the agreed contingency (AWQ attaches to the `gptq`
 technique and gptqv2 is dropped); zero asymmetry beyond layer 0 is a real bug
 in the fp stream.
+
+### 2026-09-21 - MoLab: GPTQv2 on the real 4B, both targets
+
+Both runs completed, both decompressed, both produce correct arithmetic.
+
+| | 40% w4g64_mixed | 20% w3g128_flat |
+|---|---|---|
+| peak GPU | 21.18 GiB of 96 | 21.77 GiB of 96 |
+| wall time | 9.31 min | 19.76 min |
+| size_frac | 36.801% | 19.356% |
+| targets taking GPTQv2 | 200 / 200 | 200 / 200 |
+| RTN referee fallbacks | 0 | 0 |
+| exceptions | 0 | 0 |
+| v2 - v1 median | -0.393 | -3.442 |
+| v2 - v1 best | -4.588 | -41.923 |
+| improved beyond layer 0 | **194 / 194** | **194 / 194** |
+| asymmetry median / max | 0.0070 / 0.0264 | 0.0305 / 0.1073 |
+
+Q1 answered: ~21 GiB peak, against my ~22 GiB estimate. The two-stream driver
+is nowhere near the 96 GiB limit; no redesign needed.
+
+Q2 answered: 9.31 min at 40% against GPTQ's ~6, i.e. 1.55x, against a predicted
+1.5x. The 20% run costs twice that (19.76 min) because int3 g128 gives every
+tensor 200 targets at a finer group count and the kernel loop is per column.
+Both are cheap enough to leave compare_v1 ON.
+
+Q4 answered, and decisively: **not one tensor beyond layer 0 got worse, in
+either run.** Every tensor at layer 0 is exactly 0.00000 by construction (dXXT
+is zero there, so GPTQv2 IS GPTQ); every one of the other 194 improved. The
+referee never once preferred RTN.
+
+The size is unchanged from GPTQ's, as it must be - GPTQv2 stores the same
+bytes in the same codec, it only chooses different codes. 36.801% is the same
+number the Week05 GPTQ artifact measured, to three decimals.
+
+**GPTQv2 helps more at lower bit width.** median v2 - v1 is -0.393 at int4 and
+-3.442 at int3, and the asymmetry ratio ||dXXT||/||H|| is 4x larger at int3
+(0.0305 vs 0.0070). More upstream quantisation error means more asymmetry to
+correct. That is what the method predicts, and it is the opposite of a null
+result - it says the 20% target is where this earns its keep.
+
+Asymmetry does NOT grow monotonically with depth. It peaks mid-stack and falls:
+
+    layer  0   0.0000        layer 16   0.0480
+    layer  4   0.0230        layer 20   0.0395
+    layer  8   0.0334        layer 24   0.0357
+    layer 12   0.0426        layer 28   0.0310
+                             layer 31   0.0400
+
+(20% figures.) Error accumulates through the early layers and then partly
+stabilises rather than compounding without limit. Worth a sentence in the
+report; it is a measurement, not a prediction.
+
+The five best tensors for GPTQv2 are `linear_attn.in_proj_qkv` at layers 20-28
+in both runs - the largest Gated-DeltaNet content projection, deep in the
+stack, which is exactly where accumulated error should bite hardest.
+
+### 2026-09-21 - CORRECTION: the int3 ceiling claim was wrong
+
+On 2026-09-20 I recorded, under "Finding A - the int3 ceiling would have
+aborted the first 20% run", that a flat int3 g128 recipe would abort in
+validation against the provisional 0.60 int3 ceiling. **That was wrong.**
+
+Validation compares the MEASURED relative error against the ceiling
+(`validation.py`: `elif rel > ceiling`). It does not compare 3x the worst error
+against it. The 3x factor is how a ceiling is DERIVED, not what is tested. The
+measured int3 error is 0.2505 under RTN and 0.3185 under GPTQv2 on the real 4B,
+both comfortably under 0.60. That run would have passed.
+
+What IS true, and is confirmed by this MoLab run: **the int8 ceiling was
+genuinely too tight.** GPTQv2 at 40% produced int8 tensors up to 0.0308 against
+the Week05 ceiling of 0.021 and my first re-derivation of 0.024. Both would
+have aborted a valid run after the full pass. The tiny-model failure that
+prompted the ceiling rework (int8 at 0.0318 and 0.0354) was therefore
+representative, not an artefact.
+
+So the ceiling rework was necessary - for int8, because GPTQv2 moves weights
+further from the base than GPTQ does. It was not necessary for int3. The
+conclusion stands; one of the two arguments for it did not.
+
+Real headroom now, measured on the 4B:
+
+    int8  max 0.0308  ceiling 0.15  4.9x       (GPTQ v1 was 0.0070)
+    int4  max 0.1459  ceiling 0.50  3.4x
+    int3  max 0.3185  ceiling 0.80  2.5x
+    raw   max 0.0022  ceiling 0.0066 3.0x
+
+All comfortably below the 1.00 all-zeros corruption floor, so the tripwire
+still works. No reason to tighten them: int8 at 0.0308 is already 4x what GPTQ
+v1 produced, and a future technique may move further still.
+
+### 2026-09-21 - OPEN: test_gptqv2_technique fails on MoLab, passes locally
+
+`test_gptqv2_technique` reported `1 FAILURE(S)` in the submission venv on
+MoLab. It passes on the laptop - three consecutive runs, and again with
+OMP_NUM_THREADS=16 to mimic more cores. Every other test passed in both places,
+including `test_gptqv2` (the kernel) and `test_pipeline_tiny`.
+
+The notebook only captured `tail -1`, so which assertion failed is unknown.
+Not blocking the compression runs, which completed and validated, but it must
+be identified before Phase 2 builds on this code: the most fragile assertion in
+that file is `test_alpha_zero_matches_gptq`, which demands BIT-IDENTICAL output
+between the gptqv2 driver at alpha=0 and the gptq technique, and a
+platform-dependent BLAS reduction order would break exactly that while leaving
+everything else intact. If that is the one, the fix is a tolerance rather than
+bit-equality on the driver test, keeping bit-equality only in the kernel test
+where the operations are provably the same sequence.
+
+### 2026-09-21 - RESOLVED: the MoLab test failure was an over-specified assertion
+
+`test_alpha_zero_matches_gptq` demanded BIT-IDENTICAL output between the gptqv2
+driver at alpha=0 and the gptq technique. On MoLab exactly one tensor of 55
+differed, `layers.3.mlp.down_proj.weight`. Not a bug in either technique - a
+bug in the test.
+
+Measured rather than assumed. Perturbing H by a relative 1e-7, the scale of a
+BLAS reduction-order difference between two platforms, and re-running the GPTQ
+kernel:
+
+| eps | bits | codes differing | fraction | max abs delta |
+|---|---|---|---|---|
+| 0 | int4 g64 | 0 | 0 | 0 |
+| 1e-9 | int4 g64 | 0 | 0 | 0 |
+| 1e-8 | int4 g64 | 0 | 0 | 0 |
+| **1e-7** | **int4 g64** | **23 / 131072** | **0.018%** | **1** |
+| 1e-6 | int8 g128 | 173 / 131072 | 0.132% | 2 |
+
+GPTQ picks each code with round(w / scale + zero). A weight within an ULP of a
+.5 boundary lands either side depending on the last bit of the Hessian. One
+tensor of 55 flipping a handful of codes is exactly that signature - and
+`test_gptqv2.test_reduces_to_gptq_exactly` PASSED on MoLab, which is where
+bit-equality IS provable, because the same H enters the same sequence of
+operations. The kernels are identical at alpha=0; only the Hessian's last bits
+differ, and only across platforms.
+
+First fix attempt was wrong and the new self-test caught it. Comparing stored
+bytes with a tolerance on the CODES still failed, because GPTQ derives each
+group's scale from the error-updated W, so a perturbed Hessian perturbs the
+SCALES too, not only the codes. Stored bytes are the wrong level entirely.
+
+The assertion now compares DECODED WEIGHTS in units of each group's own
+quantisation step, which is the only scale on which "the same answer" means
+anything. Metadata must still match exactly; raw entries must still be exact.
+Separation is three orders of magnitude:
+
+    1e-7 perturbation   max |dW| 1.12 steps    0.0175% of weights moved > half a step  ACCEPT
+    different weight    max |dW| 20.96 steps   91.21% moved > half a step              REJECT
+    different bits/gs   params differ                                                  REJECT
+
+`test_compare_entries_tolerance` exercises all three deliberately, because on
+this laptop the tolerant branch never fires - everything is bit-identical here,
+so without it the loosened assertion would be untested code that quietly
+accepts anything. That test is the reason the first fix was caught.
+
+17/17 tests pass. Nothing in the technique changed; this was entirely a test
+correction.
