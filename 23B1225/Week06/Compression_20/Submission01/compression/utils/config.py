@@ -6,39 +6,57 @@ import dataclasses
 from dataclasses import dataclass, field
 from pathlib import Path
 
-# Per-width ceilings on relative reconstruction error, used by validation to
-# catch a silently scrambled tensor. Each is 3x the WORST tensor under RTN on
-# the real Qwen/Qwen3.5-4B weights, measured over every tensor a recipe may
-# quantise (the DeltaNet control parameters are pinned to keep, so they are
-# excluded) at every group size we might use:
+# Per-width ceilings on relative reconstruction error. This is a CORRUPTION
+# TRIPWIRE, not a quality bar: it exists to catch a tensor whose stored bytes
+# do not mean what the metadata says, and nothing else. Quality is judged by
+# the Hessian-weighted / asymmetric scores the techniques report.
 #
-#   tools/measure_rtn_error.py -> results/rtn_error_4b.json, 2026-09-20,
-#   273 tensors x 9 (bits, group_size) combinations, CPU, 3.2 min.
+# Derived from what corruption actually looks like, measured on a real 4B
+# tensor (layers.3.self_attn.k_proj.weight, 2026-09-21):
 #
-#   width  worst    at        3x worst   ceiling
-#   int2   0.5563   g128      1.669      1.70
-#   int3   0.2505   g128      0.752      0.76
-#   int4   0.1171   g128      0.351      0.36     (0.1024 at g64 -> 0.307)
-#   int8   0.0078   g256      0.023      0.024    (0.0069 at g128 -> 0.021)
-#   raw    0.0022   -         0.0066     0.0066   (fp32 linear_attn.norm in bf16)
+#   all-zeros tensor        1.00      <- the MILDEST corruption mode
+#   random tensor           1.41
+#   scrambled codes         1.49      <- what test_validation injects
+#   clean RTN int4 g64      0.0923
+#   clean RTN int8 g256     0.0066
 #
-# The worst tensor is layers.31.self_attn.o_proj.weight at every width.
+# and from what the techniques legitimately produce (tools/measure_rtn_error.py
+# -> results/rtn_error_4b.json, 273 tensors x 9 settings):
 #
-# These are WIDER than the Week05 values, which were correct for the w4g64_mixed
-# recipe but not for the group sizes a 20% recipe needs. The Week05 int3 ceiling
-# of 0.60 was a provisional Gaussian estimate and would have aborted a valid
-# int3 g128 run in validation, after the full GPTQ pass and before saving.
+#   width  RTN worst   ceiling   headroom over RTN   margin below all-zeros
+#   int2   0.5563      1.20      2.2x                (see the int2 note)
+#   int3   0.2505      0.80      3.2x                1.3x
+#   int4   0.1171      0.50      4.3x                2.0x
+#   int8   0.0078      0.15      19x                 6.7x
+#   raw    0.0022      0.0066    3x                  raw is near-exact storage,
+#                                                    so it stays tight
 #
-# The 3x factor is margin for GPTQ, which deliberately RAISES weight error to
-# lower output error, so a technique may legitimately land above the RTN worst.
-# This is a corruption tripwire, not a quality bar; quality is judged by the
-# Hessian-weighted error the technique reports, not here.
+# WHY THESE ARE WIDER THAN THE 3x-RTN VALUES THEY REPLACE. GPTQ, and GPTQv2
+# more so, deliberately INCREASE weight error to reduce output error - that is
+# the entire point of error compensation, and it is visible directly: RTN has
+# lower Frobenius error than GPTQ while carrying twice the Hessian-weighted
+# error. A ceiling calibrated at 3x the RTN worst therefore penalises exactly
+# the techniques we want to use. GPTQv2 on the tiny test model produced int8
+# tensors at 0.0318 and 0.0354, against a 3x-RTN ceiling of 0.024: a valid run
+# aborting in validation after the full GPU pass.
+#
+# THE int2 CAVEAT, stated plainly: legitimate int2 RTN error is already 0.56
+# and an all-zeros tensor scores 1.00, so there is under 2x between "correct"
+# and "destroyed". The int2 ceiling catches scrambled codes (1.49) and a random
+# tensor (1.41) but NOT an all-zeros tensor. At 2 bits this check is weak and
+# the other validation steps - coverage, codec registration, geometry, finite
+# decode, vision hashes - carry the load.
+#
+# These are deliberately loose. Validation PRINTS the per-label max and median
+# on every run, so the first real 4B GPTQv2 run reports what the techniques
+# actually produce and these can be tightened against evidence rather than
+# guessed downward.
 DEFAULT_ERROR_CEILINGS = {
     "raw": 0.0066,
-    "int2": 1.70,
-    "int3": 0.76,
-    "int4": 0.36,
-    "int8": 0.024,
+    "int2": 1.20,
+    "int3": 0.80,
+    "int4": 0.50,
+    "int8": 0.15,
 }
 
 

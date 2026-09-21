@@ -653,3 +653,171 @@ i.e. GPTQ plus one correction term built from the cross-covariance between the
 full-precision and quantised activation streams. When the two streams coincide
 dXXT is zero, P is zero, and it reduces to GPTQ exactly - which is the unit
 test Phase 1 will be built on.
+
+### 2026-09-21 - PHASE 1: GPTQv2 implemented, with one correction that mattered
+
+New technique `gptqv2` in both Week06 folders, registered alongside `rtn` and
+`gptq`, which are untouched. Copied rather than shared, so the Week05-derived
+techniques keep working exactly as they did. 17/17 tests pass.
+
+    compression/techniques/gptqv2/
+        gptqv2.py      AsymmetricHessian, asymmetric_score, gptqv2_quantize
+        sequential.py  the two-stream driver
+        apply.py       GPTQv2Technique
+        config.py      GPTQv2Config (alpha, compare_v1, use_awq)
+        calibration.py, calibration_data/, recipes/, default_config.json
+
+`use_awq` exists and is validated to FAIL if set, so a Phase 2 config cannot
+silently produce a GPTQv2-only artifact we would then mistake for an AWQ one.
+
+**The kernel.** dXXT = 2 E[(x_fp - x_q) x_q^T] accumulated alongside H, then
+P = alpha ((dXXT Hinv^T).triu(1)) Hinv, and the column update gains
+`- w (x) P[i, i:]`. alpha defaults to 0.25, the reference's own default. Our
+Hinv construction already matched theirs, so P dropped straight in.
+
+**The driver.** Two hidden-state streams down the stack, `inps_q` (quantised)
+and `inps_fp` (untouched). Three passes per layer instead of GPTQ's two: a
+full-precision pass with original weights capturing x_fp and producing the next
+fp stream, a quantised-stream pass with original weights accumulating H and
+dXXT, then propagation through the quantised layer. Passes 1 and 2 interleave
+PER BATCH - holding every batch's x_fp for every target at once would be tens
+of gigabytes, down_proj alone being 128 x 4096 x 9216 floats. Expect roughly
+1.5x GPTQ's forward cost plus the second [in, in] matrix per target (679 MiB
+for down_proj, against GPTQ's 340).
+
+**THE CORRECTION THAT MATTERED - the referee was measuring the wrong thing.**
+
+The first version refereed GPTQv2 against RTN using `hessian_error`,
+trace(E H E^T), copied from the gptq technique. That is GPTQ's objective.
+GPTQv2 does not optimise it - it optimises distance to the ORIGINAL model's
+output - and measured on synthetic data with a systematic upstream distortion:
+
+| strength | bits | hessian_error v2/v1 | TRUE error v2/v1 |
+|---|---|---|---|
+| 0.05 | int3 g128 | 1.0183 | 0.9866 |
+| 0.05 | int4 g64 | 1.0271 | 0.8735 |
+| 0.15 | int3 g128 | 1.0578 | 0.8683 |
+| 0.15 | int4 g64 | 1.2395 | 0.7473 |
+| 0.30 | int3 g128 | 1.1759 | 0.7809 |
+| 0.30 | int4 g64 | **2.0449** | **0.7137** |
+
+GPTQv2 scores up to 2.04x WORSE on GPTQ's metric while being 0.71x BETTER on
+the empirical output difference from the original model. A referee using
+hessian_error would have rejected every single GPTQv2 tensor and silently
+handed back GPTQ, and the run would have looked like "GPTQv2 doesn't help".
+
+`asymmetric_score` derives the right objective. With E = W_q - W_ref,
+d = x_q - x_fp, and the identity ||W_q x_q - W_ref x_fp||^2 =
+||E x_q + W_ref d||^2, twice the objective is
+
+    tr(E H E^T) - 2 tr(E dXXT^T W_ref^T)  + tr(W_ref S_dd W_ref^T)
+
+The last term does not depend on W_q, so it is dropped rather than accumulate a
+third [in, in] matrix. Consequence, documented in the function: LOWER IS
+BETTER, DIFFERENCES ARE MEANINGFUL, THE ABSOLUTE VALUE IS NOT, and it can go
+negative. Every candidate for one tensor shares the constant, so ranking RTN vs
+GPTQ vs GPTQv2 is valid - all the referee needs. Verified: the referee's pick
+matches the empirical ground-truth pick in every case tested.
+
+Note the divergence has to be SYSTEMATIC for this to matter. Independent
+additive noise between the streams has no cross-covariance in expectation and
+GPTQv2 does nothing (v2/v1 ~ 1.00). Real upstream quantisation error is
+correlated with the activations, which is exactly what the term exploits - but
+it means a synthetic test with additive noise would have shown "no benefit" and
+been believed.
+
+**Validated against the reference.** gptqmodel's GPTAQ driven on the same
+weights, streams and alpha via NamedModule with a `native_inp` state list:
+our/reference empirical error 0.9993, 1.0005, 1.0012, 1.0064, 1.0005 across
+int2 g64 through int4 g128. Within 0.7%.
+
+**Reduction to GPTQ is exact.** Bit-identical at 2/3/4/8 bits in all three
+degenerate forms (dXXT=None, alpha=0, dXXT=0), and end to end: alpha=0 through
+the whole driver reproduces the gptq technique bit-for-bit on all 55 tensors of
+the tiny model. On the tiny model the driver shows asymmetry exactly zero for
+all 6 layer-0 targets and non-zero for all 19 later targets - the streams are
+identical where they must be and diverge where they must.
+
+First real signal, tiny model, 25 targets: GPTQv2 improved 19, median
+v2 - v1 = -0.008077, best -0.043664, worst 0.0.
+
+### 2026-09-21 - error ceilings re-derived as a corruption tripwire
+
+Open item 3 is closed, forced by Phase 1: GPTQv2 produced int8 tensors at
+0.0318 and 0.0354 against the 3x-RTN ceiling of 0.024, and the tiny pipeline
+aborted in validation. That is a valid run dying after the full pass - the same
+failure mode the int3 measurement caught a day earlier.
+
+The 3x-RTN calibration was the problem, not the technique. GPTQ, and GPTQv2
+more so, deliberately INCREASE weight error to reduce output error; RTN has
+lower Frobenius error than GPTQ while carrying twice the Hessian-weighted
+error. A ceiling set at 3x the RTN worst penalises exactly the techniques we
+want.
+
+Re-derived from what corruption actually looks like, measured on a real 4B
+tensor (layers.3.self_attn.k_proj.weight):
+
+| mode | relative error |
+|---|---|
+| clean RTN int8 g256 | 0.0066 |
+| clean RTN int4 g64 | 0.0923 |
+| **all-zeros tensor** | **1.00** |
+| random tensor | 1.41 |
+| scrambled codes | 1.49 |
+
+Nothing corrupt scores below 1.00, and the old ceilings sat 5x to 100x below
+that - they were a quality bar wearing a tripwire's name. New values:
+raw 0.0066, int2 1.20, int3 0.80, int4 0.50, int8 0.15.
+
+Stated limitation: at int2, legitimate RTN error is already 0.56 against
+all-zeros at 1.00, so there is under 2x between correct and destroyed. The int2
+ceiling catches scrambled codes and a random tensor but NOT an all-zeros
+tensor. At 2 bits this check is weak and the other validation steps carry the
+load.
+
+These are deliberately loose. Validation prints per-label max and median every
+run, so the first real 4B GPTQv2 run reports what the techniques actually
+produce and they can be tightened against evidence instead of guessed downward.
+
+**Still to do before a submission ships GPTQv2:** `compress.py` still has
+`DEFAULT_TECHNIQUE = "gptq"` in both folders. The defaults must reproduce the
+submitted artifact, so that line changes only once Phase 3 has picked a winner.
+
+### 2026-09-21 - MoLab runbook for Phase 1 validation
+
+`notebooks/week06_gptqv2_molab.py`, written to answer four things that cannot
+be answered on a laptop, BEFORE Phase 2 is built on this code:
+
+  Q1 does the two-stream driver survive the 4B (estimated ~22 GiB peak of 96,
+     never run above a 4-layer toy) - the notebook samples nvidia-smi during
+     the run rather than guessing
+  Q2 wall time - three forward passes per layer instead of two, and two kernel
+     passes per tensor with compare_v1 on. GPTQ was ~6 min
+  Q3 the real per-label errors, to tighten the deliberately-loose corruption
+     ceilings on evidence
+  Q4 does GPTQv2 beat GPTQ on the real model - `compare_v1` gives a
+     like-for-like reading on identical Hessians and streams, cleaner than two
+     separate runs
+
+No eval in this notebook. The paired eval belongs to the end-of-week run when
+there is a final candidate.
+
+The report cell was dry-run locally against a real artifact built from the tiny
+model, so it cannot crash on MoLab and waste a round trip. That dry run also
+produced the first clean reading of the mechanism:
+
+    of 19 tensors beyond layer 0: 19 improved, 0 got worse
+    layer 0  asymmetry mean 0.0000   (v2 - v1 exactly 0.00000, by construction)
+    layer 3  asymmetry mean 0.0630 max 0.0923
+    best: layers.3.self_attn.q_proj -0.04624, layers.3.mlp.gate_proj -0.04386
+
+Every tensor that did not improve was a layer-0 tensor, where dXXT is zero and
+GPTQv2 IS GPTQ. The benefit grows with depth, which is the entire premise of
+asymmetric calibration. On the tiny model, at least - the 4B is the test.
+
+Decision rules are written into the notebook's last cell, so the numbers map to
+actions without a round trip: peak near 96 GiB means the driver holds too many
+streams; over ~45 min means ship with compare_v1 false; a non-negative
+v2_minus_v1 median triggers the agreed contingency (AWQ attaches to the `gptq`
+technique and gptqv2 is dropped); zero asymmetry beyond layer 0 is a real bug
+in the fp stream.

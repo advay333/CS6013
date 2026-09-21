@@ -1,0 +1,15 @@
+{
+  "name": "gptqv2",
+  "recipe": "recipes/w3g128_flat.json",
+  "calibration": "calibration_data/math_traces.jsonl",
+  "calib_samples": 128,
+  "calib_seqlen": 4096,
+  "calib_min_len": 512,
+  "calib_seed": 42,
+  "percdamp": null,
+  "blocksize": 128,
+  "tokenizer": null,
+  "alpha": 0.25,
+  "compare_v1": true,
+  "use_awq": false
+}

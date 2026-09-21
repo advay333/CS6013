@@ -5,6 +5,7 @@ pipeline."""
 from __future__ import annotations
 
 from .gptq.apply import GPTQTechnique
+from .gptqv2.apply import GPTQv2Technique
 from .rtn.apply import RTNTechnique
 
-TECHNIQUES = {t.name: t for t in (RTNTechnique, GPTQTechnique)}
+TECHNIQUES = {t.name: t for t in (RTNTechnique, GPTQTechnique, GPTQv2Technique)}
