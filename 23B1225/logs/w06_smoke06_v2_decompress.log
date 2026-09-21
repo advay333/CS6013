@@ -1,0 +1,10 @@
+[restore] checkpoint /home/marimo/CS6013/23B1225/artifacts/w06_smoke06/compressed
+[restore] model_name 'Qwen-3.5-4B' (logged only; nothing is fetched)
+[restore] format cs6013-q-v3  technique gptqv2  entries 310  aliases 1
+[loading] skeleton Qwen3ForCausalLM via _from_config(dtype) (recorded:Qwen3ForCausalLM)
+[restore] filled 310 tensors, 1 aliases
+[restore] dtype rule: 0 tensors set to fp32, the rest bf16
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  3.17it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  3.16it/s]
+[restore] copied sidecars: ['generation_config.json', 'merges.txt', 'tokenizer.json', 'tokenizer_config.json', 'vocab.json']
+[restore] verified 310 floating tensors against the dtype rule
+[restore] wrote /home/marimo/CS6013/23B1225/artifacts/w06_smoke06/restored

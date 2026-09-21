@@ -1,0 +1,113 @@
+[config] WEEK=Week06  DATASET=datasets/CS6013_sample_math_format_dataset  LIMIT=30  MAX_CONCURRENCY=30  MAX_NEW_TOKENS=32000  MAX_MODEL_LEN=33000  VLLM_GPU_MEMORY_UTILIZATION=0.80  VLLM_MAX_NUM_SEQS=50
+[mode] interact=ON — stop on first failure; keep failed-run artifacts
+[setup] Syncing .venv from pyproject.toml ...
+Resolved 220 packages in 2ms
+Checked 219 packages in 8ms
+Found 2 submissions in rehearsal_week06.csv
+Results → rehearsal_week06.results.csv
+
+[0/6] Validating GitHub path + HuggingFace naming for Week06 ...
+Format check (Week06): 2/2 submissions valid
+All submissions match CS6013/<roll_number>/WeekNN/Compression_<target>/SubmissionNN and HuggingFace <roll>-WeekNN-Compression<target>-SubmissionNN (Compression40 or Compression-40).
+WARNING: SLACK_WEBHOOK_URL is not set; skipping Slack alert.
+
+============================================================
+Evaluating: rehearsal (23B1225)
+  GitHub : https://github.com/advay333/CS6013/tree/main/23B1225/Week06/Compression_40/Submission01
+  HF     : https://huggingface.co/advay333/23B1225-Week06-Compression40-Submission01
+  Workdir: /home/marimo/CS6013Fall_ProjectEval/eval_workdir/23B1225_
+============================================================
+[1/6] Sparse-cloning submission folder ...
+  Clone path: /home/marimo/CS6013Fall_ProjectEval/eval_workdir/23B1225_/repo/23B1225/Week06/Compression_40/Submission01
+  Using decompress.py in: /home/marimo/CS6013Fall_ProjectEval/eval_workdir/23B1225_/repo/23B1225/Week06/Compression_40/Submission01
+  Submission layout OK (compress.py, decompress.py, pyproject.toml, README.md, compression/, decompression/)
+[2/6] Downloading HuggingFace model ...
+[90mHint: A new version of huggingface_hub (1.32.0) is available! You are using version 1.29.0.[0m
+[90mHint: The `hf-cli` skill is not installed. Run `hf skills add -g --claude` to teach your AI agents how to use the `hf` CLI.[0m
+Fetching 12 files:   0%|          | 0/12 [00:00<?, ?it/s]Still waiting to acquire lock on /home/marimo/CS6013Fall_ProjectEval/eval_workdir/23B1225_/compressed_model/.cache/huggingface/.gitignore.lock (elapsed: 0.1 seconds)
+Still waiting to acquire lock on /home/marimo/CS6013Fall_ProjectEval/eval_workdir/23B1225_/compressed_model/.cache/huggingface/.gitignore.lock (elapsed: 0.1 seconds)
+Still waiting to acquire lock on /home/marimo/CS6013Fall_ProjectEval/eval_workdir/23B1225_/compressed_model/.cache/huggingface/.gitignore.lock (elapsed: 0.1 seconds)
+Still waiting to acquire lock on /home/marimo/CS6013Fall_ProjectEval/eval_workdir/23B1225_/compressed_model/.cache/huggingface/.gitignore.lock (elapsed: 0.1 seconds)
+Fetching 12 files:   8%|▊         | 1/12 [00:00<00:01,  7.55it/s]Fetching 12 files:  33%|███▎      | 4/12 [00:00<00:00, 17.91it/s]Fetching 12 files:  67%|██████▋   | 8/12 [00:00<00:00, 24.07it/s]Fetching 12 files:  92%|█████████▏| 11/12 [00:01<00:00,  9.20it/s]Fetching 12 files:  92%|█████████▏| 11/12 [00:19<00:00,  9.20it/s]Fetching 12 files: 100%|██████████| 12/12 [00:23<00:00,  3.60s/it]Fetching 12 files: 100%|██████████| 12/12 [00:23<00:00,  1.93s/it]
+[32m✓ Downloaded[0m
+  path: /home/marimo/CS6013Fall_ProjectEval/eval_workdir/23B1225_/compressed_model
+[2/6] Measuring compressed checkpoint text size ...
+  compressed text=2.965578556060791 GB  original text=8.0585 GB  size_frac=0.368006
+[2/6] Zeroing visual tensors in-place (/home/marimo/CS6013Fall_ProjectEval/eval_workdir/23B1225_/compressed_model) ...
+Zeroed 297 visual tensor(s) across 1 weight file(s) → /home/marimo/CS6013Fall_ProjectEval/eval_workdir/23B1225_/compressed_model
+[3/6] Ensuring local .venv based on pyproject.toml ...
+warning: `VIRTUAL_ENV=/home/marimo/CS6013Fall_ProjectEval/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+Using CPython 3.12.14
+Creating virtual environment at: .venv
+Resolved 56 packages in 803ms
+Downloading networkx (2.0MiB)
+ Downloaded networkx
+Prepared 1 package in 402ms
+Installed 55 packages in 389ms
+ + accelerate==1.14.0
+ + annotated-doc==0.0.5
+ + anyio==4.15.1
+ + certifi==2026.7.22
+ + click==8.5.0
+ + cuda-bindings==12.9.8
+ + cuda-pathfinder==1.8.2
+ + cuda-toolkit==12.9.1
+ + filelock==4.0.1
+ + fsspec==2026.9.0
+ + h11==0.16.0
+ + hf-xet==1.6.0
+ + httpcore==1.0.9
+ + httpx==0.28.1
+ + huggingface-hub==1.29.0
+ + idna==3.20
+ + jinja2==3.1.6
+ + markdown-it-py==4.2.0
+ + markupsafe==3.0.3
+ + mdurl==0.1.2
+ + mpmath==1.3.0
+ + networkx==3.7
+ + numpy==2.2.6
+ + nvidia-cublas-cu12==12.9.1.4
+ + nvidia-cuda-cupti-cu12==12.9.79
+ + nvidia-cuda-nvrtc-cu12==12.9.86
+ + nvidia-cuda-runtime-cu12==12.9.79
+ + nvidia-cudnn-cu12==9.17.1.4
+ + nvidia-cufft-cu12==11.4.1.4
+ + nvidia-cufile-cu12==1.14.1.1
+ + nvidia-curand-cu12==10.3.10.19
+ + nvidia-cusolver-cu12==11.7.5.82
+ + nvidia-cusparse-cu12==12.5.10.65
+ + nvidia-cusparselt-cu12==0.7.1
+ + nvidia-nccl-cu12==2.28.9
+ + nvidia-nvjitlink-cu12==12.9.86
+ + nvidia-nvshmem-cu12==3.4.5
+ + nvidia-nvtx-cu12==12.9.79
+ + packaging==26.3
+ + psutil==7.2.2
+ + pygments==2.21.0
+ + pyyaml==6.0.3
+ + regex==2026.9.10
+ + rich==15.0.0
+ + safetensors==0.8.0
+ + setuptools==81.0.0
+ + shellingham==1.5.4
+ + sympy==1.14.0
+ + tokenizers==0.23.1
+ + torch==2.11.0+cu129
+ + tqdm==4.70.1
+ + transformers==5.16.1
+ + triton==3.6.0
+ + typer==0.27.2
+ + typing-extensions==4.16.0
+[4/6] Decompressing model ...
+[restore] checkpoint /home/marimo/CS6013Fall_ProjectEval/eval_workdir/23B1225_/compressed_model
+[restore] model_name 'Qwen-3.5-4B' (logged only; nothing is fetched)
+[restore] format cs6013-q-v3  technique gptqv2  entries 723  aliases 1
+[loading] skeleton Qwen3_5ForConditionalGeneration via _from_config(dtype) (recorded:Qwen3_5ForConditionalGeneration)
+[restore] filled 723 tensors, 1 aliases
+[restore] dtype rule: 24 tensors set to fp32, the rest bf16
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:03<00:00,  3.13s/it]Writing model shards: 100%|██████████| 1/1 [00:03<00:00,  3.13s/it]
+[restore] copied sidecars: ['chat_template.jinja', 'generation_config.json', 'merges.txt', 'preprocessor_config.json', 'tokenizer.json', 'tokenizer_config.json', 'video_preprocessor_config.json', 'vocab.json']
+[restore] verified 723 floating tensors against the dtype rule
+[restore] wrote /home/marimo/CS6013Fall_ProjectEval/eval_workdir/23B1225_/decompressed_model
+[5/6] Ensuring vLLM server for /home/marimo/CS6013Fall_ProjectEval/eval_workdir/23B1225_/decompressed_model ...
