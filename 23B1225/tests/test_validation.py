@@ -11,7 +11,10 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-_SUB = Path(__file__).resolve().parents[1] / "Week05" / "Compression_40" / "Submission01"
+# The submission under test. Week05 is frozen and already passed; the suite
+# follows the tree being developed. Compression_40 is the target that still
+# carries w4g64_mixed, which test_rtn_equivalence pins against.
+_SUB = Path(__file__).resolve().parents[1] / "Week06" / "Compression_40" / "Submission01"
 sys.path.insert(0, str(_SUB))
 
 import torch  # noqa: E402

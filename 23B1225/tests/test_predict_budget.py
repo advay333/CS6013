@@ -20,7 +20,10 @@ import sys
 from pathlib import Path
 
 _ROOT = Path(__file__).resolve().parents[1]
-_SUB = _ROOT / "Week05" / "Compression_40" / "Submission01"
+# The submission under test. Week05 is frozen and already passed; the suite
+# follows the tree being developed. Compression_40 is the target that still
+# carries w4g64_mixed, which test_rtn_equivalence pins against.
+_SUB = _ROOT / "Week06" / "Compression_40" / "Submission01"
 _TOOL = _ROOT / "tools" / "predict_budget.py"
 FIX = Path(__file__).resolve().parent / "fixtures"
 

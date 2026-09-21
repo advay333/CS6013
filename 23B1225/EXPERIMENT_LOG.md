@@ -561,3 +561,95 @@ Literature position, for the report's related-work section:
   payload. Held in reserve for the 10% target.
 - **Not admissible** for Track 2: QuIP#, AQLM and the lattice/codebook methods
   that dominate 2-bit leaderboards all need codebook lookup.
+
+### 2026-09-21 - Week06 folders, tests repointed
+
+`Week06/Compression_20/Submission01` and `Week06/Compression_40/Submission01`
+created as self-contained copies of the Week05 40% tree (49 files each, 27 MB
+each; the calibration JSONL is duplicated deliberately, the spec requires
+self-containment). Both carry the measured error ceilings. Compression_20 gets
+the new `w3g128_flat.json` recipe and `TARGET_PCT = 20.0`, and prices at
+**19.356%** with +0.394 points of headroom. Compression_40 keeps `w4g64_mixed`
+at 36.801% as the Week05 baseline until a technique change earns a new recipe.
+
+The 13 existing tests hardcoded the Week05 path, so Week06 had no coverage.
+All repointed to `Week06/Compression_40/Submission01`; the suite passes
+unchanged, which is also the evidence that the copy is faithful. Week05 stays
+frozen and untouched.
+
+### 2026-09-21 - PHASE 0: our GPTQ settles against the reference
+
+Open item 4 ("no numerical comparison against a reference GPTQ") is closed.
+
+`gptqmodel==7.5.0` installed into the local venv with `--no-deps`, plus six
+light transitive imports (pypcre, logbar, threadpoolctl, device-smi, tokenicer,
+defuser, pillow) resolved one at a time. torch 2.11.0, transformers 5.16.1,
+safetensors 0.8.0, tokenizers 0.23.1, accelerate 1.14.0 and huggingface-hub
+1.29.0 are UNCHANGED - verified after the install, and neither install log
+mentions them.
+
+Noticed while verifying: the local venv carries **numpy 2.5.2, not the 2.2.6**
+the submission pyproject pins (and which gptqmodel itself requires for
+python < 3.14). Pre-existing drift, not caused by the oracle install - neither
+pip log touches numpy. Left as found; flagged because the point of this venv is
+to match the graders' environment. gptqmodel is a
+development-only oracle and must never enter the submission's pyproject.toml;
+the graders run a bare `uv sync` and a resolution failure is an automatic zero.
+`tests/test_gptq_vs_reference.py` skips cleanly when it is absent.
+
+**Result 1: our Hessian is the reference Hessian.** `HessianAccumulator`
+against gptqmodel's own accumulation over identical batches: relative
+difference **1.1e-07** at every one of 8 (bits, group size) settings, and the
+mean diagonal agrees to all printed digits. The normalisation matches too.
+
+**Result 2: our GPTQ kernel is the reference kernel, within the margin our own
+codec costs us.** Compared by Hessian-weighted error, trace(E H E^T):
+
+| bits | gs | reference | ours | RTN | our/ref | our/RTN |
+|---|---|---|---|---|---|---|
+| 2 | 64 | 2.820349 | 2.850944 | 5.443871 | 1.0108 | 0.524 |
+| 2 | 128 | 3.384017 | 3.485116 | 6.559815 | 1.0299 | 0.531 |
+| 3 | 64 | 0.456866 | 0.452510 | 0.982864 | **0.9905** | 0.460 |
+| 3 | 128 | 0.537044 | 0.549425 | 1.213615 | 1.0231 | 0.453 |
+| 4 | 64 | 0.093981 | 0.096723 | 0.218467 | 1.0292 | 0.443 |
+| 4 | 128 | 0.113702 | 0.115425 | 0.267154 | 1.0152 | 0.432 |
+| 8 | 64 | 0.000322 | 0.000328 | 0.000758 | 1.0181 | 0.433 |
+| 8 | 128 | 0.000389 | 0.000395 | 0.000914 | 1.0156 | 0.432 |
+
+We are between 1% better and 3% worse, and GPTQ more than halves RTN's
+Hessian-weighted error at every width. The residual gap is explained, not
+mysterious: our codec rounds every group scale to fp16 and chooses codes
+against that stored value (the Week05 scale-floor fix), while the reference
+keeps fp32 scales it never has to store. We are solving a slightly harder
+problem on purpose.
+
+**Result 3: on a real tensor we beat the reference.**
+`layers.3.self_attn.k_proj.weight` (1024, 2560), int4 g64: reference 0.697775,
+ours **0.623119**, RTN 6.934025. Ours is 0.090x RTN - an 11x reduction. Layer 3
+because full attention sits at every 4th layer starting at 3; layer 0 is
+Gated-DeltaNet and has no `self_attn` at all. (`mtp.layers.0` does, which is a
+trap when selecting a test tensor by name.)
+
+Bit-equality was never the bar and could not be, for the fp16-scale reason
+above. The bar was "as good as the reference, within a small margin", and the
+tolerances in the test (6% against the reference, 35% better than RTN) are set
+from the measured spread.
+
+Incidental confirmation of something the ceilings comment now asserts: RTN has
+LOWER Frobenius error than GPTQ while carrying roughly twice the
+Hessian-weighted error. GPTQ spends weight error to buy output error. That is
+exactly why the validation ceilings are a corruption tripwire and not a quality
+bar.
+
+**Also secured for Phase 1:** `gptqmodel/quantization/gptaq.py` (274 lines) is
+the GPTQv2 reference, adapted from the paper authors' own implementation. The
+update rule, which the plan previously could not pin down:
+
+    dXXT = 2 * E[(x_fp - x_q) x_q^T]          accumulated alongside H
+    P    = alpha * ((dXXT @ Hinv^T).triu(1)) @ Hinv
+    column update:  W[:, i:] -= err (x) Hinv[i, i:]  -  w (x) P[i, i:]
+
+i.e. GPTQ plus one correction term built from the cross-covariance between the
+full-precision and quantised activation streams. When the two streams coincide
+dXXT is zero, P is zero, and it reduces to GPTQ exactly - which is the unit
+test Phase 1 will be built on.
