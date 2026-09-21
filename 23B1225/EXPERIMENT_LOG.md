@@ -977,3 +977,63 @@ accepts anything. That test is the reason the first fix was caught.
 
 17/17 tests pass. Nothing in the technique changed; this was entirely a test
 correction.
+
+### 2026-09-21 - submission code for Week06, both targets
+
+`compress.py` in BOTH Week06 folders now has `DEFAULT_TECHNIQUE = "gptqv2"`.
+This is a compliance requirement, not a tidy-up: section 2 of the spec allows
+extra flags only if the DEFAULTS reproduce the submitted artifact, and both
+artifacts were built with `--technique gptqv2`. Left as `gptq` it would have
+been a requirements violation on a checkpoint that is otherwise fine.
+`test_gptq_technique` now pins the new value and says why.
+
+Submission cells appended to `notebooks/week06_gptqv2_molab.py` (cells H-M),
+ordered so every irreversible step comes after its check:
+
+  H preflight   the graders' OWN regexes, transcribed from the vendored eval.sh
+                rather than the PDF, run on our paths before anything is
+                published: GitHub subdir, HF repo name (Compression40 or
+                Compression-40, never Compression_40), the required layout,
+                DEFAULT_TECHNIQUE and TARGET_PCT, a token scan, the checkpoint
+                file whitelist, size under target, and fallback_used false.
+  I eval        both targets against the base model, paired, McNemar.
+  J push        the user pushes; the cell only states what must be in the commit.
+  K upload      publishes both checkpoints. Guarded, and re-reads the hub
+                afterwards to confirm only checkpoint files are there.
+  L rehearsal   the graders' real eval.sh against the real GitHub and HF, with
+                the CSV columns their DictReader actually reads (roll, name,
+                compression_target, github_url, huggingface_url) and
+                `--week 6`.
+  M form        exactly what to paste, plus a final checklist.
+
+Preflight was dry-run locally on the real folders: both pass, and the HF regex
+was confirmed to REJECT Compression_40, Week6 and Submission1 - so the check
+has teeth rather than just passing.
+
+**Flagged to the user, not decided by me:** neither artifact has been scored.
+The 40% one is a better-calibrated version of a recipe that scored 6.4/10, so
+its risk is low. The 20% one is int3, a regime never evaluated at any size,
+with the literature putting 3-bit at >7% loss on reasoning tasks, and there is
+no second 20% submission this week. Cell I is therefore marked RECOMMENDED with
+the reasoning inline, and placed before the irreversible cells.
+
+17/17 tests pass.
+
+### 2026-09-21 - notebook gap found by a static check
+
+Cells I and L referenced `GPY`, `GRADER_REPO`, `SERVER_ENV`, `kill_stale`,
+`serve_like_graders` and `stop_server` - none of which this notebook ever
+defined. Cell 1 and cell 3 were written lean for the validation run, which never
+served anything, and the submission cells were lifted from the Week05 runbook
+where those did exist. Cell I would have died on a NameError after the operator
+had already sat through the earlier cells.
+
+Fixed by adding cell I-0 (the graders' venv, the CUDA 13 LD_LIBRARY_PATH, and
+the three vLLM helpers) immediately before cell I rather than at the top, since
+cells 1-9 do not need a slow `uv sync --extra cuda129`.
+
+Found by parsing the notebook and diffing names loaded against names assigned,
+not by reading it. Worth keeping as a habit for these runbooks: they are never
+executed locally, so an undefined name costs a MoLab round trip. The only
+remaining undefined name is HF_TOKEN, which is intentional - it is guarded by
+`if "HF_TOKEN" in globals()` and lives in a scratch cell, never in a repo file.

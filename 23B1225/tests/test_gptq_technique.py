@@ -192,7 +192,11 @@ def test_config(work: Path) -> None:
         check(False, f"shipped config does not validate: {exc}")
     sys.path.insert(0, str(_SUB))
     import compress
-    check(compress.DEFAULT_TECHNIQUE == "gptq", "compress.py defaults to GPTQ")
+    # Not cosmetic: the spec requires the defaults to reproduce the submitted
+    # artifact with no extra flags, so this must track whatever shipped.
+    check(compress.DEFAULT_TECHNIQUE == "gptqv2",
+          f"compress.py defaults to the submitted technique, got "
+          f"{compress.DEFAULT_TECHNIQUE!r}")
 
 
 if __name__ == "__main__":

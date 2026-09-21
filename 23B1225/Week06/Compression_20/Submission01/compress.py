@@ -22,7 +22,10 @@ from compression.pipeline import Pipeline  # noqa: E402
 from compression.utils.config import CompressConfig  # noqa: E402
 
 TECHNIQUES_DIR = _HERE / "compression" / "techniques"
-DEFAULT_TECHNIQUE = "gptq"
+# The submitted artifact was produced by this technique. The spec requires
+# that the DEFAULTS reproduce it with no extra flags, so this must name
+# whatever actually shipped.
+DEFAULT_TECHNIQUE = "gptqv2"
 TARGET_PCT = 20.0
 
 
