@@ -1,0 +1,152 @@
+(APIServer pid=34451) INFO 09-28 20:28:34 [utils.py:344] 
+(APIServer pid=34451) INFO 09-28 20:28:34 [utils.py:344]        █     █     █▄   ▄█
+(APIServer pid=34451) INFO 09-28 20:28:34 [utils.py:344]  ▄▄ ▄█ █     █     █ ▀▄▀ █  version 0.22.0
+(APIServer pid=34451) INFO 09-28 20:28:34 [utils.py:344]   █▄█▀ █     █     █     █  model   /home/marimo/CS6013/23B1225/artifacts/w06s02_awq_40/restored
+(APIServer pid=34451) INFO 09-28 20:28:34 [utils.py:344]    ▀▀  ▀▀▀▀▀ ▀▀▀▀▀ ▀     ▀
+(APIServer pid=34451) INFO 09-28 20:28:34 [utils.py:344] 
+(APIServer pid=34451) INFO 09-28 20:28:34 [utils.py:278] non-default args: {'model': '/home/marimo/CS6013/23B1225/artifacts/w06s02_awq_40/restored', 'dtype': 'bfloat16', 'max_model_len': 33000, 'served_model_name': ['qwen-3.5-4b'], 'gpu_memory_utilization': 0.8, 'language_model_only': True, 'max_num_seqs': 64}
+(APIServer pid=34451) INFO 09-28 20:28:34 [model.py:617] Resolved architecture: Qwen3_5ForConditionalGeneration
+(APIServer pid=34451) INFO 09-28 20:28:34 [model.py:1752] Using max model len 33000
+(APIServer pid=34451) INFO 09-28 20:28:34 [scheduler.py:239] Chunked prefill is enabled with max_num_batched_tokens=8192.
+(APIServer pid=34451) INFO 09-28 20:28:34 [vllm.py:977] Asynchronous scheduling is enabled.
+(APIServer pid=34451) INFO 09-28 20:28:34 [kernel.py:270] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'])
+(APIServer pid=34451) [transformers] `Qwen2VLImageProcessorFast` is deprecated. The `Fast` suffix for image processors has been removed; use `Qwen2VLImageProcessor` instead.
+(APIServer pid=34451) INFO 09-28 20:28:36 [registry.py:134] All limits of multimodal modalities supported by the model are set to 0, running in text-only mode.
+(EngineCore pid=34786) INFO 09-28 20:28:47 [core.py:112] Initializing a V1 LLM engine (v0.22.0) with config: model='/home/marimo/CS6013/23B1225/artifacts/w06s02_awq_40/restored', speculative_config=None, tokenizer='/home/marimo/CS6013/23B1225/artifacts/w06s02_awq_40/restored', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, tokenizer_revision=None, trust_remote_code=False, dtype=torch.bfloat16, max_seq_len=33000, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=None, quantization_config=None, enforce_eager=False, enable_return_routed_experts=False, kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, kv_cache_metrics=False, kv_cache_metrics_sample=0.01, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False), seed=0, served_model_name=qwen-3.5-4b, enable_prefix_caching=False, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.VLLM_COMPILE: 3>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['none'], 'ir_enable_torch_wrap': True, 'splitting_ops': ['vllm::unified_attention_with_output', 'vllm::unified_mla_attention_with_output', 'vllm::mamba_mixer2', 'vllm::mamba_mixer', 'vllm::short_conv', 'vllm::linear_attention', 'vllm::plamo2_mamba_mixer', 'vllm::qwen_gdn_attention_core', 'vllm::gdn_attention_core_xpu', 'vllm::olmo_hybrid_gdn_full_forward', 'vllm::kda_attention', 'vllm::sparse_attn_indexer', 'vllm::rocm_aiter_sparse_attn_indexer', 'vllm::deepseek_v4_attention', 'vllm::unified_kv_cache_update', 'vllm::unified_mla_kv_cache_update'], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'compile_sizes': [], 'compile_ranges_endpoints': [8192], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'size_asserts': False, 'alignment_asserts': False, 'scalar_asserts': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.FULL_AND_PIECEWISE: (2, 1)>, 'cudagraph_num_of_warmups': 1, 'cudagraph_capture_sizes': [1, 2, 4, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': False, 'fuse_act_quant': False, 'fuse_attn_quant': False, 'enable_sp': False, 'fuse_gemm_comms': False, 'fuse_allreduce_rms': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False}, 'max_cudagraph_capture_size': 128, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': False, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native']), enable_flashinfer_autotune=True, moe_backend='auto', linear_backend='auto')
+(EngineCore pid=34786) [transformers] `Qwen2VLImageProcessorFast` is deprecated. The `Fast` suffix for image processors has been removed; use `Qwen2VLImageProcessor` instead.
+(EngineCore pid=34786) INFO 09-28 20:28:49 [registry.py:134] All limits of multimodal modalities supported by the model are set to 0, running in text-only mode.
+(EngineCore pid=34786) INFO 09-28 20:28:49 [parallel_state.py:1422] world_size=1 rank=0 local_rank=0 distributed_init_method=tcp://10.0.54.198:52620 backend=nccl
+(EngineCore pid=34786) INFO 09-28 20:28:49 [parallel_state.py:1735] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, EP rank N/A, EPLB rank N/A
+(EngineCore pid=34786) INFO 09-28 20:28:49 [topk_topp_sampler.py:70] FlashInfer top-p/top-k sampling disabled via VLLM_USE_FLASHINFER_SAMPLER=0; using PyTorch-native sampler.
+(EngineCore pid=34786) INFO 09-28 20:28:49 [gpu_model_runner.py:5037] Starting to load model /home/marimo/CS6013/23B1225/artifacts/w06s02_awq_40/restored...
+(EngineCore pid=34786) INFO 09-28 20:28:50 [cuda.py:433] Using backend AttentionBackendEnum.FLASH_ATTN for vit attention
+(EngineCore pid=34786) INFO 09-28 20:28:50 [mm_encoder_attention.py:372] Using AttentionBackendEnum.FLASH_ATTN for MMEncoderAttention.
+(EngineCore pid=34786) INFO 09-28 20:28:50 [qwen_gdn_linear_attn.py:228] Using Triton/FLA GDN prefill kernel (requested=auto, head_k_dim=None).
+(EngineCore pid=34786) INFO 09-28 20:28:50 [cuda.py:378] Using FLASH_ATTN attention backend out of potential backends: ['FLASH_ATTN', 'FLASHINFER', 'TRITON_ATTN', 'FLEX_ATTENTION'].
+(EngineCore pid=34786) INFO 09-28 20:28:50 [flash_attn.py:636] Using FlashAttention version 2
+(EngineCore pid=34786) <frozen importlib._bootstrap_external>:1301: FutureWarning: The cuda.cudart module is deprecated and will be removed in a future release, please switch to use the cuda.bindings.runtime module instead.
+(EngineCore pid=34786) <frozen importlib._bootstrap_external>:1301: FutureWarning: The cuda.nvrtc module is deprecated and will be removed in a future release, please switch to use the cuda.bindings.nvrtc module instead.
+(EngineCore pid=34786) INFO 09-28 20:28:51 [weight_utils.py:922] Filesystem type for checkpoints: OVERLAY. Checkpoint size: 8.46 GiB. Available RAM: 156.25 GiB.
+(EngineCore pid=34786) INFO 09-28 20:28:51 [weight_utils.py:945] Auto-prefetch is disabled because the filesystem (OVERLAY) is not a recognized network FS (NFS/Lustre). If you want to force prefetching, start vLLM with --safetensors-load-strategy=prefetch.
+(EngineCore pid=34786) Loading safetensors checkpoint shards:   0% Completed | 0/1 [00:00<?, ?it/s]
+(EngineCore pid=34786) Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:01<00:00,  1.11s/it]
+(EngineCore pid=34786) Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:01<00:00,  1.11s/it]
+(EngineCore pid=34786) 
+(EngineCore pid=34786) INFO 09-28 20:28:52 [default_loader.py:397] Loading weights took 1.12 seconds
+(EngineCore pid=34786) INFO 09-28 20:28:52 [gpu_model_runner.py:5132] Model loading took 7.99 GiB memory and 1.990988 seconds
+(EngineCore pid=34786) INFO 09-28 20:28:52 [interface.py:649] Setting attention block size to 528 tokens to ensure that attention page size is >= mamba page size.
+(EngineCore pid=34786) INFO 09-28 20:28:52 [interface.py:673] Padding mamba page size by 0.76% to ensure that mamba page size and attention page size are exactly equal.
+(EngineCore pid=34786) INFO 09-28 20:28:59 [backends.py:1089] Using cache directory: /home/marimo/.cache/vllm/torch_compile_cache/0fa412311d/rank_0_0/backbone for vLLM's torch.compile
+(EngineCore pid=34786) INFO 09-28 20:28:59 [backends.py:1148] Dynamo bytecode transform time: 6.08 s
+(EngineCore pid=34786) INFO 09-28 20:29:00 [backends.py:378] Cache the graph of compile range (1, 8192) for later use
+(EngineCore pid=34786) INFO 09-28 20:29:25 [backends.py:393] Compiling a graph for compile range (1, 8192) takes 26.16 s
+(EngineCore pid=34786) INFO 09-28 20:29:28 [decorators.py:708] saved AOT compiled function to /home/marimo/.cache/vllm/torch_compile_cache/torch_aot_compile/db0db6a75868395e5f2e4b0f97a64be4ab473abba29fdce231dad49ab1933730/rank_0_0/model
+(EngineCore pid=34786) INFO 09-28 20:29:28 [monitor.py:53] torch.compile took 35.43 s in total
+(EngineCore pid=34786) INFO 09-28 20:30:18 [monitor.py:81] Initial profiling/warmup run took 50.52 s
+(EngineCore pid=34786) INFO 09-28 20:30:25 [gpu_model_runner.py:6279] Profiling CUDA graph memory: PIECEWISE=19 (largest=128), FULL=11 (largest=64)
+(EngineCore pid=34786) INFO 09-28 20:30:28 [gpu_model_runner.py:6365] Estimated CUDA graph memory: 0.18 GiB total
+(EngineCore pid=34786) INFO 09-28 20:30:28 [gpu_worker.py:466] Available KV cache memory: 66.21 GiB
+(EngineCore pid=34786) INFO 09-28 20:30:28 [gpu_worker.py:481] CUDA graph memory profiling is enabled (default since v0.21.0). The current --gpu-memory-utilization=0.8000 is equivalent to --gpu-memory-utilization=0.7981 without CUDA graph memory profiling. To maintain the same effective KV cache size as before, increase --gpu-memory-utilization to 0.8019. To disable, set VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS=0.
+(EngineCore pid=34786) INFO 09-28 20:30:28 [kv_cache_utils.py:1733] GPU KV cache size: 2,054,500 tokens
+(EngineCore pid=34786) INFO 09-28 20:30:28 [kv_cache_utils.py:1734] Maximum concurrency for 33,000 tokens per request: 62.26x
+(EngineCore pid=34786) 2026-09-28 20:30:28,415 - INFO - autotuner.py:615 - flashinfer.jit: [Autotuner]: Autotuning process starts ...
+(EngineCore pid=34786) 2026-09-28 20:30:28,429 - INFO - autotuner.py:634 - flashinfer.jit: [Autotuner]: Autotuning process ends
+(EngineCore pid=34786) Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):   0%|          | 0/19 [00:00<?, ?it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  16%|█▌        | 3/19 [00:00<00:00, 23.18it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  32%|███▏      | 6/19 [00:00<00:00, 22.44it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  47%|████▋     | 9/19 [00:00<00:00, 23.65it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  63%|██████▎   | 12/19 [00:00<00:00, 24.49it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  79%|███████▉  | 15/19 [00:00<00:00, 25.11it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  95%|█████████▍| 18/19 [00:00<00:00, 25.68it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE): 100%|██████████| 19/19 [00:00<00:00, 23.49it/s]
+(EngineCore pid=34786) Capturing CUDA graphs (decode, FULL):   0%|          | 0/11 [00:00<?, ?it/s]Capturing CUDA graphs (decode, FULL):   9%|▉         | 1/11 [00:00<00:01,  6.10it/s]Capturing CUDA graphs (decode, FULL):  18%|█▊        | 2/11 [00:00<00:01,  6.06it/s]Capturing CUDA graphs (decode, FULL):  45%|████▌     | 5/11 [00:00<00:00, 13.71it/s]Capturing CUDA graphs (decode, FULL):  73%|███████▎  | 8/11 [00:00<00:00, 18.27it/s]Capturing CUDA graphs (decode, FULL): 100%|██████████| 11/11 [00:00<00:00, 15.64it/s]Capturing CUDA graphs (decode, FULL): 100%|██████████| 11/11 [00:00<00:00, 14.10it/s]
+(EngineCore pid=34786) INFO 09-28 20:30:30 [gpu_model_runner.py:6456] Graph capturing finished in 2 secs, took 0.14 GiB
+(EngineCore pid=34786) INFO 09-28 20:30:30 [gpu_worker.py:619] CUDA graph pool memory: 0.14 GiB (actual), 0.18 GiB (estimated), difference: 0.04 GiB (28.6%).
+(EngineCore pid=34786) INFO 09-28 20:30:30 [jit_monitor.py:54] Kernel JIT monitor activated — Triton JIT compilations during inference will be logged as warnings.
+(EngineCore pid=34786) INFO 09-28 20:30:30 [core.py:302] init engine (profile, create kv cache, warmup model) took 98.05 s (compilation: 35.43 s)
+(EngineCore pid=34786) INFO 09-28 20:30:31 [vllm.py:977] Asynchronous scheduling is enabled.
+(EngineCore pid=34786) INFO 09-28 20:30:31 [kernel.py:270] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'])
+(APIServer pid=34451) INFO 09-28 20:30:31 [api_server.py:592] Supported tasks: ['generate']
+(APIServer pid=34451) INFO 09-28 20:30:31 [hf.py:488] Detected the chat template content format to be 'openai'. You can set `--chat-template-content-format` to override this.
+(APIServer pid=34451) INFO 09-28 20:30:31 [api_server.py:596] Starting vLLM server on http://0.0.0.0:8000
+(APIServer pid=34451) INFO 09-28 20:30:31 [launcher.py:37] Available routes are:
+(APIServer pid=34451) INFO 09-28 20:30:31 [launcher.py:46] Route: /openapi.json, Methods: GET, HEAD
+(APIServer pid=34451) INFO 09-28 20:30:31 [launcher.py:46] Route: /docs, Methods: GET, HEAD
+(APIServer pid=34451) INFO 09-28 20:30:31 [launcher.py:46] Route: /docs/oauth2-redirect, Methods: GET, HEAD
+(APIServer pid=34451) INFO 09-28 20:30:31 [launcher.py:46] Route: /redoc, Methods: GET, HEAD
+(APIServer pid=34451) INFO 09-28 20:30:31 [launcher.py:46] Route: /metrics, Methods: GET
+(APIServer pid=34451) INFO:     Started server process [34451]
+(APIServer pid=34451) INFO:     Waiting for application startup.
+(APIServer pid=34451) INFO:     Application startup complete.
+(APIServer pid=34451) INFO:     127.0.0.1:25516 - "GET /health HTTP/1.1" 200 OK
+(EngineCore pid=34786) WARNING 09-28 20:30:40 [jit_monitor.py:103] Triton kernel JIT compilation during inference: _zero_kv_blocks_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.
+(EngineCore pid=34786) WARNING 09-28 20:30:40 [jit_monitor.py:103] Triton kernel JIT compilation during inference: _compute_slot_mapping_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.
+(EngineCore pid=34786) WARNING 09-28 20:30:41 [jit_monitor.py:103] Triton kernel JIT compilation during inference: _causal_conv1d_fwd_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.
+(EngineCore pid=34786) WARNING 09-28 20:30:42 [jit_monitor.py:103] Triton kernel JIT compilation during inference: _fused_post_conv_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.
+(EngineCore pid=34786) WARNING 09-28 20:30:48 [jit_monitor.py:103] Triton kernel JIT compilation during inference: _topk_topp_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.
+(APIServer pid=34451) INFO 09-28 20:30:52 [loggers.py:271] Engine 000: Avg prompt throughput: 570.9 tokens/s, Avg generation throughput: 855.1 tokens/s, Running: 30 reqs, Waiting: 0 reqs, GPU KV cache usage: 3.0%, Prefix cache hit rate: 0.0%
+(APIServer pid=34451) INFO 09-28 20:31:02 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 2403.0 tokens/s, Running: 30 reqs, Waiting: 0 reqs, GPU KV cache usage: 4.4%, Prefix cache hit rate: 0.0%
+(APIServer pid=34451) INFO 09-28 20:31:12 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 2279.9 tokens/s, Running: 30 reqs, Waiting: 0 reqs, GPU KV cache usage: 5.2%, Prefix cache hit rate: 0.0%
+(APIServer pid=34451) INFO 09-28 20:31:22 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 2177.8 tokens/s, Running: 30 reqs, Waiting: 0 reqs, GPU KV cache usage: 6.6%, Prefix cache hit rate: 0.0%
+(APIServer pid=34451) INFO 09-28 20:31:32 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 2093.7 tokens/s, Running: 30 reqs, Waiting: 0 reqs, GPU KV cache usage: 7.3%, Prefix cache hit rate: 0.0%
+(APIServer pid=34451) INFO 09-28 20:31:42 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 2019.0 tokens/s, Running: 30 reqs, Waiting: 0 reqs, GPU KV cache usage: 8.1%, Prefix cache hit rate: 0.0%
+(APIServer pid=34451) INFO 09-28 20:31:52 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1946.8 tokens/s, Running: 30 reqs, Waiting: 0 reqs, GPU KV cache usage: 9.2%, Prefix cache hit rate: 0.0%
+(APIServer pid=34451) INFO:     127.0.0.1:27117 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=34451) INFO 09-28 20:32:02 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1853.6 tokens/s, Running: 29 reqs, Waiting: 0 reqs, GPU KV cache usage: 9.9%, Prefix cache hit rate: 0.0%
+(APIServer pid=34451) INFO 09-28 20:32:12 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1777.4 tokens/s, Running: 29 reqs, Waiting: 0 reqs, GPU KV cache usage: 10.6%, Prefix cache hit rate: 0.0%
+(APIServer pid=34451) INFO:     127.0.0.1:17737 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=34451) INFO:     127.0.0.1:47061 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=34451) INFO 09-28 20:32:22 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1690.6 tokens/s, Running: 27 reqs, Waiting: 0 reqs, GPU KV cache usage: 10.5%, Prefix cache hit rate: 0.0%
+(APIServer pid=34451) INFO 09-28 20:32:32 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1630.6 tokens/s, Running: 27 reqs, Waiting: 0 reqs, GPU KV cache usage: 11.2%, Prefix cache hit rate: 0.0%
+(APIServer pid=34451) INFO 09-28 20:32:42 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1590.2 tokens/s, Running: 27 reqs, Waiting: 0 reqs, GPU KV cache usage: 11.9%, Prefix cache hit rate: 0.0%
+(APIServer pid=34451) INFO:     127.0.0.1:38228 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=34451) INFO 09-28 20:32:52 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1539.9 tokens/s, Running: 26 reqs, Waiting: 0 reqs, GPU KV cache usage: 12.2%, Prefix cache hit rate: 0.0%
+(APIServer pid=34451) INFO 09-28 20:33:02 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1481.9 tokens/s, Running: 26 reqs, Waiting: 0 reqs, GPU KV cache usage: 12.9%, Prefix cache hit rate: 0.0%
+(APIServer pid=34451) INFO:     127.0.0.1:59460 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=34451) INFO 09-28 20:33:12 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1445.4 tokens/s, Running: 25 reqs, Waiting: 0 reqs, GPU KV cache usage: 13.2%, Prefix cache hit rate: 0.0%
+(APIServer pid=34451) INFO:     127.0.0.1:17165 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=34451) INFO 09-28 20:33:22 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1373.3 tokens/s, Running: 24 reqs, Waiting: 0 reqs, GPU KV cache usage: 13.4%, Prefix cache hit rate: 0.0%
+(APIServer pid=34451) INFO 09-28 20:33:32 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1343.8 tokens/s, Running: 24 reqs, Waiting: 0 reqs, GPU KV cache usage: 14.0%, Prefix cache hit rate: 0.0%
+(APIServer pid=34451) INFO 09-28 20:33:42 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1315.1 tokens/s, Running: 24 reqs, Waiting: 0 reqs, GPU KV cache usage: 14.6%, Prefix cache hit rate: 0.0%
+(APIServer pid=34451) INFO:     127.0.0.1:59815 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=34451) INFO 09-28 20:33:52 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1284.5 tokens/s, Running: 23 reqs, Waiting: 0 reqs, GPU KV cache usage: 14.6%, Prefix cache hit rate: 0.0%
+(APIServer pid=34451) INFO 09-28 20:34:02 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1239.5 tokens/s, Running: 23 reqs, Waiting: 0 reqs, GPU KV cache usage: 15.1%, Prefix cache hit rate: 0.0%
+(APIServer pid=34451) INFO:     127.0.0.1:38231 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=34451) INFO:     127.0.0.1:27296 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=34451) INFO:     127.0.0.1:27255 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=34451) INFO 09-28 20:34:12 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1194.3 tokens/s, Running: 20 reqs, Waiting: 0 reqs, GPU KV cache usage: 13.6%, Prefix cache hit rate: 0.0%
+(APIServer pid=34451) INFO 09-28 20:34:22 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1109.9 tokens/s, Running: 20 reqs, Waiting: 0 reqs, GPU KV cache usage: 14.1%, Prefix cache hit rate: 0.0%
+(APIServer pid=34451) INFO:     127.0.0.1:60440 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=34451) INFO 09-28 20:34:32 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1087.1 tokens/s, Running: 19 reqs, Waiting: 0 reqs, GPU KV cache usage: 13.9%, Prefix cache hit rate: 0.0%
+(APIServer pid=34451) INFO:     127.0.0.1:29735 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=34451) INFO:     127.0.0.1:48742 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=34451) INFO 09-28 20:34:42 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1023.4 tokens/s, Running: 17 reqs, Waiting: 0 reqs, GPU KV cache usage: 12.9%, Prefix cache hit rate: 0.0%
+(APIServer pid=34451) INFO 09-28 20:34:52 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 970.6 tokens/s, Running: 17 reqs, Waiting: 0 reqs, GPU KV cache usage: 13.3%, Prefix cache hit rate: 0.0%
+(APIServer pid=34451) INFO 09-28 20:35:02 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 956.9 tokens/s, Running: 17 reqs, Waiting: 0 reqs, GPU KV cache usage: 13.7%, Prefix cache hit rate: 0.0%
+(APIServer pid=34451) INFO:     127.0.0.1:50723 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=34451) INFO 09-28 20:35:12 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 923.0 tokens/s, Running: 16 reqs, Waiting: 0 reqs, GPU KV cache usage: 13.3%, Prefix cache hit rate: 0.0%
+(APIServer pid=34451) INFO:     127.0.0.1:62473 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=34451) INFO 09-28 20:35:22 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 853.4 tokens/s, Running: 15 reqs, Waiting: 0 reqs, GPU KV cache usage: 12.8%, Prefix cache hit rate: 0.0%
+(APIServer pid=34451) INFO 09-28 20:35:32 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 830.9 tokens/s, Running: 15 reqs, Waiting: 0 reqs, GPU KV cache usage: 13.2%, Prefix cache hit rate: 0.0%
+(APIServer pid=34451) INFO:     127.0.0.1:27638 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=34451) INFO 09-28 20:35:42 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 817.3 tokens/s, Running: 14 reqs, Waiting: 0 reqs, GPU KV cache usage: 12.6%, Prefix cache hit rate: 0.0%
+(APIServer pid=34451) INFO 09-28 20:35:52 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 779.7 tokens/s, Running: 14 reqs, Waiting: 0 reqs, GPU KV cache usage: 13.0%, Prefix cache hit rate: 0.0%
+(APIServer pid=34451) INFO 09-28 20:36:02 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 769.9 tokens/s, Running: 14 reqs, Waiting: 0 reqs, GPU KV cache usage: 13.3%, Prefix cache hit rate: 0.0%
+(APIServer pid=34451) INFO 09-28 20:36:12 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 760.1 tokens/s, Running: 14 reqs, Waiting: 0 reqs, GPU KV cache usage: 13.7%, Prefix cache hit rate: 0.0%
+(APIServer pid=34451) INFO 09-28 20:36:22 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 754.5 tokens/s, Running: 14 reqs, Waiting: 0 reqs, GPU KV cache usage: 14.0%, Prefix cache hit rate: 0.0%
+(APIServer pid=34451) INFO 09-28 20:36:32 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 744.8 tokens/s, Running: 14 reqs, Waiting: 0 reqs, GPU KV cache usage: 14.4%, Prefix cache hit rate: 0.0%
+(APIServer pid=34451) INFO 09-28 20:36:42 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 737.6 tokens/s, Running: 14 reqs, Waiting: 0 reqs, GPU KV cache usage: 14.8%, Prefix cache hit rate: 0.0%
+(APIServer pid=34451) INFO:     127.0.0.1:25457 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=34451) INFO 09-28 20:36:52 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 700.5 tokens/s, Running: 13 reqs, Waiting: 0 reqs, GPU KV cache usage: 14.0%, Prefix cache hit rate: 0.0%
+(APIServer pid=34451) INFO:     127.0.0.1:43622 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=34451) INFO 09-28 20:37:02 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 670.1 tokens/s, Running: 12 reqs, Waiting: 0 reqs, GPU KV cache usage: 13.2%, Prefix cache hit rate: 0.0%
+(APIServer pid=34451) INFO 09-28 20:37:12 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 652.8 tokens/s, Running: 12 reqs, Waiting: 0 reqs, GPU KV cache usage: 13.5%, Prefix cache hit rate: 0.0%
+(APIServer pid=34451) INFO:     127.0.0.1:62923 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=34451) INFO 09-28 20:37:22 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 634.8 tokens/s, Running: 11 reqs, Waiting: 0 reqs, GPU KV cache usage: 12.7%, Prefix cache hit rate: 0.0%
+(APIServer pid=34451) INFO:     127.0.0.1:50967 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=34451) INFO 09-28 20:37:32 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 575.4 tokens/s, Running: 10 reqs, Waiting: 0 reqs, GPU KV cache usage: 11.9%, Prefix cache hit rate: 0.0%
+(APIServer pid=34451) INFO 09-28 20:37:42 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 539.9 tokens/s, Running: 10 reqs, Waiting: 0 reqs, GPU KV cache usage: 12.1%, Prefix cache hit rate: 0.0%
+(APIServer pid=34451) INFO 09-28 20:37:52 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 536.0 tokens/s, Running: 10 reqs, Waiting: 0 reqs, GPU KV cache usage: 12.4%, Prefix cache hit rate: 0.0%
+(APIServer pid=34451) INFO 09-28 20:38:02 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 529.9 tokens/s, Running: 10 reqs, Waiting: 0 reqs, GPU KV cache usage: 12.7%, Prefix cache hit rate: 0.0%
+(APIServer pid=34451) INFO:     127.0.0.1:50516 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=34451) INFO 09-28 20:38:12 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 524.0 tokens/s, Running: 9 reqs, Waiting: 0 reqs, GPU KV cache usage: 11.6%, Prefix cache hit rate: 0.0%
+(APIServer pid=34451) INFO 09-28 20:38:22 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 521.0 tokens/s, Running: 9 reqs, Waiting: 0 reqs, GPU KV cache usage: 11.8%, Prefix cache hit rate: 0.0%
+(APIServer pid=34451) INFO 09-28 20:38:32 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 516.5 tokens/s, Running: 9 reqs, Waiting: 0 reqs, GPU KV cache usage: 12.0%, Prefix cache hit rate: 0.0%
+(APIServer pid=34451) INFO:     127.0.0.1:49585 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=34451) INFO 09-28 20:38:42 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 491.6 tokens/s, Running: 8 reqs, Waiting: 0 reqs, GPU KV cache usage: 10.9%, Prefix cache hit rate: 0.0%
+(APIServer pid=34451) INFO 09-28 20:38:52 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 471.2 tokens/s, Running: 8 reqs, Waiting: 0 reqs, GPU KV cache usage: 11.1%, Prefix cache hit rate: 0.0%
+(APIServer pid=34451) INFO 09-28 20:39:02 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 467.1 tokens/s, Running: 8 reqs, Waiting: 0 reqs, GPU KV cache usage: 11.3%, Prefix cache hit rate: 0.0%
+(APIServer pid=34451) INFO 09-28 20:39:12 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 464.8 tokens/s, Running: 8 reqs, Waiting: 0 reqs, GPU KV cache usage: 11.5%, Prefix cache hit rate: 0.0%
