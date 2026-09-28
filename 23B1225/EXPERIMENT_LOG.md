@@ -1108,3 +1108,144 @@ requirement needs; they are unchanged from the Week05 README, which passed.
 Arithmetic cross-checked: text_gib / 8.0585 reproduces the stated size_frac to
 three decimals for both targets, and text + vision matches the stated on-disk
 size.
+
+---
+
+## Week06 / Submission02 - GPTQv2 + AWQ (from 2026-09-28)
+
+Submission01 (GPTQv2, both targets) is submitted and LOCKED. Submission02 adds
+AWQ on both targets. Folder `Week06/Compression_{20,40}/Submission02`, by the
+user's decision after I flagged that 28 Sep falls in the Week07 window (Week06
+closed Fri 25 Sep) and that eval.sh validates the week in both the GitHub path
+and the HF name; worth confirming with the TAs that late Week06 submissions are
+accepted. Submission01 was fingerprinted before any work
+(20: 04bee296a408, 40: d26bf74ae1b5) and re-verified byte-identical afterwards.
+
+### 2026-09-28 - AWQ design: store the scale, do not fold it
+
+Qwen3.5's `input_layernorm` / `post_attention_layernorm` are ZERO-CENTRED:
+`output * (1.0 + weight)`, weights initialised to zeros (transformers
+`Qwen3_5RMSNorm`). The Phase 2 plan folded AWQ's scale into the preceding norm;
+done the obvious way (w / s) that would have been wrong. Correctly it is
+(1 + w)/s - 1, rewritten into a pinned, sensitive tensor in bf16; o_proj and
+the DeltaNet out_proj have no foldable predecessor at all (head-shaped inputs).
+
+Chosen instead (user's decision): quantise W * diag(s), STORE s as one float16
+per input channel, divide on decode. New codec `affine_int_awq` = affine_int's
+three fields + `pre_scale`, in BOTH registries with a round-trip test. Cost
+priced with `predict_budget.py --awq` (new flag, upper bound: every eligible
+tensor charged):
+
+    40%  36.801% -> 36.819%   (+0.018 points)
+    20%  19.356% -> 19.374%   (+0.018 points, still 0.376 under the limit)
+
+Consequences that made this the simpler design, not just the safer one:
+  * works on every Linear, including o_proj, out_proj and down_proj - no 8%
+    exclusion;
+  * per-TENSOR alpha, since nothing has to share a norm;
+  * validation needs NO change: an AWQ tensor decodes to an approximation of W
+    itself, so the existing reference (the base weight files) is the right one.
+    The planned `reference_transforms` plumbing was never needed.
+
+### 2026-09-28 - AWQ implementation
+
+  * `gptqv2/awq.py`: s(alpha) = a^alpha / sqrt(max * min), a = mean |x| per input
+    channel on the quantised stream (accumulated by AsymmetricHessian, one
+    vector); 20-point grid over alpha in [0, 1]; objective = asymmetric_score,
+    the same one the GPTQv2 referee uses, on RTN of the scaled weight. alpha = 0
+    is s = 1 exactly, so the search is never worse than plain RTN.
+  * The search uses a packing-free quantise->dequantise (int3 packing is a
+    numpy loop on the CPU) - TESTED bit-identical to the codec, and the search's
+    best score is tested equal to the score of the payload actually stored.
+  * Driver: per tensor the referee picks among plain RTN, plain GPTQv2, RTN+AWQ
+    and GPTQv2+AWQ on the one objective, all scored in W-space. Plain GPTQv2 is
+    exactly Submission01's answer, so no tensor can end up worse than
+    Submission01 on the objective - by construction, tested (0 regressions).
+  * H and dXXT for the scaled weight: diag(1/s) H diag(1/s); the objective is
+    invariant under this change of variables (tested to 1e-4).
+  * Defaults for Submission02: use_awq true, compare_v1 FALSE (v2 vs v1 was
+    settled on the real model at 194/194; dropping it pays for the extra AWQ
+    kernel run).
+
+Synthetic check, a few input channels 20x larger (the structure AWQ targets),
+REAL output error vs the original model:
+
+| bits | alpha | plain RTN | RTN+AWQ | plain GPTQv2 | GPTQv2+AWQ |
+|---|---|---|---|---|---|
+| int3 g128 | 0.32 | 4.2084 | 1.9245 | 2.4841 | **1.0339** |
+| int4 g64 | 0.32 | 0.9009 | 0.4831 | 0.4753 | **0.2812** |
+
+### 2026-09-28 - bugs caught while building it
+
+1. **The tiny-model harness silently dropped `use_awq`.** `TinyGPTQv2` overrides
+   build_input (no tokenizer) and hand-listed GPTQv2Input's fields; the three new
+   ones were missing, so an AWQ-configured test ran WITHOUT AWQ and the technique
+   checks passed. Caught only because the test also asserted on the summary and
+   metadata. Fixed, and `test_awq.test_input_fields_forwarded` now parses both
+   call sites so any future unforwarded field fails.
+2. Heredoc backslashes mangled twice more (CLAUDE_CONTEXT section 7). Edit tool.
+
+### 2026-09-28 - Submission02 README: measured numbers are filled, never typed
+
+The README's size and run-cost numbers only exist after the real run, so the
+committed README has placeholders and `tools/fill_readme.py` fills them from the
+artifact's own compression_config.json and the measured run stats. `--check`
+refuses unfilled placeholders and any size that disagrees with the artifact; the
+notebook's preflight runs it. Tested on both real templates.
+
+### 2026-09-28 - FINDING: eval.sh keys everything by roll, not (roll, target)
+
+Reading eval.sh (31e1a8d) for the final-verification cell:
+  * work dir = ${WORK_ROOT}/<roll> - clone, download, decompress are shared by
+    every row with that roll, and download/decompress are SKIPPED when a
+    checkpoint already exists there;
+  * `already_succeeded <roll>` skips a row if ANY earlier row for the roll is
+    status=ok in the results CSV.
+So one CSV with our 40% and 20% rows evaluates the 40% row and skips the 20% as
+"already done" - or, if it ran, would reuse the 40% checkpoint. **The
+Submission01 rehearsal used exactly such a two-row CSV, so it most likely never
+verified the 20% artifact.** The Submission02 notebook runs eval.sh once per
+target with its own WORK_ROOT, CSV and results file.
+
+Possibly relevant to the graders too: if they evaluate all of a roll's targets
+from one CSV, the same keying applies. Worth raising with the TAs.
+
+### 2026-09-28 - Submission02 MoLab runbook
+
+`notebooks/week06_s02_awq_molab.py`, 19 cells: tests, 0.6B smoke, 4B compress at
+both targets with NO FLAGS (the proof that defaults reproduce the artifact), an
+AWQ-aware report, decompress + coherence, README fill, evals of BOTH
+submissions (Submission01 restored from its submitted checkpoint, pulled from
+HF if not on disk) and a paired three-way comparison, preflight, push, guarded
+upload, guarded final verification with the graders' eval.sh, the form.
+
+Dry-run locally against real data before sending:
+  * the report on a real use_awq artifact;
+  * the comparison table computed from RECORDS - the base `_seed42` files keep
+    the 4-sample summary after filtering (0.675 over 120 vs 0.600 over 30 on
+    AIME24), and generate_traces summaries have no parse_rate at all;
+  * preflight's defaults-reproduce check uses only keys the metadata records
+    (the first draft compared calib_samples/calib_seqlen/calib_seed, which the
+    metadata does not store - it would have failed a correct artifact);
+  * the final-verification CSV fed through eval.sh's OWN input-reader code:
+    exactly 1 submission per run, right roll, target and URLs; the graders' path
+    and HF-name regexes accept Submission02.
+
+### 2026-09-28 - validation-safety guard instead of a slow measurement
+
+Concern: AWQ can win on output error while growing WEIGHT-space error, and
+validation's tripwire is in weight space. On the tiny model AWQ took the worst
+int4 tensor from 0.133 to 0.261. A CPU measurement on the real Qwen3-0.6B (real
+activation outliers) was started but ran at 7 of 28 layers in 33 minutes -
+over two hours for one arm - so it was stopped for time.
+
+Replaced by a guarantee rather than an estimate: in the driver, an AWQ
+candidate whose weight-space relative error exceeds AWQ_GUARD_FRACTION (0.9) of
+its width's ceiling is ineligible. Plain candidates are never guarded - plain
+GPTQv2 passed on the real 4B with wide margins in Submission01 (int3 0.3185 /
+0.80, int4 0.1459 / 0.50, int8 0.0308 / 0.15) and is always a candidate. So AWQ
+cannot make the 4B run abort in validation. Ceilings unchanged. Rejections are
+counted in summary.awq.guard_rejected_tensors, which the notebook report prints.
+Tested both ways (real fraction: every AWQ tensor under it; guard shut: AWQ never
+chosen, 25/25 rejections recorded). 19/19 test files pass; Submission01
+re-verified byte-identical.

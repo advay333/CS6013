@@ -33,9 +33,9 @@ import tempfile
 from dataclasses import replace
 from pathlib import Path
 
-# The submission under test. Week05 is frozen and already passed; the suite
-# follows the tree being developed.
-_SUB = Path(__file__).resolve().parents[1] / "Week06" / "Compression_40" / "Submission01"
+# The submission under test. Week05 and Week06/Submission01 are frozen and
+# already submitted; the suite follows the tree being developed.
+_SUB = Path(__file__).resolve().parents[1] / "Week06" / "Compression_40" / "Submission02"
 sys.path.insert(0, str(_SUB))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -78,7 +78,11 @@ def batches(n=4, length=48, seed=0):
 
 class TinyGPTQv2(GPTQv2Technique):
     """Random token batches instead of tokenised traces: the tiny checkpoint
-    has no tokenizer."""
+    has no tokenizer.
+
+    Everything except the batches comes from the REAL build_input's field
+    list. Hand-listing the fields here once silently dropped use_awq, and a test
+    configured for AWQ ran without it and looked fine."""
 
     def build_input(self, model, eligible, config, device):
         return GPTQv2Input(model=model, eligible=eligible, device=device,
@@ -86,6 +90,8 @@ class TinyGPTQv2(GPTQv2Technique):
                            batches=batches(), alpha=config.alpha,
                            percdamp=config.percdamp, blocksize=config.blocksize,
                            compare_v1=config.compare_v1,
+                           use_awq=config.use_awq, awq_grid=config.awq_grid,
+                           awq_exclude=tuple(config.awq_exclude),
                            calibration=config.calibration)
 
 
@@ -355,10 +361,14 @@ def test_config(work: Path) -> None:
           "relative recipe and calibration paths resolve against the config file")
     try:
         replace(cfg, use_awq=True).validate()
-        check(False, "use_awq=True should be refused until Phase 2")
+        check(True, "use_awq=True validates (AWQ is implemented in Submission02)")
     except ValueError as exc:
-        check("not implemented" in str(exc),
-              "use_awq=True fails loudly rather than silently running without AWQ")
+        check(False, f"use_awq=True should validate now: {exc}")
+    try:
+        replace(cfg, use_awq=True, awq_grid=1).validate()
+        check(False, "awq_grid=1 should fail: the search needs alpha 0 and at least one more")
+    except ValueError as exc:
+        check("awq_grid" in str(exc), "awq_grid < 2 fails validation")
     try:
         replace(cfg, alpha=-1.0).validate()
         check(False, "negative alpha should fail")
@@ -373,9 +383,13 @@ def test_config(work: Path) -> None:
 
     shipped = GPTQv2Config.from_json(
         _SUB / "compression" / "techniques" / "gptqv2" / "default_config.json")
-    check(shipped.name == "gptqv2" and shipped.alpha == 0.25 and shipped.use_awq is False,
+    # Submission02 ships AWQ on, and compare_v1 off: the v2-vs-v1 question was
+    # settled on the real model (194/194 improved) and dropping it pays for the
+    # extra AWQ kernel run.
+    check(shipped.name == "gptqv2" and shipped.alpha == 0.25 and shipped.use_awq is True
+          and shipped.compare_v1 is False,
           f"shipped default_config.json parses: alpha {shipped.alpha}, "
-          f"use_awq {shipped.use_awq}")
+          f"use_awq {shipped.use_awq}, compare_v1 {shipped.compare_v1}")
     try:
         shipped.validate()
         check(True, "shipped config validates: recipe and calibration traces are in the "

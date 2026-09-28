@@ -95,8 +95,21 @@ def quantized_bytes(shape, bits: int, group_size: int, packed_numel) -> int:
             + packed_numel(rows * n_groups, bits))     # zeros, packed uint8
 
 
-def price(recipe: dict, shapes: dict[str, tuple], mod) -> dict:
-    """Apply the recipe to every shape. Returns totals and a per-label split."""
+def awq_eligible(name: str, shape) -> bool:
+    """Tensors that CAN receive an AWQ pre-scale: quantised Linear weights
+    inside decoder layers - the gptqv2 technique's targets. The embedding is
+    encoded by the default path and never gets one."""
+    return ".layers." in name and name.endswith(".weight") and len(shape) == 2
+
+
+def price(recipe: dict, shapes: dict[str, tuple], mod, awq: bool = False) -> dict:
+    """Apply the recipe to every shape. Returns totals and a per-label split.
+
+    With `awq`, every AWQ-eligible quantised tensor is also charged its float16
+    pre-scale (2 bytes per input channel). That is an UPPER BOUND: the referee
+    stores a pre-scale only for tensors where the scaled candidate wins, and
+    plain affine_int for the rest.
+    """
     import torch
 
     assign, KEEP = mod["assign"], mod["KEEP"]
@@ -125,6 +138,9 @@ def price(recipe: dict, shapes: dict[str, tuple], mod) -> dict:
         else:
             nbytes = quantized_bytes(shape, scheme.bits, scheme.group_size, packed_numel)
             label = scheme.label()
+            if awq and awq_eligible(name, shape):
+                nbytes += shape[-1] * 2            # float16 pre_scale per input channel
+                label += "+awq"
 
         text += nbytes
         d = by_label.setdefault(label, {"n": 0, "bytes": 0, "params": 0})
@@ -193,6 +209,9 @@ def main() -> None:
     ap.add_argument("--margin_pct", type=float, default=0.25,
                     help="matches CompressConfig.size_margin_pct")
     ap.add_argument("--top", type=int, default=6, help="largest tensors to list; 0 for none")
+    ap.add_argument("--awq", action="store_true",
+                    help="also charge each decoder-layer quantised tensor its float16 AWQ "
+                         "pre-scale (upper bound: only tensors where AWQ wins store one)")
     a = ap.parse_args()
 
     recipes = a.recipe or [str(DEFAULT_RECIPE)]
@@ -214,7 +233,7 @@ def main() -> None:
     all_ok = True
     for path in recipes:
         recipe = json.loads(Path(path).read_text(encoding="utf-8"))
-        res = price(recipe, shapes, mod)
+        res = price(recipe, shapes, mod, awq=a.awq)
         target = a.target_pct if a.target_pct is not None else recipe.get("target_pct")
         ok = report(recipe, path, res, mod, target, a.margin_pct, a.top)
         all_ok &= ok
