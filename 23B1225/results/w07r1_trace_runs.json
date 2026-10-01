@@ -15,5 +15,22 @@
   "tokens_per_s_upper": 1518,
   "file_mb": 29.9,
   "uploaded": true
+ },
+ {
+  "tag": "base_dev_s1of2",
+  "dataset": "data/pools/dev_eval.jsonl",
+  "tiers": null,
+  "shard": "1/2",
+  "samples": 8,
+  "records": 488,
+  "complete": true,
+  "accuracy": 0.5573770491803278,
+  "parse_rate": 0.6086065573770492,
+  "truncation_rate": 0.41598360655737704,
+  "mean_tokens": 24253.139344262294,
+  "wall_s": 7609,
+  "tokens_per_s_upper": 1555,
+  "file_mb": 28.3,
+  "uploaded": true
  }
 ]
