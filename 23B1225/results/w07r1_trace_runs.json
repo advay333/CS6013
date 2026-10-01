@@ -1,0 +1,19 @@
+[
+ {
+  "tag": "base_dev_s0of2",
+  "dataset": "data/pools/dev_eval.jsonl",
+  "tiers": null,
+  "shard": "0/2",
+  "samples": 8,
+  "records": 496,
+  "complete": true,
+  "accuracy": 0.46774193548387094,
+  "parse_rate": 0.5181451612903226,
+  "truncation_rate": 0.5141129032258065,
+  "mean_tokens": 24886.01814516129,
+  "wall_s": 8133,
+  "tokens_per_s_upper": 1518,
+  "file_mb": 29.9,
+  "uploaded": true
+ }
+]
