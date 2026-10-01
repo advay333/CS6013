@@ -3,3 +3,6 @@ __pycache__/
 *.pyc
 restored_w04/
 ckpt_w04_compressed/
+
+# Week07+: raw traces live on the HF dataset repo advay333/23B1225-cs6013-traces
+23B1225/results/w07t_*

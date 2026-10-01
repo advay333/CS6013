@@ -1538,3 +1538,29 @@ Candidate recipes in data/recipes/ (research only, never shipped).
 
 **21/21 test files pass** (new: test_proxy_kl, test_analyze_runs; extended:
 test_generate_traces).
+
+### 2026-10-01 - MoLab Run 1 runbooks (run one after the other, whole GPU each)
+
+  * **Traces go to the HF dataset repo advay333/23B1225-cs6013-traces
+    (private until compress.py needs it public), not to GitHub** - the plan
+    from 2026-10-01. The first draft of the runbooks committed them to git out
+    of Week05/06 habit (~300 MB into the history forever); the user caught it.
+    `results/w07t_*` is gitignored; GitHub gets summaries and logs only.
+  * `notebooks/week07_run1a_traces_molab.py` - base traces with the graders'
+    requests: dev_eval x 8 samples, train tiers 1-3 x 1, sharded; each shard
+    uploaded when complete and its remote size checked, and cell 10 re-checks
+    and re-pushes anything missing. vLLM at 0.90 / 256 seqs (Week06's 0.80 is
+    the known-safe fallback). Records wall time and throughput per shard
+    (results/w07r1_trace_runs.json), base dev accuracy per source, and the
+    calibration yield per tier under the Week06 filters.
+  * `notebooks/week07_run1b_proxy_molab.py` - restores the six old checkpoints
+    from their submitted HF repos with their own decompress.py; proxy on one
+    completed base trace per dev problem; Spearman of -KL against the four known
+    leaderboard scores and the Week06 322-question accuracies (gate 1); usage
+    vocabulary pruning simulated on base with three fills.
+  * Proxy additions for it: `cand --prune_fill` (apply_vocab_pruning: the
+    in-memory equivalent of decompressing a pruned checkpoint, input side
+    included) and `--resume`; tested, and the CLI smoke-tested end to end on the
+    tiny model. Both runbooks: compile, no undefined names (HF_TOKEN is
+    deliberate), no top-level name in two cells; 1B's report cell dry-run on
+    real proxy-CLI output.
