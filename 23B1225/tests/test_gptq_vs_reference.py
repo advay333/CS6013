@@ -45,9 +45,10 @@ import sys
 from pathlib import Path
 
 _ROOT = Path(__file__).resolve().parents[1]
-# The submission under test. Week05 and Week06/Submission01 are frozen and
-# already submitted; the suite follows the tree being developed.
-_SUB = _ROOT / "Week06" / "Compression_40" / "Submission02"
+# The submission under test. Week01-Week06 are frozen and already submitted;
+# the suite follows the tree being developed. The w4g64_mixed recipe the
+# size and recipe tests pin against lives in tests/fixtures.
+_SUB = _ROOT / "Week07" / "Compression_20" / "Submission01"
 sys.path.insert(0, str(_SUB))
 
 import torch  # noqa: E402

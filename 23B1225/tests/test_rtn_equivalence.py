@@ -23,10 +23,10 @@ import sys
 import tempfile
 from pathlib import Path
 
-# The submission under test. Week05 and Week06/Submission01 are frozen and
-# already submitted; the suite follows the tree being developed. Compression_40 is the target that still
-# carries w4g64_mixed, which test_rtn_equivalence pins against.
-_SUB = Path(__file__).resolve().parents[1] / "Week06" / "Compression_40" / "Submission02"
+# The submission under test. Week01-Week06 are frozen and already submitted;
+# the suite follows the tree being developed. The w4g64_mixed recipe the
+# size and recipe tests pin against lives in tests/fixtures.
+_SUB = Path(__file__).resolve().parents[1] / "Week07" / "Compression_20" / "Submission01"
 sys.path.insert(0, str(_SUB))
 FIX = Path(__file__).resolve().parent / "fixtures"
 
@@ -38,7 +38,7 @@ from compression.techniques.rtn.apply import RTNTechnique  # noqa: E402
 from compression.techniques.rtn.config import RTNConfig  # noqa: E402
 
 FAIL = 0
-RECIPE = _SUB / "compression" / "techniques" / "rtn" / "recipes" / "w4g64_mixed.json"
+RECIPE = FIX / "w4g64_mixed.json"
 
 
 def check(cond: bool, msg: str) -> None:
@@ -68,8 +68,12 @@ def test_assignment_identical() -> None:
             diff.append(n)
     check(len(snapshot) == len(manifest) and not diff,
           f"{len(manifest)} tensors, {len(diff)} differences {diff[:3]}")
-    gptq_recipe = _SUB / "compression" / "techniques" / "gptq" / "recipes" / "w4g64_mixed.json"
-    check(gptq_recipe.read_bytes() == RECIPE.read_bytes(), "GPTQ and RTN use the same recipe file content")
+    # The fixture must stay the recipe that shipped; read-only use of a locked folder.
+    shipped = (Path(__file__).resolve().parents[1] / "Week06" / "Compression_40" / "Submission02"
+               / "compression" / "techniques")
+    check(all((shipped / t / "recipes" / "w4g64_mixed.json").read_bytes() == RECIPE.read_bytes()
+              for t in ("rtn", "gptq", "gptqv2")),
+          "fixture recipe is byte-identical to the shipped Week06 rtn/gptq/gptqv2 recipes")
 
 
 def test_encoding() -> None:

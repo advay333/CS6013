@@ -1249,3 +1249,173 @@ counted in summary.awq.guard_rejected_tensors, which the notebook report prints.
 Tested both ways (real fraction: every AWQ tensor under it; guard shut: AWQ never
 chosen, 25/25 rejections recorded). 19/19 test files pass; Submission01
 re-verified byte-identical.
+
+### 2026-10-01 - RESULTS: Submission02 (GPTQv2 + AWQ) vs Submission01 (GPTQv2) vs base
+
+Analysed from the committed logs and results (commit c436f77); the notebook's
+cell outputs were not saved, so every number here is recomputed from the
+artifacts' logs and the per-question records. The README run-cost lines
+(written by tools/fill_readme.py during the run) preserve the lost peak-memory
+and wall-time figures.
+
+**Compression (both targets validated, nothing near a tripwire):**
+
+| | 40% | 20% |
+|---|---|---|
+| size_frac (S01 -> S02) | 36.801% -> **36.813%** | 19.356% -> **19.368%** |
+| tensors taking AWQ | 109 / 200 | 108 / 200 (1 had alpha* = 0) |
+| AWQ guard rejections | 0 | 0 |
+| worst rel. error S01 -> S02 | int4 0.1459 -> 0.1835 (ceil 0.50); int8 0.0308 -> 0.0375 (0.15) | int3 0.3185 -> 0.3821 (ceil 0.80) |
+| compress.py (README) | 10.3 min, 22.0 GiB peak | 24.1 min, 21.9 GiB peak |
+| median alpha | 0.37 | 0.32 |
+
+AWQ raised weight-space error as predicted (it trades weight error for output
+error) but stayed far inside every ceiling; the 0.9-of-ceiling guard never
+fired. The pre-scales cost exactly the predicted +0.012 points (upper bound
++0.018 if every tensor had taken one).
+
+**How much AWQ added, on the optimised objective.** Summed over tensors, the
+extra gain from AWQ is **0.09% (40%) and 0.11% (20%) of GPTQv2's own gain over
+RTN**. Real, consistent, and tiny: GPTQ's error feedback plus our zero-including
+asymmetric groups already capture most of what AWQ targets.
+
+Where it landed (share of AWQ's total gain):
+
+| family | 40% took AWQ | 40% share | 20% took AWQ | 20% share |
+|---|---|---|---|---|
+| linear_attn.out_proj | 24/24 | 47.2% | 24/24 | 27.0% |
+| self_attn.o_proj | 8/8 | 22.6% | 8/8 | 14.1% |
+| linear_attn.in_proj_qkv | 23/24 | 18.8% | 8/24 | 20.3% |
+| mlp.down_proj | 32/32 | 2.7% | 28/31 | 18.5% |
+| mlp.up_proj | 13/32 | 4.3% | 22/32 | 10.5% |
+| gate/q/k/v/z | few | <4% | few | <10% |
+
+**out_proj + o_proj carry 70% (40%) and 41% (20%) of AWQ's gain - exactly the
+two families the fold-into-the-norm design could never have scaled.** Storing
+the scale was not just the safer implementation; the folded version would have
+forfeited most of the benefit.
+
+**Accuracy - paired, graders' settings, one sample (seed 42), 322 questions
+(AIME24 30 + AIME25 30 + MATH-500 L4-5 262), computed from records:**
+
+| | base | S01 40% | S02 40% | S01 20% | S02 20% |
+|---|---|---|---|---|---|
+| accuracy | 0.885 | 0.866 | **0.870** | 0.820 | **0.832** |
+| parse rate | 0.929 | 0.898 | 0.904 | 0.879 | 0.882 |
+| accuracy given parsed | 0.953 | 0.965 | 0.962 | 0.933 | 0.944 |
+| truncation | 0.099 | 0.109 | **0.099** | 0.137 | 0.137 |
+| mean tokens | 11478 | 11921 | **10984** | 13313 | 13294 |
+
+McNemar on the discordant questions:
+
+| comparison | 40% | 20% |
+|---|---|---|
+| S01 -> S02 | +9 / -8, p = 1.00 | +17 / -13, p = 0.59 |
+| base -> S01 | +12 / -18, p = 0.36 | +4 / -25, **p < 0.001** |
+| base -> S02 | +11 / -16, p = 0.44 | +9 / -26, **p = 0.006** |
+
+Per set (accuracy, base / S01 / S02): 40% - AIME24 0.600/0.700/0.700,
+AIME25 0.700/0.467/0.500, MATH-hard 0.939/0.931/0.931. 20% - AIME24
+0.600/0.500/0.667, AIME25 0.700/0.433/0.500, MATH-hard 0.939/0.901/0.889.
+
+Reading it:
+  * **40%: both submissions are statistically indistinguishable from the base
+    model** (p 0.36 and 0.44), and from each other (p = 1.00). Same conclusion
+    as Week05's GPTQ (also 0.866).
+  * **20%: both are significantly below base**, and S02 vs S01 is not
+    significant (+4 net, p = 0.59). AIME25 is the weak set at both targets
+    (-7 and -6 discordant against base at 40%, p = 0.016 / 0.031).
+  * **The 20% loss is termination, not reasoning.** Counterfactual at base's
+    parse rate: S02 would score 0.929 x 0.944 = 0.877, so of the 0.053 drop
+    ~0.045 is termination (never boxing an answer) and ~0.008 is reasoning.
+    S01: ~0.047 termination, ~0.018 reasoning. Mean output +16% over base. The
+    Week04 signature, at int3.
+
+**The one statistically significant AWQ effect is LENGTH, at 40%.** Paired per
+question, S02 is shorter than S01 on 178 and longer on 117 of 322 (sign test
+p < 0.001; median -165 tokens, mean -937), and its truncation rate falls to
+exactly base's 0.099. At 20% there is no length effect (148 vs 143, p = 0.82).
+Since termination is our dominant failure mode, this is the direction that
+matters, even though the accuracy difference is not significant at n = 322.
+
+**Final verification (graders' eval.sh, per target, fresh work dirs):** both
+`status=ok`, "Found 1 submissions" in each run (the Google-Form CSV fix), the
+graders' size_frac 0.368131 / 0.193681 equal ours to the digit. Their public
+sample set has **2 problems** ("Loaded 2 examples"), so their 0.5 / 1.0
+accuracy is 1/2 and 2/2 - a chain check, not a score.
+
+Smoke (Qwen3-0.6B, defaults): AWQ chosen on 185/196 tensors - far more than the
+4B's ~54%. Qwen3-0.6B is a plain transformer with stronger outlier channels;
+not size- or architecture-representative.
+
+All decompressions verified the dtype rule (24 fp32 A_log, rest bf16; 723
+floating tensors). No errors in any vLLM log. Submission01 untouched by every
+commit after it was locked.
+
+**Caveat carried forward:** the evaluation problems are in the calibration set
+(deliberate). Absolute numbers flatter all compressed models; S01 vs S02 is the
+cleaner comparison because both saw the identical 128 calibration sequences.
+
+---
+
+## Week 07 (window 26 Sep -> deadline Mon 5 Oct 2026)
+
+### 2026-10-01 - Week 06 leaderboard, decisions, plan
+
+Week06 Submission01 on the leaderboard: **40% (GPTQv2) 8.71/10, 20% (GPTQv2)
+2.84/10.** Submission02 scores not yet out.
+
+| artifact | local acc (322 q) | leaderboard |
+|---|---|---|
+| W04 RTN 40% | - | 1.6 |
+| W05 GPTQ 40% | 0.866 | 6.4 |
+| W06 S01 GPTQv2 40% | 0.866 | 8.71 |
+| W06 S01 GPTQv2 20% | 0.820 | 2.84 |
+
+Two artifacts with the same local accuracy scored 6.4 and 8.71, and a 4.6-point
+local drop became a 5.9-point leaderboard drop. The scoring is hidden (by
+design); the hidden set is English, AIME level or harder. Read: the leaderboard
+is relative and/or noisy, and our MATH-500-heavy local eval is too easy to
+predict it. Optimise expected accuracy on a well-powered hard eval; do not chase
+single leaderboard deltas.
+
+Decisions (user):
+  * Priorities: 20% first, a decent 10% second, 40% only if time.
+  * Any public dataset may be used for calibration/training, AIME 24/25/26
+    included (graders allowed it). During research a hard dev-eval pool is held
+    out; the final build trains on everything.
+  * MATH-500 dropped from calibration and eval (saturated: base 0.939 on L4-5).
+  * Hidden set is English only, so vocabulary pruning is allowed.
+  * Distillation / QAT allowed; reproducible from defaults, not bit-identical.
+  * Track 1 and Track 2 can be separate submissions (Track 1 = higher
+    SubmissionNN of the same target); the user marks the track on the form.
+  * New calibration traces may live in a separate public HF dataset repo that
+    compress.py downloads (the checkpoint repo stays checkpoint-only).
+
+Plan: `WEEK07_PLAN.md` (project root). Main new levers: vocabulary pruning
+(tied embedding = 15% of counted params; frees ~2 points at 20% and lifts 10%
+from ~1.65 to ~1.85 b/p, numbers to be measured), output-sensitivity bit
+allocation over int2/int3/int4, a cheap teacher-forced KL / termination proxy
+validated against the four known leaderboard points, multi-sample hard evals,
+and scale distillation.
+
+### 2026-10-01 - Phase 0: Week07 folders
+
+  * `Week07/Compression_20/Submission01` and `Week07/Compression_10/Submission01`
+    copied from `Week06/Compression_20/Submission02` (no __pycache__). Changed:
+    pyproject/uv.lock project names, README (templatized back to its five
+    placeholders, Week/Submission/HF link/target updated), and in the 10% copy
+    `TARGET_PCT = 10.0`.
+  * **The 10% folder is a placeholder.** It still carries the 20% recipe
+    (w3g128_flat) and an int3 dtype line in its README; run as-is, the size
+    check aborts it (19.4% > 10%). The recipe arrives in Phase 4.
+  * Tests now point at `Week07/Compression_20/Submission01`. The w4g64_mixed
+    recipe that test_predict_budget (graders' 0.368006) and
+    test_rtn_equivalence pin against no longer exists in any Week07 folder, so it
+    moved to `tests/fixtures/w4g64_mixed.json`; test_rtn_equivalence checks it
+    stays byte-identical to the shipped Week06 rtn/gptq/gptqv2 recipes.
+    test_fill_readme now runs on the Week07 20% and 10% templates (it had been
+    failing on the filled Week06 READMEs).
+  * **19/19 test files pass.** Week06 fingerprints identical before and after
+    (20/S01 8418cbcd89c1, 20/S02 382f07fbfe30, 40/S01 65c81b8e6c21,
+    40/S02 40cc5ae71f02; sha256 over sorted relative paths, run from each folder).

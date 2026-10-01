@@ -13,10 +13,10 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-# The submission under test. Week05 and Week06/Submission01 are frozen and
-# already submitted; the suite follows the tree being developed. Compression_40 is the target that still
-# carries w4g64_mixed, which test_rtn_equivalence pins against.
-_SUB = Path(__file__).resolve().parents[1] / "Week06" / "Compression_40" / "Submission02"
+# The submission under test. Week01-Week06 are frozen and already submitted;
+# the suite follows the tree being developed. The w4g64_mixed recipe the
+# size and recipe tests pin against lives in tests/fixtures.
+_SUB = Path(__file__).resolve().parents[1] / "Week07" / "Compression_20" / "Submission01"
 sys.path.insert(0, str(_SUB))
 
 import torch  # noqa: E402

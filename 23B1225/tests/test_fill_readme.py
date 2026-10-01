@@ -1,4 +1,4 @@
-"""tools/fill_readme.py on the real Submission02 README templates.
+"""tools/fill_readme.py on the real Week07 Submission01 README templates.
 
 The README is a submission file, so its numbers must come from the artifact
 that ships, and preflight must refuse to publish one that still has
@@ -43,11 +43,11 @@ def fake_meta(size_frac: float) -> dict:
 
 def test_templates():
     fr = load()
-    for target, frac in (("40", 0.36815), ("20", 0.19371)):
-        path = _ROOT / "Week06" / f"Compression_{target}" / "Submission02" / "README.md"
+    for target, frac in (("20", 0.19371), ("10", 0.09871)):
+        path = _ROOT / "Week07" / f"Compression_{target}" / "Submission01" / "README.md"
         template = path.read_text(encoding="utf-8")
         meta = fake_meta(frac)
-        print(f"\nCompression_{target}/Submission02 template:")
+        print(f"\nCompression_{target}/Submission01 template:")
 
         left = sorted(set(fr.PLACEHOLDER.findall(template)))
         check(set(left) == {"SIZE_FRAC", "TEXT_GIB", "TOTAL_GIB", "COMPRESS_MIN", "PEAK_GIB"},
