@@ -30,6 +30,11 @@ What is added, because their script does not record it:
   * several samples per problem. The graders send seed 42; sample k uses seed
     42 + k, so sample 0 is exactly the request the graders would send.
 
+Week07 problem pools (data/pools/*.jsonl, tools/build_pools.py) are accepted
+as --dataset. --tiers restricts a pool to some tiers; --shard i/n takes a
+disjoint 1/n of the problems so several MoLab sessions can split one pool;
+--label records the model's name in the summary for evaluation/analyze_runs.py.
+
 Progress is appended to <output>.partial.jsonl as each completion arrives, and
 a rerun skips everything already there, so a dropped session loses nothing.
 The final results JSON has the same shape as evaluation/run_math_eval.py
@@ -182,15 +187,34 @@ def grade(rec: dict, grader) -> dict:
     return {**rec, "pred": pred, "correct": correct}
 
 
+def select_problems(examples: list, tiers: str | None, shard: str | None) -> list:
+    """Restrict a pool to some tiers and/or one shard of it. Shard i/n takes
+    every n-th problem starting at i, so shards are disjoint, cover the pool,
+    and each is a spread across the pool's (seeded) order."""
+    if tiers:
+        want = {int(t) for t in tiers.split(",")}
+        examples = [e for e in examples if (e[3] or {}).get("tier") in want]
+    if shard:
+        i, n = (int(x) for x in shard.split("/"))
+        if not 0 <= i < n:
+            raise SystemExit(f"--shard {shard}: need 0 <= i < n")
+        examples = examples[i::n]
+    return examples
+
+
 def summarise(records: list[dict], dataset: str, cfg: dict, args, n_problems: int) -> dict:
     n = len(records) or 1
     return {
         "dataset": dataset,
+        "label": getattr(args, "label", None),
+        "tiers": getattr(args, "tiers", None),
+        "shard": getattr(args, "shard", None),
         "n": len(records),
         "problems": n_problems,
         "samples_per_problem": args.samples,
         "complete": len(records) == n_problems * args.samples,
         "accuracy": sum(r["correct"] for r in records) / n,
+        "parse_rate": sum(r.get("pred") is not None for r in records) / n,
         "truncation_rate": sum(r["truncated"] for r in records) / n,
         "mean_completion_tokens": sum(r["completion_tokens"] for r in records) / n,
         "model": args.model,
@@ -215,6 +239,9 @@ def main() -> None:
                     help="default: max_new_tokens from the graders' eval_config.yaml")
     ap.add_argument("--concurrency", type=int, default=64)
     ap.add_argument("--limit", type=int, default=None, help="first N problems, for a smoke run")
+    ap.add_argument("--tiers", default=None, help="pool files only: e.g. 1 or 1,2")
+    ap.add_argument("--shard", default=None, help="i/n: this run's disjoint share of the problems")
+    ap.add_argument("--label", default=None, help="model label recorded in the summary")
     args = ap.parse_args()
 
     from openai import OpenAI
@@ -227,6 +254,7 @@ def main() -> None:
     args.max_new_tokens = args.max_new_tokens or int(cfg["max_new_tokens"])
 
     examples = [(e.qid, e.question, e.gold, e.meta) for e in load_examples(args.dataset, limit=None)]
+    examples = select_problems(examples, args.tiers, args.shard)
     if args.limit:
         examples = examples[: args.limit]
     client = OpenAI(base_url=f"http://localhost:{args.port}/v1", api_key="EMPTY",

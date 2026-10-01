@@ -217,6 +217,25 @@ def load_examples(name: str, limit: int | None = None, seed: int = 42,
     entire signal (0.842 -> 0.667, parse 0.912 -> 0.737). Evaluating on easy
     problems burns GPU time to measure nothing.
     """
+    if name.endswith(".jsonl"):
+        # A Week07 problem pool (tools/build_pools.py): qid, problem, answer,
+        # source, tier. Relative paths resolve from the project root.
+        from pathlib import Path
+        import json
+
+        path = Path(name)
+        if not path.is_absolute() and not path.exists():
+            path = Path(__file__).resolve().parents[1] / name
+        rows = []
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                r = json.loads(line)
+                rows.append((r["qid"], r["problem"], str(r["answer"]),
+                             {"source": r.get("source"), "tier": r.get("tier")}))
+        return [Example(qid=qid, question=q, gold=gold,
+                        prompt=f"{MATH_INSTRUCTION}\n\nProblem:\n{q}", meta=meta)
+                for qid, q, gold, meta in (rows[:limit] if limit else rows)]
+
     from datasets import load_dataset
 
     if name == "gsm8k":

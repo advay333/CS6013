@@ -1,0 +1,81 @@
+{
+ "name": "r20_int3_down4_qkv4",
+ "target_pct": 20,
+ "note": "int4 on down_proj and DeltaNet in_proj_qkv",
+ "keep_below": 131072,
+ "default": {
+  "kind": "int",
+  "bits": 3,
+  "group_size": 128
+ },
+ "rules": [
+  {
+   "match": "*linear_attn.A_log",
+   "scheme": {
+    "kind": "keep"
+   }
+  },
+  {
+   "match": "*linear_attn.dt_bias",
+   "scheme": {
+    "kind": "keep"
+   }
+  },
+  {
+   "match": "*linear_attn.in_proj_a.weight",
+   "scheme": {
+    "kind": "keep"
+   }
+  },
+  {
+   "match": "*linear_attn.in_proj_b.weight",
+   "scheme": {
+    "kind": "keep"
+   }
+  },
+  {
+   "match": "*linear_attn.conv1d.weight",
+   "scheme": {
+    "kind": "keep"
+   }
+  },
+  {
+   "match": "*norm.weight",
+   "scheme": {
+    "kind": "keep"
+   }
+  },
+  {
+   "match": "*mlp.down_proj.weight",
+   "scheme": {
+    "kind": "int",
+    "bits": 4,
+    "group_size": 128
+   }
+  },
+  {
+   "match": "*linear_attn.in_proj_qkv.weight",
+   "scheme": {
+    "kind": "int",
+    "bits": 4,
+    "group_size": 128
+   }
+  },
+  {
+   "match": "*embed_tokens.weight",
+   "scheme": {
+    "kind": "int",
+    "bits": 3,
+    "group_size": 64
+   }
+  },
+  {
+   "match": "*lm_head.weight",
+   "scheme": {
+    "kind": "int",
+    "bits": 3,
+    "group_size": 64
+   }
+  }
+ ]
+}

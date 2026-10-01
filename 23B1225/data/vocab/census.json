@@ -1,0 +1,689 @@
+{
+ "tokenizer": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+ "embedding_rows": 248320,
+ "tokenizer_size": 248070,
+ "special_tokens": 26,
+ "rows_by_class": {
+  "ascii": 127786,
+  "foreign": 102880,
+  "frag_foreign": 674,
+  "frag_keep": 270,
+  "latin_sym": 16434,
+  "padding": 250,
+  "special": 26
+ },
+ "corpora": {
+  "grader_prompt": {
+   "texts": 1,
+   "tokens": 73,
+   "distinct": 51
+  },
+  "dev_eval_problems": {
+   "texts": 123,
+   "tokens": 16629,
+   "distinct": 1507
+  },
+  "train_problems": {
+   "texts": 6171,
+   "tokens": 642967,
+   "distinct": 10023
+  },
+  "calibration_traces": {
+   "texts": 1137,
+   "tokens": 10541581,
+   "distinct": 16670
+  },
+  "base_completions": {
+   "texts": 1860,
+   "tokens": 21393037,
+   "distinct": 19007
+  },
+  "compressed_completions": {
+   "texts": 1860,
+   "tokens": 23853220,
+   "distinct": 20178
+  },
+  "numinamath_1.5": {
+   "texts": 1751994,
+   "tokens": 391639919,
+   "distinct": 64850
+  },
+  "openr1_math_shard0": {
+   "texts": 28419,
+   "tokens": 114805396,
+   "distinct": 28958
+  }
+ },
+ "extra_min_count": 2,
+ "floor_rows": 2335,
+ "observed_distinct_ids": 24907,
+ "observed_by_class": {
+  "ascii": 24809,
+  "frag_keep": 16,
+  "latin_sym": 61,
+  "foreign": 17,
+  "special": 4
+ },
+ "extra_ids": 58161,
+ "extra_ids_not_observed": 34449,
+ "observed_outside_rules": {
+  "conservative": [
+   {
+    "id": 96181,
+    "class": "foreign",
+    "count": 10,
+    "token": "æ±Ĥ"
+   },
+   {
+    "id": 3709,
+    "class": "foreign",
+    "count": 7,
+    "token": "ï¼Į"
+   },
+   {
+    "id": 98623,
+    "class": "foreign",
+    "count": 6,
+    "token": "åĮºåŁŁ"
+   },
+   {
+    "id": 96714,
+    "class": "foreign",
+    "count": 6,
+    "token": "åĽ´"
+   },
+   {
+    "id": 104570,
+    "class": "foreign",
+    "count": 6,
+    "token": "ä½ĵç§¯"
+   },
+   {
+    "id": 98046,
+    "class": "foreign",
+    "count": 6,
+    "token": "æĪĲçļĦ"
+   },
+   {
+    "id": 96336,
+    "class": "foreign",
+    "count": 4,
+    "token": "çĶ±"
+   },
+   {
+    "id": 114153,
+    "class": "foreign",
+    "count": 2,
+    "token": "åĮºåŁŁçļĦ"
+   },
+   {
+    "id": 9616,
+    "class": "foreign",
+    "count": 2,
+    "token": "ï¼Ī"
+   },
+   {
+    "id": 7313,
+    "class": "foreign",
+    "count": 2,
+    "token": "ï¼ī"
+   },
+   {
+    "id": 96147,
+    "class": "foreign",
+    "count": 2,
+    "token": "è¢«"
+   },
+   {
+    "id": 4960,
+    "class": "foreign",
+    "count": 1,
+    "token": "ï¼ļ"
+   },
+   {
+    "id": 115871,
+    "class": "foreign",
+    "count": 1,
+    "token": "çľīæ¯Ľ"
+   },
+   {
+    "id": 98405,
+    "class": "foreign",
+    "count": 1,
+    "token": "åħ¶ä¸Ń"
+   },
+   {
+    "id": 1710,
+    "class": "foreign",
+    "count": 1,
+    "token": "ãĢĤ"
+   },
+   {
+    "id": 120181,
+    "class": "foreign",
+    "count": 1,
+    "token": "è·ĳéģĵ"
+   },
+   {
+    "id": 98175,
+    "class": "foreign",
+    "count": 1,
+    "token": "åįģäºĮ"
+   }
+  ],
+  "strict": [
+   {
+    "id": 47057,
+    "class": "latin_sym",
+    "count": 49,
+    "token": "ĠMÃ¶"
+   },
+   {
+    "id": 67886,
+    "class": "latin_sym",
+    "count": 27,
+    "token": "ĠHÃ¶"
+   },
+   {
+    "id": 2862,
+    "class": "latin_sym",
+    "count": 21,
+    "token": "Ã¶"
+   },
+   {
+    "id": 82628,
+    "class": "latin_sym",
+    "count": 20,
+    "token": "Ã¶m"
+   },
+   {
+    "id": 161619,
+    "class": "latin_sym",
+    "count": 14,
+    "token": "Ã©z"
+   },
+   {
+    "id": 96181,
+    "class": "foreign",
+    "count": 10,
+    "token": "æ±Ĥ"
+   },
+   {
+    "id": 52009,
+    "class": "latin_sym",
+    "count": 9,
+    "token": "Ġ(Â£"
+   },
+   {
+    "id": 3709,
+    "class": "foreign",
+    "count": 7,
+    "token": "ï¼Į"
+   },
+   {
+    "id": 933,
+    "class": "latin_sym",
+    "count": 6,
+    "token": "Ã©"
+   },
+   {
+    "id": 104570,
+    "class": "foreign",
+    "count": 6,
+    "token": "ä½ĵç§¯"
+   },
+   {
+    "id": 216890,
+    "class": "latin_sym",
+    "count": 6,
+    "token": "Ã©ry"
+   },
+   {
+    "id": 98623,
+    "class": "foreign",
+    "count": 6,
+    "token": "åĮºåŁŁ"
+   },
+   {
+    "id": 96714,
+    "class": "foreign",
+    "count": 6,
+    "token": "åĽ´"
+   },
+   {
+    "id": 98046,
+    "class": "foreign",
+    "count": 6,
+    "token": "æĪĲçļĦ"
+   },
+   {
+    "id": 25769,
+    "class": "latin_sym",
+    "count": 5,
+    "token": "ĠPokÃ©mon"
+   },
+   {
+    "id": 11725,
+    "class": "latin_sym",
+    "count": 4,
+    "token": "Ã¨re"
+   },
+   {
+    "id": 96336,
+    "class": "foreign",
+    "count": 4,
+    "token": "çĶ±"
+   },
+   {
+    "id": 198159,
+    "class": "latin_sym",
+    "count": 3,
+    "token": "ĠentrÃ©e"
+   },
+   {
+    "id": 13306,
+    "class": "latin_sym",
+    "count": 3,
+    "token": "Ã©es"
+   },
+   {
+    "id": 9616,
+    "class": "foreign",
+    "count": 2,
+    "token": "ï¼Ī"
+   },
+   {
+    "id": 7313,
+    "class": "foreign",
+    "count": 2,
+    "token": "ï¼ī"
+   },
+   {
+    "id": 96147,
+    "class": "foreign",
+    "count": 2,
+    "token": "è¢«"
+   },
+   {
+    "id": 34350,
+    "class": "latin_sym",
+    "count": 2,
+    "token": "Ã¼l"
+   },
+   {
+    "id": 11062,
+    "class": "latin_sym",
+    "count": 2,
+    "token": "Ã¡n"
+   },
+   {
+    "id": 6722,
+    "class": "latin_sym",
+    "count": 2,
+    "token": "ĠÂ£"
+   },
+   {
+    "id": 91717,
+    "class": "latin_sym",
+    "count": 2,
+    "token": "Åĳs"
+   },
+   {
+    "id": 114153,
+    "class": "foreign",
+    "count": 2,
+    "token": "åĮºåŁŁçļĦ"
+   },
+   {
+    "id": 41759,
+    "class": "latin_sym",
+    "count": 1,
+    "token": "lÃ¤"
+   },
+   {
+    "id": 115871,
+    "class": "foreign",
+    "count": 1,
+    "token": "çľīæ¯Ľ"
+   },
+   {
+    "id": 1710,
+    "class": "foreign",
+    "count": 1,
+    "token": "ãĢĤ"
+   },
+   {
+    "id": 232889,
+    "class": "latin_sym",
+    "count": 1,
+    "token": "rÃ©g"
+   },
+   {
+    "id": 1731,
+    "class": "latin_sym",
+    "count": 1,
+    "token": "Ã³"
+   },
+   {
+    "id": 81875,
+    "class": "latin_sym",
+    "count": 1,
+    "token": "ĠAndrÃ©"
+   },
+   {
+    "id": 50647,
+    "class": "latin_sym",
+    "count": 1,
+    "token": "Ã§on"
+   },
+   {
+    "id": 4960,
+    "class": "foreign",
+    "count": 1,
+    "token": "ï¼ļ"
+   },
+   {
+    "id": 98405,
+    "class": "foreign",
+    "count": 1,
+    "token": "åħ¶ä¸Ń"
+   },
+   {
+    "id": 36328,
+    "class": "latin_sym",
+    "count": 1,
+    "token": "Ã¯"
+   },
+   {
+    "id": 18293,
+    "class": "latin_sym",
+    "count": 1,
+    "token": "Ã©g"
+   },
+   {
+    "id": 120181,
+    "class": "foreign",
+    "count": 1,
+    "token": "è·ĳéģĵ"
+   },
+   {
+    "id": 98175,
+    "class": "foreign",
+    "count": 1,
+    "token": "åįģäºĮ"
+   }
+  ]
+ },
+ "leave_one_out_usage": {
+  "grader_prompt": {
+   "tokens": 73,
+   "missed_tokens": 0,
+   "missed_rate": 0.0,
+   "missed_distinct": 0,
+   "top_missed": []
+  },
+  "dev_eval_problems": {
+   "tokens": 16629,
+   "missed_tokens": 10,
+   "missed_rate": 0.0006013590715015936,
+   "missed_distinct": 5,
+   "top_missed": [
+    [
+     "[mid",
+     3
+    ],
+    [
+     "Ġ{};",
+     3
+    ],
+    [
+     "HOR",
+     2
+    ],
+    [
+     "[line",
+     1
+    ],
+    [
+     "ĠHOR",
+     1
+    ]
+   ],
+   "texts": 123,
+   "texts_affected": 3
+  },
+  "train_problems": {
+   "tokens": 642967,
+   "missed_tokens": 54,
+   "missed_rate": 8.398564778596724e-05,
+   "missed_distinct": 33,
+   "top_missed": [
+    [
+     "UNS",
+     10
+    ],
+    [
+     "ĠTrit",
+     4
+    ],
+    [
+     "jac",
+     3
+    ],
+    [
+     "wah",
+     3
+    ],
+    [
+     "olem",
+     3
+    ],
+    [
+     "bish",
+     2
+    ],
+    [
+     "aes",
+     2
+    ],
+    [
+     "(extension",
+     2
+    ],
+    [
+     "ĠPdf",
+     1
+    ],
+    [
+     "Anh",
+     1
+    ],
+    [
+     "lien",
+     1
+    ],
+    [
+     "ĠDominion",
+     1
+    ],
+    [
+     "vania",
+     1
+    ],
+    [
+     "ewriter",
+     1
+    ],
+    [
+     "åħ¶ä¸Ń",
+     1
+    ]
+   ],
+   "texts": 6171,
+   "texts_affected": 32
+  },
+  "calibration_traces": {
+   "tokens": 10541581,
+   "missed_tokens": 0,
+   "missed_rate": 0.0,
+   "missed_distinct": 0,
+   "top_missed": []
+  },
+  "base_completions": {
+   "tokens": 21393037,
+   "missed_tokens": 296,
+   "missed_rate": 1.3836277663615503e-05,
+   "missed_distinct": 106,
+   "top_missed": [
+    [
+     "ĠTRA",
+     121
+    ],
+    [
+     "-blocking",
+     8
+    ],
+    [
+     "ĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠ",
+     8
+    ],
+    [
+     "ĠMIX",
+     4
+    ],
+    [
+     "Generated",
+     4
+    ],
+    [
+     "LOCK",
+     4
+    ],
+    [
+     "(..",
+     4
+    ],
+    [
+     "_Start",
+     4
+    ],
+    [
+     "_End",
+     4
+    ],
+    [
+     "Ġue",
+     3
+    ],
+    [
+     "MATCH",
+     3
+    ],
+    [
+     "Ġdocs",
+     3
+    ],
+    [
+     "Site",
+     3
+    ],
+    [
+     "starter",
+     2
+    ],
+    [
+     "_tick",
+     2
+    ]
+   ]
+  },
+  "compressed_completions": {
+   "tokens": 23853220,
+   "missed_tokens": 733,
+   "missed_rate": 3.072960380191857e-05,
+   "missed_distinct": 375,
+   "top_missed": [
+    [
+     "]='",
+     51
+    ],
+    [
+     "geo",
+     23
+    ],
+    [
+     "Ġincr",
+     12
+    ],
+    [
+     "ĠAllows",
+     12
+    ],
+    [
+     "FAIL",
+     11
+    ],
+    [
+     "nums",
+     10
+    ],
+    [
+     "ĠEncounter",
+     8
+    ],
+    [
+     "Dup",
+     8
+    ],
+    [
+     "ĠMods",
+     8
+    ],
+    [
+     "Vals",
+     7
+    ],
+    [
+     "ĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĠĊ",
+     7
+    ],
+    [
+     "->{",
+     7
+    ],
+    [
+     "$count",
+     6
+    ],
+    [
+     "_bar",
+     6
+    ],
+    [
+     "\"label",
+     6
+    ]
+   ]
+  }
+ },
+ "kept_rows": {
+  "conservative": 144533,
+  "strict": 130175,
+  "usage": 61122
+ },
+ "dropped_rows": {
+  "conservative": 103787,
+  "strict": 118145,
+  "usage": 187198
+ },
+ "kept_fraction": {
+  "conservative": 0.582,
+  "strict": 0.5242,
+  "usage": 0.2461
+ },
+ "params_removed": {
+  "conservative": 265694720,
+  "strict": 302451200,
+  "usage": 479226880
+ }
+}

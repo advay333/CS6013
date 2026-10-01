@@ -191,8 +191,36 @@ def test_generation(work: Path) -> None:
           f"make_calibration reads the records directly: {counts}")
 
 
+def test_pools_and_shards() -> None:
+    """The Week07 pools load through load_examples, and --tiers / --shard
+    split them into disjoint pieces that cover exactly the selection."""
+    print("\nWeek07 pools: loading, tiers, shards")
+    sys.path.insert(0, str(ROOT / "evaluation"))
+    from math_common import load_examples
+
+    for pool, n in (("data/pools/dev_eval.jsonl", 123), ("data/pools/train.jsonl", None)):
+        exs = load_examples(pool)
+        check(len(exs) > 0 and (n is None or len(exs) == n), f"{pool}: {len(exs)} problems")
+        check(len({e.qid for e in exs}) == len(exs), f"{pool}: qids unique")
+        check(all(e.question and e.gold for e in exs), f"{pool}: every problem has text and a gold")
+    train = [(e.qid, e.question, e.gold, e.meta) for e in load_examples("data/pools/train.jsonl")]
+    t1 = gt.select_problems(train, "1", None)
+    check(t1 and all(e[3]["tier"] == 1 for e in t1), f"--tiers 1 keeps tier 1 only ({len(t1)})")
+    t12 = gt.select_problems(train, "1,2", None)
+    check(len(t12) == sum(e[3]["tier"] in (1, 2) for e in train), "--tiers 1,2")
+    shards = [gt.select_problems(train, "1", f"{i}/3") for i in range(3)]
+    ids = [e[0] for s in shards for e in s]
+    check(len(ids) == len(set(ids)) == len(t1), "3 shards are disjoint and cover tier 1")
+    try:
+        gt.select_problems(train, None, "3/3")
+        check(False, "--shard 3/3 should be rejected")
+    except SystemExit:
+        check(True, "--shard i/n rejects i >= n")
+
+
 if __name__ == "__main__":
     test_request_shape()
+    test_pools_and_shards()
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
         test_module_loading(Path(d))
         test_generation(Path(d))

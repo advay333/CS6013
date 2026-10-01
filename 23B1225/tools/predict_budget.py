@@ -95,6 +95,46 @@ def quantized_bytes(shape, bits: int, group_size: int, packed_numel) -> int:
             + packed_numel(rows * n_groups, bits))     # zeros, packed uint8
 
 
+TERNARY = "ternary"
+EMBED_SUFFIX = "embed_tokens.weight"
+FFN_OUT = ("mlp.gate_proj.weight", "mlp.up_proj.weight")   # rows = intermediate
+FFN_IN = ("mlp.down_proj.weight",)                         # cols = intermediate
+
+
+def ternary_bytes(shape, group_size: int) -> int:
+    """Week07 candidate format, priced before it exists: codes {-1, 0, +1} packed
+    5 per byte (packing.pack_trits, exactly 1.6 b/w) + one fp16 scale per group,
+    symmetric so no zero point."""
+    cols = shape[-1]
+    rows = prod(shape) // cols
+    gs = min(group_size, cols)
+    padded = cols + (-cols % gs)
+    return -(-rows * padded // 5) + rows * (padded // gs) * 2
+
+
+def transform_shapes(shapes: dict[str, tuple], vocab_keep: int | None,
+                     ffn_keep: float | None) -> tuple[dict[str, tuple], int]:
+    """Week07 structural candidates, applied to shapes before pricing.
+
+    vocab_keep: embedding rows stored (the rest restored as a fill vector at
+                decompression). Charged an int32 index per kept row - an upper
+                bound on whatever index format the codec ends up using.
+    ffn_keep:   fraction of the 9216 MLP intermediate channels kept, rounded to
+                a multiple of 128 so down_proj's groups stay whole.
+    Returns (new shapes, extra bytes not attached to any tensor's scheme)."""
+    out = dict(shapes)
+    extra = 0
+    for name, shape in shapes.items():
+        if vocab_keep is not None and name.endswith(EMBED_SUFFIX):
+            out[name] = (vocab_keep,) + tuple(shape[1:])
+            extra += 4 * vocab_keep
+        elif ffn_keep is not None and name.endswith(FFN_OUT):
+            out[name] = (max(128, round(shape[0] * ffn_keep / 128) * 128),) + tuple(shape[1:])
+        elif ffn_keep is not None and name.endswith(FFN_IN):
+            out[name] = tuple(shape[:-1]) + (max(128, round(shape[-1] * ffn_keep / 128) * 128),)
+    return out, extra
+
+
 def awq_eligible(name: str, shape) -> bool:
     """Tensors that CAN receive an AWQ pre-scale: quantised Linear weights
     inside decoder layers - the gptqv2 technique's targets. The embedding is
@@ -102,7 +142,8 @@ def awq_eligible(name: str, shape) -> bool:
     return ".layers." in name and name.endswith(".weight") and len(shape) == 2
 
 
-def price(recipe: dict, shapes: dict[str, tuple], mod, awq: bool = False) -> dict:
+def price(recipe: dict, shapes: dict[str, tuple], mod, awq: bool = False,
+          extra_bytes: int = 0) -> dict:
     """Apply the recipe to every shape. Returns totals and a per-label split.
 
     With `awq`, every AWQ-eligible quantised tensor is also charged its float16
@@ -135,6 +176,9 @@ def price(recipe: dict, shapes: dict[str, tuple], mod, awq: bool = False) -> dic
             esize = 4 if raw_dtype_for(name) == torch.float32 else 2
             nbytes = prod(shape) * esize
             label = "keep"
+        elif scheme.kind == TERNARY:
+            nbytes = ternary_bytes(shape, scheme.group_size)
+            label = f"tern_g{scheme.group_size}"
         else:
             nbytes = quantized_bytes(shape, scheme.bits, scheme.group_size, packed_numel)
             label = scheme.label()
@@ -149,6 +193,9 @@ def price(recipe: dict, shapes: dict[str, tuple], mod, awq: bool = False) -> dic
         d["params"] += prod(shape)
         rows.append((nbytes, name, label))
 
+    if extra_bytes:
+        text += extra_bytes
+        by_label["index"] = {"n": 1, "bytes": extra_bytes, "params": 0}
     params = sum(d["params"] for d in by_label.values())
     return {
         "text_bytes": text, "vision_bytes": vision, "text_params": params,
@@ -175,7 +222,7 @@ def report(recipe: dict, recipe_path: str, res: dict, mod, target: float | None,
     for label, d in sorted(res["by_label"].items(), key=lambda kv: -kv[1]["bytes"]):
         print(f"  {label:<12}{d['n']:>8}{d['params']:>16,}"
               f"{d['bytes'] / 1024 ** 2:>10.1f}{100 * d['bytes'] / res['text_bytes']:>8.1f}"
-              f"{8 * d['bytes'] / d['params']:>7.2f}")
+              f"{(8 * d['bytes'] / d['params'] if d['params'] else 0):>7.2f}")
 
     if top:
         print(f"\n  largest {top} tensors:")
@@ -209,6 +256,10 @@ def main() -> None:
     ap.add_argument("--margin_pct", type=float, default=0.25,
                     help="matches CompressConfig.size_margin_pct")
     ap.add_argument("--top", type=int, default=6, help="largest tensors to list; 0 for none")
+    ap.add_argument("--vocab_keep", default=None,
+                    help="embedding rows kept: an integer, or a data/vocab/keep_ids_*.json file")
+    ap.add_argument("--ffn_keep", type=float, default=None,
+                    help="fraction of MLP intermediate channels kept (structured pruning)")
     ap.add_argument("--awq", action="store_true",
                     help="also charge each decoder-layer quantised tensor its float16 AWQ "
                          "pre-scale (upper bound: only tensors where AWQ wins store one)")
@@ -224,6 +275,13 @@ def main() -> None:
         shapes = shapes_from_manifest(Path(a.manifest))
         origin = f"manifest: {Path(a.manifest).name}"
 
+    vocab_keep = None
+    if a.vocab_keep is not None:
+        vocab_keep = (int(a.vocab_keep) if a.vocab_keep.isdigit() else
+                      json.loads(Path(a.vocab_keep).read_text(encoding="utf-8"))["kept"])
+    shapes, extra = transform_shapes(shapes, vocab_keep, a.ffn_keep)
+    if vocab_keep is not None or a.ffn_keep is not None:
+        origin += f"  [vocab_keep={vocab_keep}, ffn_keep={a.ffn_keep}]"
     print(f"code    : {a.code}")
     print(f"shapes  : {len(shapes)} tensors from {origin}")
     print(f"note    : the published checkpoint ties lm_head away, so there is no "
@@ -233,7 +291,7 @@ def main() -> None:
     all_ok = True
     for path in recipes:
         recipe = json.loads(Path(path).read_text(encoding="utf-8"))
-        res = price(recipe, shapes, mod, awq=a.awq)
+        res = price(recipe, shapes, mod, awq=a.awq, extra_bytes=extra)
         target = a.target_pct if a.target_pct is not None else recipe.get("target_pct")
         ok = report(recipe, path, res, mod, target, a.margin_pct, a.top)
         all_ok &= ok

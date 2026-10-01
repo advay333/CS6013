@@ -1,0 +1,62 @@
+{
+ "name": "r10_tern_g64",
+ "target_pct": 10,
+ "note": "ternary g64 everywhere",
+ "keep_below": 131072,
+ "default": {
+  "kind": "ternary",
+  "group_size": 64
+ },
+ "rules": [
+  {
+   "match": "*linear_attn.A_log",
+   "scheme": {
+    "kind": "keep"
+   }
+  },
+  {
+   "match": "*linear_attn.dt_bias",
+   "scheme": {
+    "kind": "keep"
+   }
+  },
+  {
+   "match": "*linear_attn.in_proj_a.weight",
+   "scheme": {
+    "kind": "keep"
+   }
+  },
+  {
+   "match": "*linear_attn.in_proj_b.weight",
+   "scheme": {
+    "kind": "keep"
+   }
+  },
+  {
+   "match": "*linear_attn.conv1d.weight",
+   "scheme": {
+    "kind": "keep"
+   }
+  },
+  {
+   "match": "*norm.weight",
+   "scheme": {
+    "kind": "keep"
+   }
+  },
+  {
+   "match": "*embed_tokens.weight",
+   "scheme": {
+    "kind": "ternary",
+    "group_size": 64
+   }
+  },
+  {
+   "match": "*lm_head.weight",
+   "scheme": {
+    "kind": "ternary",
+    "group_size": 64
+   }
+  }
+ ]
+}

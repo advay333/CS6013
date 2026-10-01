@@ -1419,3 +1419,122 @@ and scale distillation.
   * **19/19 test files pass.** Week06 fingerprints identical before and after
     (20/S01 8418cbcd89c1, 20/S02 382f07fbfe30, 40/S01 65c81b8e6c21,
     40/S02 40cc5ae71f02; sha256 over sorted relative paths, run from each folder).
+
+### 2026-10-01 - Phase 1: problem pools (tools/build_pools.py, data/pools/)
+
+Every source pinned to its HF commit; `build_pools.py --check` rebuilds at the
+pinned revisions and compares sha256: **PASS, identical.**
+
+| pool | problems | sources |
+|---|---|---|
+| dev_eval (held out during research) | 123 | AIME 2025, AIME 2026, HMMT Feb 2025, HMMT Feb 2026 |
+| train tier 1 | 1,231 | AIME 1983-2024 (933), AIME 2024 (23 after dedup), AMC 12 2022-23 (83), HMMT Feb 2024, HMMT Nov 2025, BRUMO/SMT/CMIMC/APEX 2025 |
+| train tier 2 | 2,940 | OlympiadBench EN text-only single-answer (573), Omni-MATH difficulty >= 5 (2,367) |
+| train tier 3 | 2,000 | DAPO-Math-17k, seeded sample of the unique problems |
+
+Filters (counted per source in data/pools/manifest.json): short final answer,
+English only (737 of 4,000 sampled DAPO problems were not), gold must match
+itself under the graders' answers_match, exact-duplicate removal, and train
+problems within 0.6 character-8-gram Jaccard of a dev problem dropped (none
+were). No MATH-500 anywhere. The final build adds dev_eval to training.
+
+Found while building:
+  * **AMC golds are stored as floats ("142.0") and the graders' answers_match
+    does NOT equate 142 with 142.0** - a correct model answer would be graded
+    wrong. Integer-valued float golds are normalised.
+  * **The AMC set's `id` column is not unique** (34 collisions). qids key every
+    trace and every resume, so a duplicate would silently overwrite results.
+    Sources with non-unique ids now use the row index; caught by a new test.
+  * **math_verify on Windows** runs each parse in a child process, which fails
+    in this environment. Locally, build_pools switches math_verify to its own
+    no-timeout mode (identical parsing); posix (MoLab, graders) unchanged.
+  * The self-match filter rejected nothing: it is a weak validity check, kept
+    because it costs nothing and would catch an unparseable gold.
+
+Dev-only packages added to the repo venv: math-verify 0.9.0 (+ latex2sympy2-
+extended 1.11.0, antlr4 4.13.2; the graders' pins) and matplotlib. Not in any
+submission pyproject.
+
+### 2026-10-01 - Phase 2: vocabulary census - the saving is real, but usage-based
+
+`tools/vocab_census.py` -> data/vocab/. Embedding rows 248,320 = tokenizer
+248,070 (26 special) + 250 padding rows the tokenizer never produces.
+
+**Half of Qwen3.5's vocabulary is pure ASCII** (127,786 rows; English words
+and a lot of code), 102,880 rows are other scripts. So "drop the non-English
+scripts" saves much less than planned:
+
+| policy | rows kept | share | params removed |
+|---|---|---|---|
+| conservative (ASCII + Latin + symbols + observed) | 144,533 | 58.2% | 266M |
+| strict (no accented Latin) | 130,175 | 52.4% | 303M |
+| **usage** (floor + observed in-domain + seen >= 2x in NuminaMath-1.5 / OpenR1 shard) | **61,122** | **24.6%** | **479M = 11.4% of counted params** |
+
+In-domain text (problems, calibration traces, all base and compressed
+completions: 45M tokens) uses only 24,907 distinct ids. NuminaMath-1.5 (392M
+tokens) uses 64,850; the OpenR1 shard (115M) 28,958.
+
+**Risk of `usage`, leave-one-out** (keep set rebuilt without corpus C):
+  * unseen dev_eval problems: 10 of 16,629 tokens (0.06%) hit a dropped row;
+    3 of 123 problems affected, all in Asymptote/code fragments ("[mid", "HOR");
+  * unseen train problems: 0.008% of tokens, 32 of 6,171 problems;
+  * unseen base completions 0.0014%, compressed completions 0.0031%.
+A dropped row in a PROMPT gets the fill vector as its input embedding (tied
+weights); in OUTPUT the token simply cannot be sampled. Run 1 measures the
+output side directly (base top-20 / nucleus mass on dropped ids).
+
+**Budget, priced with predict_budget.py** (new options --vocab_keep,
+--ffn_keep, ternary pricing; shipped recipe reproduces 19.356% exactly).
+Limits after the 0.25 margin: 19.75% / 9.75%.
+
+| recipe | vocab all | strict | usage |
+|---|---|---|---|
+| r20_int3_flat (= shipped) | 19.356 | 17.922 | 17.077 |
+| r20_int3_down4 | 20.455 | 19.021 | 18.176 |
+| r20_int3_down4_qkv4 | 21.188 | 19.754 | 18.909 |
+| r20_int3_down4_emb4 | 21.388 | 19.510 | 18.405 |
+| r20_gateup2_rest4 | 21.390 | 19.511 | 18.407 |
+| r10_tern_flat | 10.696 | 9.894 | **9.418** |
+| r10_tern_emb2 | 11.092 | 10.102 | **9.516** |
+| r10_int2_g256, ffn 0.75 | 11.048 | 10.119 | **9.569** |
+| r10_int2_flat, ffn 0.75 | 11.482 | 10.491 | 9.906 |
+
+  * **20%:** usage pruning frees ~2.3 points, enough for int4 on down_proj AND
+    in_proj_qkv (18.91%) - the room the sensitivity study will allocate.
+  * **10%: nothing fits without usage-level pruning.** With it: ternary
+    everywhere, ternary + int2 embedding, or int2 g256 + 25% FFN width pruning.
+Candidate recipes in data/recipes/ (research only, never shipped).
+
+### 2026-10-01 - Phase 3: measurement tools
+
+  * **evaluation/proxy_kl.py** - teacher-forced KL(base || cand) over base's
+    top-64 + a rest bucket (a provable lower bound on full KL, exact at K = V),
+    NLL gap, argmax agreement (ties count), and termination: log q(</think>)
+    and log q(<|im_end|>) where the base trace closed, mean q(</think>) over
+    the 256 positions before. With --keep_ids: how often a dropped id could be
+    sampled (base top-20, and inside top_p 0.95), dropped mass, and for fill
+    candidates (zero, mean dropped row, minus mean hidden direction) whether
+    the fill ever reaches the 20th kept logit. prepare / base / cand steps so
+    the base pass runs once. fp32 head: bf16 logits tie exactly and made the
+    first identity test fail (KL 4e-5, argmax disagreements) - fixed.
+    tests/test_proxy_kl.py checks every metric against brute force on the tiny
+    model, includes a deliberately unsafe fill that must be detected, and
+    checks the prompt/completion boundary with the real tokenizer.
+  * **generate_traces.py** - pools as --dataset, --tiers, --shard i/n (disjoint,
+    covering; for splitting across MoLab accounts), --label, parse_rate in the
+    summary.
+  * **evaluation/analyze_runs.py** - any k samples per problem: per-problem
+    means, bootstrap CI over problems, sign-flip permutation test (= exact
+    McNemar at k = 1, tested to within 0.01), exact termination/reasoning
+    decomposition, length sign test, plots (accuracy vs size, length CDF,
+    outcome bars, per-source accuracy). Validated by reproducing the Week06
+    table above exactly (accuracies, discordant counts, p 0.36 / 0.45 /
+    <0.001 / 0.006). Week06 output: results/w06_analysis.{json,md},
+    results/plots/w06/.
+  * New length finding from that run: both 20% submissions are longer than
+    base on ~2x as many problems as shorter (S02 205 vs 94, p < 0.001); at 40%
+    S02 is balanced (146 vs 155) while S01 and W05 GPTQ are not (p 0.015,
+    0.004).
+
+**21/21 test files pass** (new: test_proxy_kl, test_analyze_runs; extended:
+test_generate_traces).
