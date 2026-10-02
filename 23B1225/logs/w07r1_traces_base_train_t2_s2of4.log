@@ -140,3 +140,77 @@
   [139/735] OK  qid=olympiadbench_en/3049 s0   4295 tok  225.2s
   [140/735] TR  qid=omni_math/223 s0  32000 tok 1709.6s
   [141/735] OK  qid=omni_math/3718 s0  12098 tok  718.5s
+  [142/735] OK  qid=omni_math/3658 s0  26751 tok 1516.0s
+  [143/735] TR  qid=omni_math/757 s0  32000 tok 1730.0s
+  [144/735] OK  qid=omni_math/437 s0   7531 tok  422.6s
+  [145/735] --  qid=omni_math/4336 s0  24540 tok 1423.8s
+  [146/735] TR  qid=omni_math/4340 s0  32000 tok 1747.9s
+  [147/735] TR  qid=omni_math/3908 s0  32000 tok 1750.9s
+  [148/735] --  qid=olympiadbench_en/1612 s0  10647 tok  607.9s
+  [149/735] --  qid=omni_math/1174 s0  20508 tok 1212.7s
+  [150/735] --  qid=omni_math/275 s0   7728 tok  416.5s
+  [151/735] TR  qid=omni_math/1650 s0  32000 tok 1784.5s
+  [152/735] OK  qid=omni_math/1584 s0   8298 tok  449.5s
+  [153/735] OK  qid=omni_math/2003 s0  23622 tok 1387.7s
+  [154/735] OK  qid=omni_math/1633 s0  25099 tok 1467.6s
+  [155/735] OK  qid=omni_math/3713 s0  23275 tok 1369.6s
+  [156/735] OK  qid=omni_math/3584 s0  18171 tok 1070.5s
+  [157/735] --  qid=omni_math/4089 s0  10862 tok  610.9s
+  [158/735] --  qid=omni_math/1866 s0   9149 tok  499.0s
+  [159/735] --  qid=omni_math/4424 s0   9151 tok  499.2s
+  [160/735] --  qid=omni_math/4016 s0  15570 tok  904.4s
+  [161/735] OK  qid=omni_math/1734 s0  31899 tok 1808.8s
+  [162/735] TR  qid=omni_math/1229 s0  32000 tok 1818.1s
+  [163/735] OK  qid=omni_math/2564 s0  10415 tok  572.3s
+  [164/735] --  qid=omni_math/3705 s0  13147 tok  749.6s
+  [165/735] TR  qid=omni_math/3689 s0  32000 tok 1822.2s
+  [166/735] OK  qid=omni_math/2268 s0  13303 tok  757.7s
+  [167/735] --  qid=omni_math/3534 s0  27006 tok 1580.6s
+  [168/735] TR  qid=olympiadbench_en/1843 s0  32000 tok 1831.4s
+  [169/735] TR  qid=omni_math/4128 s0  32000 tok 1831.9s
+  [170/735] OK  qid=omni_math/2597 s0  16888 tok  979.1s
+  [171/735] OK  qid=omni_math/731 s0  29316 tok 1705.0s
+  [172/735] OK  qid=olympiadbench_en/2796 s0  15833 tok  909.7s
+  [173/735] TR  qid=omni_math/1702 s0  32000 tok 1839.0s
+  [174/735] OK  qid=omni_math/1487 s0  16362 tok  940.9s
+  [175/735] TR  qid=omni_math/66 s0  32000 tok 1844.2s
+  [176/735] OK  qid=olympiadbench_en/2430 s0  10269 tok  578.4s
+  [177/735] --  qid=omni_math/1931 s0  28770 tok 1682.9s
+  [178/735] OK  qid=omni_math/3790 s0   9317 tok  529.7s
+  [179/735] OK  qid=omni_math/2396 s0  32000 tok 1851.6s
+  [180/735] TR  qid=omni_math/3747 s0  32000 tok 1855.0s
+  [181/735] OK  qid=olympiadbench_en/2819 s0   6911 tok  397.0s
+  [182/735] OK  qid=omni_math/3310 s0  11799 tok  666.0s
+  [183/735] OK  qid=olympiadbench_en/2508 s0   4321 tok  246.6s
+  [184/735] OK  qid=omni_math/4412 s0  10769 tok  614.2s
+  [185/735] TR  qid=olympiadbench_en/2640 s0  32000 tok 1869.9s
+  [186/735] --  qid=omni_math/52 s0  27470 tok 1613.4s
+  [187/735] TR  qid=olympiadbench_en/1845 s0  32000 tok 1879.2s
+  [188/735] OK  qid=omni_math/698 s0  15419 tok  885.0s
+  [189/735] OK  qid=omni_math/3698 s0  25841 tok 1513.4s
+  [190/735] --  qid=omni_math/1211 s0  22090 tok 1278.5s
+  [191/735] TR  qid=omni_math/558 s0  32000 tok 1897.2s
+  [192/735] TR  qid=omni_math/37 s0  32000 tok 1899.7s
+  [193/735] TR  qid=omni_math/1798 s0  32000 tok 1900.9s
+  [194/735] --  qid=omni_math/30 s0  20203 tok 1165.4s
+  [195/735] OK  qid=omni_math/173 s0   8122 tok  498.1s
+  [196/735] OK  qid=olympiadbench_en/2967 s0  23478 tok 1378.3s
+  [197/735] OK  qid=omni_math/1428 s0   5687 tok  361.7s
+  [198/735] --  qid=omni_math/3889 s0  26036 tok 1539.8s
+Traceback (most recent call last):
+  File "/home/marimo/CS6013/23B1225/tools/generate_traces.py", line 319, in <module>
+    main()
+  File "/home/marimo/CS6013/23B1225/tools/generate_traces.py", line 305, in main
+    records = generate(examples, client, grader, cfg, model=args.model, samples=args.samples,
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/marimo/CS6013/23B1225/tools/generate_traces.py", line 164, in generate
+    for i, fut in enumerate(as_completed(futures), 1):
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/marimo/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/concurrent/futures/_base.py", line 243, in as_completed
+    waiter.event.wait(wait_timeout)
+  File "/home/marimo/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/threading.py", line 655, in wait
+    signaled = self._cond.wait(timeout)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/marimo/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/threading.py", line 355, in wait
+    waiter.acquire()
+KeyboardInterrupt
