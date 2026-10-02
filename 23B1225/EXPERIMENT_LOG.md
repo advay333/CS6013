@@ -1596,3 +1596,62 @@ and proxy_kl already exclude records without text. Other errors - including
 other 400s - stay retryable. Requests are unchanged (no max_tokens clamping),
 so we stay identical to the graders. Tested with a stub and with a real
 openai.BadRequestError.
+
+### 2026-10-02 - Run 1A finished (user stopped after half of tier 2); traces public
+
+On advay333/23B1225-cs6013-traces (made public by the user), week07_run1/.
+Verified locally from the hub copies:
+
+| shard | problems | generated | acc | parse | trunc | mean tok | tokens |
+|---|---|---|---|---|---|---|---|
+| dev s0 (x8) | 62 | 496 | 0.468 | 0.518 | 0.514 | 24,886 | 12.3M |
+| dev s1 (x8) | 61 | 488 | 0.557 | 0.609 | 0.416 | 24,253 | 11.8M |
+| tier 1 s0 | 616 | 616 | 0.740 | 0.766 | 0.239 | 18,920 | 11.7M |
+| tier 1 s1 | 615 | 614 | 0.783 | 0.824 | 0.191 | 19,190 | 11.8M |
+| tier 2 s0 | 735 | 735 | 0.521 | 0.713 | 0.320 | 21,354 | 15.7M |
+| tier 2 s1 | 735 | 732 (+3 skipped) | 0.503 | 0.714 | 0.333 | 22,105 | 16.2M |
+
+~2,700 train traces, 79M completion tokens with dev. Tier 1 s1 on the hub is the
+pre-fix upload (614/615, "complete": false); its only missing record is the
+unservable AIME 2015-I-15 request. Tier 2 s1 shows the fix working: three
+context-length rejections recorded as skipped. Tier 2 shards 2-3 and tier 3
+were not run (time).
+
+**Only 88 of 123 dev problems have ANY completed base trace** (8 samples
+each): AIME25 21/30, AIME26 23/30, HMMT Feb25 21/30, HMMT Feb26 23/33. The
+other 35 the base model never finishes inside 32K.
+
+**Proxy prepare bias, caught before the run.** Running Run 1B's prepare locally
+on the real traces at its 1.6M token budget selected 78 traces skewed by source
+(23 AIME26 vs 13 HMMT Feb26): problems were visited in qid order, so once the
+budget bound only short traces of the alphabetically late sources fitted.
+Fixed: seeded random problem order, and the Run 1B budget raised to 2.0M, which
+takes all 88 (1.85M completion tokens, max sequence 32,060 tokens).
+
+### 2026-10-02 - Week06 Submission02 leaderboard feedback
+
+  * **40% S02 (GPTQv2 + AWQ): 7.5/10**, vs 8.71 for S01 (GPTQv2). Locally the
+    two were indistinguishable (322 q: +9 / -8 discordant, p = 1.00). A
+    1.2-point swing between near-identical models says the leaderboard carries
+    roughly +-1 point of noise (single seed, small hidden set, possibly
+    relative scoring). Do not read sub-point differences as signal.
+  * **20% S02: failed at step=3_venv, "uv sync failed in the submission folder".**
+    Evidence it is not a defect in the submission:
+      - our final verification ran the graders' eval.sh (31e1a8d, still their
+        latest public commit) against the real GitHub folder and HF repo:
+        step 3 "Resolved 56 packages / Installed 55", status=ok, size_frac
+        0.193681 (logs/final_week06_s02_20_evalsh.log);
+      - the 20% folder's pyproject.toml and uv.lock are byte-identical to the
+        40% folder's except the project name, and the 40% one synced and was
+        scored by the graders.
+    Most likely an environment failure on their side (a cold `uv sync`
+    downloads several GB of torch cu129 + CUDA libraries). Without their run
+    log this is unconfirmed. Their message wording differs from our vendored
+    eval.sh ("student submission dir"), so they may run an unpublished revision.
+  * Open risk for Week07: Submission02 was the first to ship a uv.lock (the S01
+    folders had none and synced for the graders twice); the Week07 folders
+    inherited it. If the graders' uv were older than the lock format, a sync
+    could fail - though the 40% S02 passing with the same lock argues against
+    it. Decision pending with the user (ask the TAs for their uv version / the
+    run log, or drop uv.lock - pyproject.toml already pins every direct
+    dependency exactly).

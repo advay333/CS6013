@@ -1,0 +1,42 @@
+{
+ "files": {
+  "base": [
+   "results/w07t_base_dev_s0of2.json",
+   "results/w07t_base_dev_s1of2.json"
+  ]
+ },
+ "sizes": {},
+ "ref": "base",
+ "samples": null,
+ "metrics": {
+  "base": {
+   "records": 984,
+   "problems": 123,
+   "samples_per_problem": 8.0,
+   "accuracy": 0.5121951219512195,
+   "parse_rate": 0.5630081300813008,
+   "accuracy_given_parsed": 0.9097472924187726,
+   "truncation_rate": 0.4654471544715447,
+   "mean_tokens": 24572.15142276423,
+   "median_tokens": 29657.0,
+   "pass_at_k_any": 0.6910569105691057,
+   "accuracy_by_source": {
+    "aime_2025": 0.5458333333333333,
+    "aime_2026": 0.5875,
+    "hmmt_feb_2025": 0.4875,
+    "hmmt_feb_2026": 0.4356060606060606
+   },
+   "ci95": [
+    0.4369918699186992,
+    0.5863821138211383
+   ],
+   "per10k_Wait": 32.901695632784104
+  }
+ },
+ "paired": {},
+ "plots": [
+  "length_cdf.png",
+  "outcomes.png",
+  "accuracy_by_source.png"
+ ]
+}

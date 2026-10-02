@@ -18,8 +18,8 @@
 # This notebook has the whole GPU.
 #
 # The dev traces come from this disk if notebook 1A left them, else from the
-# PRIVATE HF dataset repo advay333/23B1225-cs6013-traces (they are gitignored).
-# Needs HF_TOKEN (read access) in a scratch cell, never in a file.
+# public HF dataset repo advay333/23B1225-cs6013-traces (they are gitignored).
+# No token needed.
 #
 #   1   helpers
 #   2   repo
@@ -132,11 +132,9 @@ KEEP_IDS = WORK / "data/vocab/keep_ids_usage.json"
 assert KEEP_IDS.exists(), "data/vocab/keep_ids_usage.json missing - push it"
 print("usage keep set:", json.loads(KEEP_IDS.read_text())["kept"], "rows")   # expect 61122
 
-if "HF_TOKEN" in globals():       # define in a scratch cell; NEVER in this file
+if "HF_TOKEN" in globals():       # optional (every repo used here is public); never in this file
     os.environ["HF_TOKEN"] = HF_TOKEN
-# Needed: the traces repo is private. Read access is enough for this notebook.
-assert os.environ.get("HF_TOKEN"), "set HF_TOKEN in a scratch cell first"
-TRACES_REPO = "advay333/23B1225-cs6013-traces"
+TRACES_REPO = "advay333/23B1225-cs6013-traces"   # public since 2026-10-02
 TRACES_DIR = "week07_run1"
 
 # ---------------------------------------------------------------- cell 3: environment
@@ -221,8 +219,7 @@ for _f in DEV_FILES:
     if not _f.exists():
         from huggingface_hub import hf_hub_download
         print(f"{_f.name} not on disk - downloading from {TRACES_REPO}")
-        _got = hf_hub_download(TRACES_REPO, f"{TRACES_DIR}/{_f.name}", repo_type="dataset",
-                               token=os.environ["HF_TOKEN"])
+        _got = hf_hub_download(TRACES_REPO, f"{TRACES_DIR}/{_f.name}", repo_type="dataset")
         shutil.copy(_got, _f)
     assert _f.exists(), f"{_f.name} missing - run notebook 1A (cell 6) first"
     _s = json.loads(_f.read_text())["summary"]
@@ -239,10 +236,13 @@ assert _used < 4096, "something still holds the GPU (a vLLM server?) - stop it f
 # One completed base trace per dev problem (the lowest seed that finished),
 # rendered exactly as calibration renders traces. Problems the base model never
 # finishes are necessarily absent: the proxy measures drift on what base does.
+# Checked locally on the real Run 1A traces: 88 of 123 dev problems have a
+# completed trace (AIME25 21, AIME26 23, HMMT Feb25 21, HMMT Feb26 23), 1.85M
+# completion tokens - the 2.0M budget takes ALL of them.
 SEQS = ART / "w07r1_proxy_seqs.pt"
 _r = run_logged(f"{SPY} evaluation/proxy_kl.py prepare --results {' '.join(map(str, DEV_FILES))} "
                 f"--pools data/pools/dev_eval.jsonl --tokenizer Qwen/Qwen3.5-4B --per_problem 1 "
-                f"--token_budget 1600000 --out {SEQS}", "logs/w07r1_proxy_prepare.log",
+                f"--token_budget 2000000 --out {SEQS}", "logs/w07r1_proxy_prepare.log",
                 env=PROXY_ENV, sample_gpu=False)
 tail("logs/w07r1_proxy_prepare.log", 5)
 assert _r["rc"] == 0, "prepare failed"

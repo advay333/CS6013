@@ -49,6 +49,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import random
 import sys
 from pathlib import Path
 
@@ -93,8 +94,13 @@ def prepare(results: list[str], pools: list[str], tokenizer_dir: str, per_proble
         by_q.setdefault(r["qid"], []).append(r)
 
     seqs, total = [], 0
+    # Seeded random problem order: if the token budget binds, the subset is a
+    # random one, not "alphabetically early sources first" (the first version
+    # sorted by qid and, at a 1.6M budget, kept 23 AIME 2026 but 13 HMMT 2026).
+    order = sorted(by_q)
+    random.Random(0).shuffle(order)
     for rnd in range(per_problem):                 # round-robin over problems
-        for qid in sorted(by_q):
+        for qid in order:
             if rnd >= len(by_q[qid]):
                 continue
             r = by_q[qid][rnd]
