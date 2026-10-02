@@ -1,0 +1,7 @@
+[decompress] artifact       : /home/marimo/CS6013/23B1225/artifacts/w07r1_W04_rtn40/compressed
+[decompress] recipe         : w4g128_e8
+[decompress] tensors stored : 1125
+[modeling] skeleton from Qwen3_5ForConditionalGeneration via _from_config(dtype)  (recorded:Qwen3_5ForConditionalGeneration)
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:06<00:00,  6.05s/it]Writing model shards: 100%|██████████| 1/1 [00:06<00:00,  6.05s/it]
+[decompress] processor skipped: Could not load any image processor class for /home/marimo/CS6013/23B1225/artifacts/w07r1_W04_rtn40/compressed. The model configuration resolves to the following image processor classes: pil: Qwen2VLImageProcessorPil, torchvision: Qwen2VLImageProcessor. None of these classes could be imported. Missing optional dependencies: torchvision, Pillow. Please install the missing dependencies or select a backend that is available in your environment.
+[decompress] wrote bfloat16 checkpoint to /home/marimo/CS6013/23B1225/artifacts/w07r1_W04_rtn40/restored
