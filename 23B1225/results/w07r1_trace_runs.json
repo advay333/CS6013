@@ -32,5 +32,22 @@
   "tokens_per_s_upper": 1555,
   "file_mb": 28.3,
   "uploaded": true
+ },
+ {
+  "tag": "base_train_t1_s1of2",
+  "dataset": "data/pools/train.jsonl",
+  "tiers": "1",
+  "shard": "1/2",
+  "samples": 1,
+  "records": 614,
+  "complete": false,
+  "accuracy": 0.7833876221498371,
+  "parse_rate": 0.8241042345276873,
+  "truncation_rate": 0.19055374592833876,
+  "mean_tokens": 19189.76221498371,
+  "wall_s": 7165,
+  "tokens_per_s_upper": 1645,
+  "file_mb": 29.0,
+  "uploaded": false
  }
 ]
