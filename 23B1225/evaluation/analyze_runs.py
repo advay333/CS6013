@@ -46,6 +46,8 @@ def load_records(paths: list[str], samples: set[int] | None = None) -> list[dict
         for r in d["records"]:
             if samples is not None and r.get("sample", 0) not in samples:
                 continue
+            if r.get("skipped"):           # permanently rejected request: no output
+                continue
             key = r["qid"] if "/" in str(r["qid"]) else f"{ds}/{r['qid']}"
             out.append({**r, "key": key, "source": key.split("/")[0]})
     return out

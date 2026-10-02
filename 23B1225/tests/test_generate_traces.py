@@ -191,6 +191,70 @@ def test_generation(work: Path) -> None:
           f"make_calibration reads the records directly: {counts}")
 
 
+class ContextLengthError(Exception):
+    """What openai.BadRequestError looks like for the vLLM 400 seen in Run 1A."""
+    status_code = 400
+
+
+class RejectingClient(StubClient):
+    """("b", 42) can never be served; ("a", 42) fails once with a DIFFERENT 400."""
+
+    def __init__(self):
+        super().__init__()
+        self.other_400_sent = False
+        self.chat = SimpleNamespace(completions=SimpleNamespace(create=self._create_or_reject))
+
+    def _create_or_reject(self, **kw):
+        qid = kw["messages"][0]["content"].rsplit("\n", 1)[-1].split()[-1]
+        if (qid, kw["seed"]) == ("b", 42):
+            self.calls.append((qid, kw["seed"]))
+            raise ContextLengthError(
+                "Error code: 400 - This model's maximum context length is 33000 tokens. However, "
+                "you requested 32000 output tokens and your prompt contains at least 1001 input "
+                "tokens (parameter=input_tokens, value=1001)")
+        if (qid, kw["seed"]) == ("a", 42) and not self.other_400_sent:
+            self.other_400_sent = True
+            self.calls.append((qid, kw["seed"]))
+            raise ContextLengthError("Error code: 400 - some other bad request")
+        return self.create(**kw)
+
+
+def test_permanent_rejection(work: Path) -> None:
+    print("\na request the server can never serve (prompt + max_tokens > context):")
+    cfg = gt.load_grader_config()
+    examples = [("a", "problem a", "7", {}), ("b", "problem b", "7", {})]
+    partial = work / "reject.partial.jsonl"
+    client = RejectingClient()
+    recs = gt.generate(examples, client, StubGrader, cfg, model="m", samples=2,
+                       max_new_tokens=32000, concurrency=2, partial=partial)
+    skipped = [r for r in recs if r.get("skipped")]
+    check(len(skipped) == 1 and (skipped[0]["qid"], skipped[0]["sample"]) == ("b", 0)
+          and skipped[0]["skipped"] == "context_length",
+          "the context-length 400 is recorded once, as skipped")
+    check(not any((r["qid"], r["sample"]) == ("a", 0) for r in recs),
+          "a different 400 is NOT treated as permanent: left for a retry")
+    client2 = RejectingClient()
+    client2.other_400_sent = True
+    recs = gt.generate(examples, client2, StubGrader, cfg, model="m", samples=2,
+                       max_new_tokens=32000, concurrency=2, partial=partial)
+    check(("b", 42) not in client2.calls, "rerun does not resend the skipped request")
+    check(client2.calls == [("a", 42)], f"rerun sends only the retryable one: {client2.calls}")
+    args = SimpleNamespace(samples=2, model="m", max_new_tokens=32000)
+    s = gt.summarise(recs, "x", cfg, args, len(examples))
+    check(s["complete"] and s["n"] == 3 and s["skipped"] == 1
+          and s["skipped_requests"] == [["b", 0, "context_length"]],
+          f"complete with 3 generated + 1 skipped: n={s['n']} skipped={s['skipped']}")
+    check(s["accuracy"] == 1.0 and s["truncation_rate"] < 1,
+          "metrics exclude the skipped request (it is not a wrong answer)")
+    kept, counts = mc.select(recs, wait_quantile=1.0, max_repetition=0.05)
+    check(all(not r.get("skipped") for r in kept), "make_calibration never keeps a skipped record")
+    sys.path.insert(0, str(ROOT / "evaluation"))
+    import analyze_runs
+    out = work / "reject.json"
+    out.write_text(json.dumps({"summary": s, "records": recs}), encoding="utf-8")
+    check(len(analyze_runs.load_records([str(out)])) == 3, "analyze_runs drops the skipped record")
+
+
 def test_pools_and_shards() -> None:
     """The Week07 pools load through load_examples, and --tiers / --shard
     split them into disjoint pieces that cover exactly the selection."""
@@ -224,5 +288,6 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
         test_module_loading(Path(d))
         test_generation(Path(d))
+        test_permanent_rejection(Path(d))
     print("\n" + ("ALL PASS" if FAIL == 0 else f"{FAIL} FAILURE(S)"))
     sys.exit(1 if FAIL else 0)

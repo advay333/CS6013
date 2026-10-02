@@ -1564,3 +1564,35 @@ test_generate_traces).
     tiny model. Both runbooks: compile, no undefined names (HF_TOKEN is
     deliberate), no top-level name in two cells; 1B's report cell dry-run on
     real proxy-CLI output.
+
+### 2026-10-02 - Run 1A so far: dev done; throughput; a request that can never be served
+
+**Dev traces done and uploaded** (984 = 62 x 8 + 61 x 8). Base model on the
+held-out AIME/HMMT 2025-26 set: accuracy 0.468 / 0.557 per shard, **truncation
+0.514 / 0.416, mean 24.9k / 24.3k tokens**. The base model hits the 32K cap on
+~46% of samples. On an AIME-or-harder hidden set, output LENGTH is the
+dominant variable - a compressed model that writes shorter than base could
+beat it.
+
+**Throughput.** My estimate (3-6 h for all of 1A) was wrong by 2-3x. Long-context
+decode is memory-bandwidth bound (Qwen3.5 KV ~32 KB/token over 8 full-attention
+layers; every step reads the whole cache), so aggregate throughput is capped
+at ~1-2.5k tok/s on this card regardless of concurrency. At 256 sequences the
+KV cache (2.34M tokens) filled after ~10 min, ~120 requests queued and were
+preempted/recomputed: 5.8k tok/s at the start fell to ~1k. The user re-served
+with max_num_seqs 96: a steady 1.8-2.0k tok/s, nothing waiting. Dev shards
+took 2.3 h and 2.1 h; tier 1 shard 1 (615 problems) 2.0 h.
+
+**Bug: a permanently unservable request blocked a shard forever.** AIME
+2015-I-15's prompt is 1,001 tokens; with the graders' max_tokens 32000 it is
+one token over --max-model-len 33000, and vLLM rejects it (HTTP 400). The
+graders' own request fails the same way. generate_traces.py treated every
+failure as retryable, so tier 1 shard 1 ended 614/615 "incomplete" and the
+notebook (correctly) refused to upload it; reruns would fail identically.
+Fix: a 400 whose message says "maximum context length" is recorded once as a
+`skipped` record (no text, no grade), never resent; it counts towards
+completion but not towards any metric; analyze_runs drops it, make_calibration
+and proxy_kl already exclude records without text. Other errors - including
+other 400s - stay retryable. Requests are unchanged (no max_tokens clamping),
+so we stay identical to the graders. Tested with a stub and with a real
+openai.BadRequestError.

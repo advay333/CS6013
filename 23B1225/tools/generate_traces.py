@@ -106,6 +106,25 @@ def read_partial(path: Path) -> dict[tuple[str, int], dict]:
     return done
 
 
+def is_permanent_rejection(exc: Exception) -> bool:
+    """A request the server can NEVER serve: prompt + max_tokens exceeds the
+    model's context length (HTTP 400 from vLLM). The graders send the same
+    max_tokens, so such a problem fails for them too. Retrying is pointless;
+    everything else (timeouts, dropped connections) stays retryable."""
+    return getattr(exc, "status_code", None) == 400 and "maximum context length" in str(exc)
+
+
+def skip_record(ex, k: int, exc: Exception) -> dict:
+    """Stands in for a permanently rejected request, so the run can complete.
+    No text and no grade: every consumer (summaries, make_calibration,
+    analyze_runs, proxy_kl) excludes records with `skipped` set."""
+    qid, _problem, gold, meta = ex
+    return {"qid": qid, "sample": k, "seed": GRADER_SEED + k, "gold": gold, "meta": meta,
+            "skipped": "context_length", "error": str(exc)[:400], "text": "", "pred": None,
+            "correct": False, "truncated": False, "finish_reason": None,
+            "completion_tokens": 0, "prompt_tokens": 0, "seconds": 0.0}
+
+
 def generate(examples, client, grader, cfg: dict, *, model: str, samples: int,
              max_new_tokens: int, concurrency: int, partial: Path,
              timeout: float = 7200.0) -> list[dict]:
@@ -136,7 +155,8 @@ def generate(examples, client, grader, cfg: dict, *, model: str, samples: int,
             "text": (choice.message.content or "").strip(),
         }
 
-    failures = 0
+    failures = skipped = 0
+    by_key = {(ex[0], k): ex for ex, k in jobs}
     with ThreadPoolExecutor(max_workers=max(1, min(concurrency, len(jobs) or 1))) as pool:
         futures = {pool.submit(one, ex, k): (ex[0], k) for ex, k in jobs}
         # as_completed is consumed here, on the main thread, so grading below
@@ -146,23 +166,36 @@ def generate(examples, client, grader, cfg: dict, *, model: str, samples: int,
             try:
                 rec = grade(fut.result(), grader)
             except Exception as exc:  # noqa: BLE001 - keep going; a rerun retries it
-                failures += 1
-                print(f"  [{i}/{len(jobs)}] FAILED {key}: {type(exc).__name__}: {exc}")
-                continue
+                if not is_permanent_rejection(exc):
+                    failures += 1
+                    print(f"  [{i}/{len(jobs)}] FAILED {key}: {type(exc).__name__}: {exc}")
+                    continue
+                # Saved like a result, so a rerun does not send it again.
+                skipped += 1
+                rec = skip_record(by_key[key], key[1], exc)
+                print(f"  [{i}/{len(jobs)}] SKIPPED {key}: prompt + max_tokens exceeds the "
+                      f"context length (permanent; the graders' request fails the same way)")
             with open(partial, "a", encoding="utf-8", newline="\n") as f:
                 f.write(json.dumps(rec, ensure_ascii=False) + "\n")
             done[key] = rec
+            if rec.get("skipped"):
+                continue
             mark = "OK " if rec["correct"] else ("TR " if rec["truncated"] else "-- ")
             print(f"  [{i}/{len(jobs)}] {mark} qid={key[0]} s{key[1]} {rec['completion_tokens']:>6} tok "
                   f"{rec['seconds']:>6.1f}s")
     if failures:
         print(f"[traces] {failures} requests failed; rerun the same command to retry them")
+    if skipped:
+        print(f"[traces] {skipped} requests can never be served (context length); recorded as "
+              f"skipped, not retried")
 
     # Re-grade everything, including records resumed from the partial file, so
     # a record graded by an older version of this script cannot slip through.
     records = [done[k] for k in sorted(done, key=lambda k: (k[0], k[1]))]
     changed = 0
     for i, r in enumerate(records):
+        if r.get("skipped"):
+            continue
         fresh = grade(r, grader)
         changed += int(fresh["correct"] != r.get("correct") or fresh["pred"] != r.get("pred"))
         records[i] = fresh
@@ -203,6 +236,11 @@ def select_problems(examples: list, tiers: str | None, shard: str | None) -> lis
 
 
 def summarise(records: list[dict], dataset: str, cfg: dict, args, n_problems: int) -> dict:
+    """Metrics over the records that were actually generated. Skipped requests
+    (permanently rejected) count towards completion but not towards any metric."""
+    skipped = [r for r in records if r.get("skipped")]
+    attempted = len(records)
+    records = [r for r in records if not r.get("skipped")]
     n = len(records) or 1
     return {
         "dataset": dataset,
@@ -210,9 +248,11 @@ def summarise(records: list[dict], dataset: str, cfg: dict, args, n_problems: in
         "tiers": getattr(args, "tiers", None),
         "shard": getattr(args, "shard", None),
         "n": len(records),
+        "skipped": len(skipped),
+        "skipped_requests": [[r["qid"], r["sample"], r["skipped"]] for r in skipped],
         "problems": n_problems,
         "samples_per_problem": args.samples,
-        "complete": len(records) == n_problems * args.samples,
+        "complete": attempted == n_problems * args.samples,
         "accuracy": sum(r["correct"] for r in records) / n,
         "parse_rate": sum(r.get("pred") is not None for r in records) / n,
         "truncation_rate": sum(r["truncated"] for r in records) / n,
