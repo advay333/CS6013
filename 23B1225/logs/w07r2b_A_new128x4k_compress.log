@@ -1,0 +1,267 @@
+[pipeline] technique gptqv2  target 20.0%  margin 0.25  device cuda
+[pipeline] configs valid: GPTQv2Config
+[pipeline] source Qwen/Qwen3.5-4B
+[loading] Qwen3_5ForConditionalGeneration  (config.architectures:Qwen3_5ForConditionalGeneration)
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files: 100%|██████████| 2/2 [00:00<00:00, 1192.92it/s]
+Loading weights:   0%|          | 0/723 [00:00<?, ?it/s]Loading weights:  48%|████▊     | 348/723 [00:00<00:00, 3472.71it/s]Loading weights: 100%|██████████| 723/723 [00:00<00:00, 4984.50it/s]
+Fetching 9 files:   0%|          | 0/9 [00:00<?, ?it/s]Fetching 9 files: 100%|██████████| 9/9 [00:00<00:00, 92.71it/s]
+[loading] restored 48 fp32 tensors from the base files
+[vision] vision tensors   297  params    333,514,240 (6.44%)
+[vision] language tensors   427  params  4,841,450,496 (93.56%)
+[pipeline] eligible 426  aliases 1  vision 297
+[calib-v2] 128 sequences  tokens min=1455 max=4096 total=512,973
+[gptqv2] 200 targets; 226 other tensors encoded: int3_g64 x1, raw x225
+[gptqv2] alpha 0.25  compare_v1 False  use_awq True  awq_grid 20  awq_exclude []
+[gptqv2] captured 128 batches; layer types linear_attention (first at 0), full_attention (first at 3)
+[gptqv2] layer  0 linear_attn.out_proj         int3_g128   gptqv2+awq   v2-rtn=-0.1429  a=0.42  awq-plain=-0.0049  asym=0.0000
+[gptqv2] layer  0 linear_attn.in_proj_qkv      int3_g128   gptqv2       v2-rtn=-493.3830  a=0.11  awq-plain=+0.4447  asym=0.0000
+[gptqv2] layer  0 linear_attn.in_proj_z        int3_g128   gptqv2       v2-rtn=-281.1900  a=0.16  awq-plain=+0.3057  asym=0.0000
+[gptqv2] layer  0 mlp.gate_proj                int3_g128   gptqv2+awq   v2-rtn=-9.2959  a=0.32  awq-plain=-0.0108  asym=0.0000
+[gptqv2] layer  0 mlp.up_proj                  int3_g128   gptqv2+awq   v2-rtn=-7.7540  a=0.42  awq-plain=-0.0164  asym=0.0000
+[gptqv2] layer  0 mlp.down_proj                int3_g128   gptqv2+awq   v2-rtn=-0.0192  a=0.37  awq-plain=-0.0001  asym=0.0000
+[gptqv2] layer  0/31 done in   34.0s  elapsed    0.6 min  eta   17.5 min
+[gptqv2] layer  1 linear_attn.out_proj         int3_g128   gptqv2+awq   v2-rtn=-0.0233  a=0.32  awq-plain=-0.0015  asym=0.0109
+[gptqv2] layer  1 linear_attn.in_proj_qkv      int3_g128   gptqv2+awq   v2-rtn=-127.3860  a=0.42  awq-plain=-1.4058  asym=0.0029
+[gptqv2] layer  1 linear_attn.in_proj_z        int3_g128   gptqv2+awq   v2-rtn=-87.6036  a=0.42  awq-plain=-0.5926  asym=0.0029
+[gptqv2] layer  1 mlp.gate_proj                int3_g128   gptqv2+awq   v2-rtn=-15.7893  a=0.32  awq-plain=-0.0410  asym=0.0211
+[gptqv2] layer  1 mlp.up_proj                  int3_g128   gptqv2+awq   v2-rtn=-12.5964  a=0.42  awq-plain=-0.0705  asym=0.0211
+[gptqv2] layer  1 mlp.down_proj                int3_g128   gptqv2+awq   v2-rtn=-0.0333  a=0.26  awq-plain=-0.0004  asym=0.0370
+[gptqv2] layer  1/31 done in   33.9s  elapsed    1.1 min  eta   17.0 min
+[gptqv2] layer  2 linear_attn.out_proj         int3_g128   gptqv2+awq   v2-rtn=-0.0366  a=0.26  awq-plain=-0.0036  asym=0.0134
+[gptqv2] layer  2 linear_attn.in_proj_qkv      int3_g128   gptqv2+awq   v2-rtn=-179.4701  a=0.42  awq-plain=-1.2434  asym=0.0035
+[gptqv2] layer  2 linear_attn.in_proj_z        int3_g128   gptqv2+awq   v2-rtn=-130.5078  a=0.37  awq-plain=-0.3904  asym=0.0035
+[gptqv2] layer  2 mlp.gate_proj                int3_g128   gptqv2+awq   v2-rtn=-20.5776  a=0.26  awq-plain=-0.0056  asym=0.0218
+[gptqv2] layer  2 mlp.up_proj                  int3_g128   gptqv2+awq   v2-rtn=-14.4974  a=0.47  awq-plain=-0.0448  asym=0.0218
+[gptqv2] layer  2 mlp.down_proj                int3_g128   gptqv2+awq   v2-rtn=-0.0574  a=0.42  awq-plain=-0.0000  asym=0.0067
+[gptqv2] layer  2/31 done in   34.0s  elapsed    1.7 min  eta   16.4 min
+[gptqv2] layer  3 self_attn.q_proj             int3_g128   gptqv2       v2-rtn=-891.8520  a=0.32  awq-plain=+1.2383  asym=0.0048
+[gptqv2] layer  3 self_attn.k_proj             int3_g128   gptqv2+awq   v2-rtn=-56.9690  a=0.42  awq-plain=-0.2436  asym=0.0048
+[gptqv2] layer  3 self_attn.v_proj             int3_g128   gptqv2+awq   v2-rtn=-30.0459  a=0.58  awq-plain=-0.5393  asym=0.0048
+[gptqv2] layer  3 self_attn.o_proj             int3_g128   gptqv2+awq   v2-rtn=-0.1747  a=0.32  awq-plain=-0.0133  asym=0.0161
+[gptqv2] layer  3 mlp.gate_proj                int3_g128   gptqv2       v2-rtn=-25.2452  a=0.32  awq-plain=+0.0770  asym=0.0248
+[gptqv2] layer  3 mlp.up_proj                  int3_g128   gptqv2+awq   v2-rtn=-18.8713  a=0.42  awq-plain=-0.0519  asym=0.0248
+[gptqv2] layer  3 mlp.down_proj                int3_g128   gptqv2+awq   v2-rtn=-0.0771  a=0.26  awq-plain=-0.0007  asym=0.0441
+[gptqv2] layer  3/31 done in   30.4s  elapsed    2.2 min  eta   15.4 min
+[gptqv2] layer  4 linear_attn.out_proj         int3_g128   gptqv2+awq   v2-rtn=-0.0723  a=0.32  awq-plain=-0.0104  asym=0.0326
+[gptqv2] layer  4 linear_attn.in_proj_qkv      int3_g128   gptqv2+awq   v2-rtn=-245.7963  a=0.42  awq-plain=-0.3970  asym=0.0068
+[gptqv2] layer  4 linear_attn.in_proj_z        int3_g128   gptqv2       v2-rtn=-148.9449  a=0.37  awq-plain=+0.1215  asym=0.0068
+[gptqv2] layer  4 mlp.gate_proj                int3_g128   gptqv2       v2-rtn=-61.1832  a=0.37  awq-plain=+0.0324  asym=0.0104
+[gptqv2] layer  4 mlp.up_proj                  int3_g128   gptqv2+awq   v2-rtn=-36.8203  a=0.47  awq-plain=-0.1610  asym=0.0104
+[gptqv2] layer  4 mlp.down_proj                int3_g128   gptqv2+awq   v2-rtn=-0.1148  a=0.26  awq-plain=-0.0010  asym=0.0536
+[gptqv2] layer  4/31 done in   34.7s  elapsed    2.8 min  eta   15.0 min
+[gptqv2] layer  5 linear_attn.out_proj         int3_g128   gptqv2+awq   v2-rtn=-0.1671  a=0.32  awq-plain=-0.0112  asym=0.0190
+[gptqv2] layer  5 linear_attn.in_proj_qkv      int3_g128   gptqv2+awq   v2-rtn=-329.1979  a=0.42  awq-plain=-0.6534  asym=0.0073
+[gptqv2] layer  5 linear_attn.in_proj_z        int3_g128   gptqv2+awq   v2-rtn=-208.2365  a=0.32  awq-plain=-0.0677  asym=0.0073
+[gptqv2] layer  5 mlp.gate_proj                int3_g128   gptqv2       v2-rtn=-76.7609  a=0.32  awq-plain=+0.1936  asym=0.0114
+[gptqv2] layer  5 mlp.up_proj                  int3_g128   gptqv2+awq   v2-rtn=-42.3073  a=0.47  awq-plain=-0.1690  asym=0.0114
+[gptqv2] layer  5 mlp.down_proj                int3_g128   gptqv2+awq   v2-rtn=-0.1974  a=0.26  awq-plain=-0.0014  asym=0.0595
+[gptqv2] layer  5/31 done in   35.6s  elapsed    3.4 min  eta   14.6 min
+[gptqv2] layer  6 linear_attn.out_proj         int3_g128   gptqv2+awq   v2-rtn=-0.2436  a=0.32  awq-plain=-0.0186  asym=0.0332
+[gptqv2] layer  6 linear_attn.in_proj_qkv      int3_g128   gptqv2+awq   v2-rtn=-323.1427  a=0.42  awq-plain=-0.5394  asym=0.0078
+[gptqv2] layer  6 linear_attn.in_proj_z        int3_g128   gptqv2       v2-rtn=-201.2582  a=0.26  awq-plain=+0.3742  asym=0.0078
+[gptqv2] layer  6 mlp.gate_proj                int3_g128   gptqv2+awq   v2-rtn=-123.1202  a=0.37  awq-plain=-0.0643  asym=0.0108
+[gptqv2] layer  6 mlp.up_proj                  int3_g128   gptqv2+awq   v2-rtn=-57.0003  a=0.47  awq-plain=-0.4704  asym=0.0108
+[gptqv2] layer  6 mlp.down_proj                int3_g128   gptqv2+awq   v2-rtn=-0.2825  a=0.21  awq-plain=-0.0020  asym=0.0394
+[gptqv2] layer  6/31 done in   36.4s  elapsed    4.0 min  eta   14.2 min
+[gptqv2] layer  7 self_attn.q_proj             int3_g128   gptqv2+awq   v2-rtn=-399.7214  a=0.32  awq-plain=-0.3894  asym=0.0095
+[gptqv2] layer  7 self_attn.k_proj             int3_g128   gptqv2+awq   v2-rtn=-48.6899  a=0.47  awq-plain=-0.0013  asym=0.0095
+[gptqv2] layer  7 self_attn.v_proj             int3_g128   gptqv2+awq   v2-rtn=-27.8858  a=0.53  awq-plain=-0.2853  asym=0.0095
+[gptqv2] layer  7 self_attn.o_proj             int3_g128   gptqv2+awq   v2-rtn=-0.9768  a=0.26  awq-plain=-0.0247  asym=0.0347
+[gptqv2] layer  7 mlp.gate_proj                int3_g128   gptqv2       v2-rtn=-102.5334  a=0.32  awq-plain=+0.3956  asym=0.0160
+[gptqv2] layer  7 mlp.up_proj                  int3_g128   gptqv2+awq   v2-rtn=-46.5012  a=0.53  awq-plain=-0.0551  asym=0.0160
+[gptqv2] layer  7 mlp.down_proj                int3_g128   gptqv2+awq   v2-rtn=-0.2930  a=0.26  awq-plain=-0.0014  asym=0.0711
+[gptqv2] layer  7/31 done in   33.2s  elapsed    4.5 min  eta   13.6 min
+[gptqv2] layer  8 linear_attn.out_proj         int3_g128   gptqv2+awq   v2-rtn=-0.2319  a=0.32  awq-plain=-0.0242  asym=0.0432
+[gptqv2] layer  8 linear_attn.in_proj_qkv      int3_g128   gptqv2+awq   v2-rtn=-327.0437  a=0.37  awq-plain=-0.5625  asym=0.0137
+[gptqv2] layer  8 linear_attn.in_proj_z        int3_g128   gptqv2       v2-rtn=-161.3191  a=0.32  awq-plain=+0.3951  asym=0.0137
+[gptqv2] layer  8 mlp.gate_proj                int3_g128   gptqv2       v2-rtn=-94.9815  a=0.32  awq-plain=+0.2391  asym=0.0178
+[gptqv2] layer  8 mlp.up_proj                  int3_g128   gptqv2+awq   v2-rtn=-47.8511  a=0.53  awq-plain=-0.0913  asym=0.0178
+[gptqv2] layer  8 mlp.down_proj                int3_g128   gptqv2+awq   v2-rtn=-0.2924  a=0.32  awq-plain=-0.0024  asym=0.0795
+[gptqv2] layer  8/31 done in   36.8s  elapsed    5.1 min  eta   13.2 min
+[gptqv2] layer  9 linear_attn.out_proj         int3_g128   gptqv2+awq   v2-rtn=-0.2597  a=0.32  awq-plain=-0.0195  asym=0.0514
+[gptqv2] layer  9 linear_attn.in_proj_qkv      int3_g128   gptqv2+awq   v2-rtn=-342.9851  a=0.37  awq-plain=-0.5047  asym=0.0142
+[gptqv2] layer  9 linear_attn.in_proj_z        int3_g128   gptqv2       v2-rtn=-171.3121  a=0.32  awq-plain=+1.4372  asym=0.0142
+[gptqv2] layer  9 mlp.gate_proj                int3_g128   gptqv2       v2-rtn=-88.3033  a=0.32  awq-plain=+0.1734  asym=0.0188
+[gptqv2] layer  9 mlp.up_proj                  int3_g128   gptqv2+awq   v2-rtn=-50.3255  a=0.47  awq-plain=-0.1584  asym=0.0188
+[gptqv2] layer  9 mlp.down_proj                int3_g128   gptqv2+awq   v2-rtn=-0.2809  a=0.21  awq-plain=-0.0012  asym=0.0838
+[gptqv2] layer  9/31 done in   38.3s  elapsed    5.8 min  eta   12.7 min
+[gptqv2] layer 10 linear_attn.out_proj         int3_g128   gptqv2+awq   v2-rtn=-0.2607  a=0.32  awq-plain=-0.0256  asym=0.0651
+[gptqv2] layer 10 linear_attn.in_proj_qkv      int3_g128   gptqv2       v2-rtn=-297.9974  a=0.42  awq-plain=+0.2244  asym=0.0149
+[gptqv2] layer 10 linear_attn.in_proj_z        int3_g128   gptqv2       v2-rtn=-165.5023  a=0.21  awq-plain=+0.0419  asym=0.0149
+[gptqv2] layer 10 mlp.gate_proj                int3_g128   gptqv2       v2-rtn=-96.3814  a=0.32  awq-plain=+0.1787  asym=0.0185
+[gptqv2] layer 10 mlp.up_proj                  int3_g128   gptqv2+awq   v2-rtn=-63.2033  a=0.47  awq-plain=-0.1852  asym=0.0185
+[gptqv2] layer 10 mlp.down_proj                int3_g128   gptqv2+awq   v2-rtn=-0.3301  a=0.11  awq-plain=-0.0001  asym=0.0764
+[gptqv2] layer 10/31 done in   39.1s  elapsed    6.4 min  eta   12.3 min
+[gptqv2] layer 11 self_attn.q_proj             int3_g128   gptqv2+awq   v2-rtn=-264.8572  a=0.32  awq-plain=-0.5864  asym=0.0151
+[gptqv2] layer 11 self_attn.k_proj             int3_g128   gptqv2       v2-rtn=-41.3849  a=0.47  awq-plain=+0.0833  asym=0.0151
+[gptqv2] layer 11 self_attn.v_proj             int3_g128   gptqv2+awq   v2-rtn=-22.1956  a=0.53  awq-plain=-0.1942  asym=0.0151
+[gptqv2] layer 11 self_attn.o_proj             int3_g128   gptqv2+awq   v2-rtn=-1.7137  a=0.32  awq-plain=-0.0182  asym=0.0565
+[gptqv2] layer 11 mlp.gate_proj                int3_g128   gptqv2       v2-rtn=-88.7583  a=0.32  awq-plain=+0.5962  asym=0.0231
+[gptqv2] layer 11 mlp.up_proj                  int3_g128   gptqv2+awq   v2-rtn=-59.1490  a=0.47  awq-plain=-0.0393  asym=0.0231
+[gptqv2] layer 11 mlp.down_proj                int3_g128   gptqv2+awq   v2-rtn=-0.3831  a=0.16  awq-plain=-0.0001  asym=0.0895
+[gptqv2] layer 11/31 done in   35.5s  elapsed    7.0 min  eta   11.7 min
+[gptqv2] layer 12 linear_attn.out_proj         int3_g128   gptqv2+awq   v2-rtn=-0.3837  a=0.26  awq-plain=-0.0356  asym=0.0562
+[gptqv2] layer 12 linear_attn.in_proj_qkv      int3_g128   gptqv2       v2-rtn=-349.3318  a=0.42  awq-plain=+0.8488  asym=0.0182
+[gptqv2] layer 12 linear_attn.in_proj_z        int3_g128   gptqv2       v2-rtn=-160.1327  a=0.21  awq-plain=+0.0408  asym=0.0182
+[gptqv2] layer 12 mlp.gate_proj                int3_g128   gptqv2       v2-rtn=-89.7705  a=0.32  awq-plain=+0.5457  asym=0.0257
+[gptqv2] layer 12 mlp.up_proj                  int3_g128   gptqv2+awq   v2-rtn=-61.9365  a=0.47  awq-plain=-0.0705  asym=0.0257
+[gptqv2] layer 12 mlp.down_proj                int3_g128   gptqv2+awq   v2-rtn=-0.3725  a=0.11  awq-plain=-0.0004  asym=0.0970
+[gptqv2] layer 12/31 done in   40.2s  elapsed    7.7 min  eta   11.3 min
+[gptqv2] layer 13 linear_attn.out_proj         int3_g128   gptqv2+awq   v2-rtn=-0.3034  a=0.32  awq-plain=-0.0260  asym=0.0764
+[gptqv2] layer 13 linear_attn.in_proj_qkv      int3_g128   gptqv2+awq   v2-rtn=-296.6462  a=0.37  awq-plain=-0.4602  asym=0.0192
+[gptqv2] layer 13 linear_attn.in_proj_z        int3_g128   gptqv2       v2-rtn=-189.9684  a=0.21  awq-plain=+0.4203  asym=0.0192
+[gptqv2] layer 13 mlp.gate_proj                int3_g128   gptqv2       v2-rtn=-85.8721  a=0.32  awq-plain=+0.6646  asym=0.0264
+[gptqv2] layer 13 mlp.up_proj                  int3_g128   gptqv2+awq   v2-rtn=-59.1193  a=0.47  awq-plain=-0.1125  asym=0.0264
+[gptqv2] layer 13 mlp.down_proj                int3_g128   gptqv2+awq   v2-rtn=-0.3517  a=0.05  awq-plain=-0.0001  asym=0.1011
+[gptqv2] layer 13/31 done in   41.4s  elapsed    8.4 min  eta   10.8 min
+[gptqv2] layer 14 linear_attn.out_proj         int3_g128   gptqv2+awq   v2-rtn=-0.4089  a=0.32  awq-plain=-0.0474  asym=0.0602
+[gptqv2] layer 14 linear_attn.in_proj_qkv      int3_g128   gptqv2+awq   v2-rtn=-301.4107  a=0.32  awq-plain=-0.6994  asym=0.0190
+[gptqv2] layer 14 linear_attn.in_proj_z        int3_g128   gptqv2       v2-rtn=-156.8658  a=0.21  awq-plain=+0.2324  asym=0.0190
+[gptqv2] layer 14 mlp.gate_proj                int3_g128   gptqv2       v2-rtn=-91.9696  a=0.32  awq-plain=+0.5132  asym=0.0258
+[gptqv2] layer 14 mlp.up_proj                  int3_g128   gptqv2+awq   v2-rtn=-68.6028  a=0.47  awq-plain=-0.0560  asym=0.0258
+[gptqv2] layer 14 mlp.down_proj                int3_g128   gptqv2       v2-rtn=-0.3828  a=0.00  asym=0.0991
+[gptqv2] layer 14/31 done in   39.2s  elapsed    9.0 min  eta   10.2 min
+[gptqv2] layer 15 self_attn.q_proj             int3_g128   gptqv2       v2-rtn=-225.9065  a=0.26  awq-plain=+0.2004  asym=0.0229
+[gptqv2] layer 15 self_attn.k_proj             int3_g128   gptqv2       v2-rtn=-37.2625  a=0.37  awq-plain=+0.2021  asym=0.0229
+[gptqv2] layer 15 self_attn.v_proj             int3_g128   gptqv2+awq   v2-rtn=-23.1671  a=0.47  awq-plain=-0.0236  asym=0.0229
+[gptqv2] layer 15 self_attn.o_proj             int3_g128   gptqv2+awq   v2-rtn=-2.4793  a=0.26  awq-plain=-0.0537  asym=0.0636
+[gptqv2] layer 15 mlp.gate_proj                int3_g128   gptqv2       v2-rtn=-97.1859  a=0.32  awq-plain=+0.9890  asym=0.0312
+[gptqv2] layer 15 mlp.up_proj                  int3_g128   gptqv2       v2-rtn=-72.2416  a=0.47  awq-plain=+0.0247  asym=0.0312
+[gptqv2] layer 15 mlp.down_proj                int3_g128   gptqv2       v2-rtn=-0.5994  a=0.11  awq-plain=+0.0001  asym=0.0864
+[gptqv2] layer 15/31 done in   38.1s  elapsed    9.7 min  eta    9.7 min
+[gptqv2] layer 16 linear_attn.out_proj         int3_g128   gptqv2+awq   v2-rtn=-0.6199  a=0.42  awq-plain=-0.0711  asym=0.0751
+[gptqv2] layer 16 linear_attn.in_proj_qkv      int3_g128   gptqv2       v2-rtn=-310.1192  a=0.37  awq-plain=+0.6082  asym=0.0230
+[gptqv2] layer 16 linear_attn.in_proj_z        int3_g128   gptqv2       v2-rtn=-164.3592  a=0.26  awq-plain=+1.2359  asym=0.0230
+[gptqv2] layer 16 mlp.gate_proj                int3_g128   gptqv2       v2-rtn=-101.2196  a=0.26  awq-plain=+0.6356  asym=0.0366
+[gptqv2] layer 16 mlp.up_proj                  int3_g128   gptqv2+awq   v2-rtn=-75.9155  a=0.42  awq-plain=-0.0476  asym=0.0366
+[gptqv2] layer 16 mlp.down_proj                int3_g128   gptqv2       v2-rtn=-0.7573  a=0.21  awq-plain=+0.0049  asym=0.0969
+[gptqv2] layer 16/31 done in   41.7s  elapsed   10.4 min  eta    9.2 min
+[gptqv2] layer 17 linear_attn.out_proj         int3_g128   gptqv2+awq   v2-rtn=-0.5955  a=0.37  awq-plain=-0.0536  asym=0.0684
+[gptqv2] layer 17 linear_attn.in_proj_qkv      int3_g128   gptqv2       v2-rtn=-384.0461  a=0.37  awq-plain=+0.4182  asym=0.0242
+[gptqv2] layer 17 linear_attn.in_proj_z        int3_g128   gptqv2       v2-rtn=-166.3283  a=0.26  awq-plain=+2.0366  asym=0.0242
+[gptqv2] layer 17 mlp.gate_proj                int3_g128   gptqv2       v2-rtn=-113.1334  a=0.26  awq-plain=+0.6598  asym=0.0354
+[gptqv2] layer 17 mlp.up_proj                  int3_g128   gptqv2+awq   v2-rtn=-83.3899  a=0.42  awq-plain=-0.1510  asym=0.0354
+[gptqv2] layer 17 mlp.down_proj                int3_g128   gptqv2+awq   v2-rtn=-0.9457  a=0.11  awq-plain=-0.0004  asym=0.0961
+[gptqv2] layer 17/31 done in   42.0s  elapsed   11.1 min  eta    8.6 min
+[gptqv2] layer 18 linear_attn.out_proj         int3_g128   gptqv2+awq   v2-rtn=-1.0360  a=0.32  awq-plain=-0.1201  asym=0.0584
+[gptqv2] layer 18 linear_attn.in_proj_qkv      int3_g128   gptqv2       v2-rtn=-352.1170  a=0.37  awq-plain=+0.7720  asym=0.0254
+[gptqv2] layer 18 linear_attn.in_proj_z        int3_g128   gptqv2       v2-rtn=-171.0554  a=0.21  awq-plain=+0.7250  asym=0.0254
+[gptqv2] layer 18 mlp.gate_proj                int3_g128   gptqv2       v2-rtn=-166.2782  a=0.26  awq-plain=+0.7149  asym=0.0346
+[gptqv2] layer 18 mlp.up_proj                  int3_g128   gptqv2+awq   v2-rtn=-106.6731  a=0.42  awq-plain=-0.2630  asym=0.0346
+[gptqv2] layer 18 mlp.down_proj                int3_g128   gptqv2+awq   v2-rtn=-1.7673  a=0.16  awq-plain=-0.0016  asym=0.0741
+[gptqv2] layer 18/31 done in   42.2s  elapsed   11.8 min  eta    8.1 min
+[gptqv2] layer 19 self_attn.q_proj             int3_g128   gptqv2       v2-rtn=-254.4428  a=0.26  awq-plain=+0.1302  asym=0.0353
+[gptqv2] layer 19 self_attn.k_proj             int3_g128   gptqv2       v2-rtn=-38.8061  a=0.26  awq-plain=+0.2464  asym=0.0353
+[gptqv2] layer 19 self_attn.v_proj             int3_g128   gptqv2+awq   v2-rtn=-52.6763  a=0.47  awq-plain=-0.0217  asym=0.0353
+[gptqv2] layer 19 self_attn.o_proj             int3_g128   gptqv2+awq   v2-rtn=-5.9804  a=0.37  awq-plain=-0.1519  asym=0.0415
+[gptqv2] layer 19 mlp.gate_proj                int3_g128   gptqv2       v2-rtn=-186.2413  a=0.21  awq-plain=+0.9504  asym=0.0350
+[gptqv2] layer 19 mlp.up_proj                  int3_g128   gptqv2+awq   v2-rtn=-122.1727  a=0.37  awq-plain=-0.1971  asym=0.0350
+[gptqv2] layer 19 mlp.down_proj                int3_g128   gptqv2+awq   v2-rtn=-2.8659  a=0.32  awq-plain=-0.0255  asym=0.0679
+[gptqv2] layer 19/31 done in   38.1s  elapsed   12.4 min  eta    7.4 min
+[gptqv2] layer 20 linear_attn.out_proj         int3_g128   gptqv2+awq   v2-rtn=-1.4574  a=0.32  awq-plain=-0.2614  asym=0.0432
+[gptqv2] layer 20 linear_attn.in_proj_qkv      int3_g128   gptqv2       v2-rtn=-626.3998  a=0.26  awq-plain=+1.1318  asym=0.0293
+[gptqv2] layer 20 linear_attn.in_proj_z        int3_g128   gptqv2       v2-rtn=-276.0942  a=0.21  awq-plain=+2.4505  asym=0.0293
+[gptqv2] layer 20 mlp.gate_proj                int3_g128   gptqv2       v2-rtn=-249.3429  a=0.21  awq-plain=+1.4390  asym=0.0341
+[gptqv2] layer 20 mlp.up_proj                  int3_g128   gptqv2+awq   v2-rtn=-125.7299  a=0.37  awq-plain=-0.3649  asym=0.0341
+[gptqv2] layer 20 mlp.down_proj                int3_g128   gptqv2+awq   v2-rtn=-2.3041  a=0.26  awq-plain=-0.0593  asym=0.0594
+[gptqv2] layer 20/31 done in   42.5s  elapsed   13.1 min  eta    6.9 min
+[gptqv2] layer 21 linear_attn.out_proj         int3_g128   gptqv2+awq   v2-rtn=-1.4511  a=0.37  awq-plain=-0.2828  asym=0.0392
+[gptqv2] layer 21 linear_attn.in_proj_qkv      int3_g128   gptqv2       v2-rtn=-614.2607  a=0.32  awq-plain=+3.4781  asym=0.0289
+[gptqv2] layer 21 linear_attn.in_proj_z        int3_g128   gptqv2       v2-rtn=-312.7739  a=0.16  awq-plain=+1.8144  asym=0.0289
+[gptqv2] layer 21 mlp.gate_proj                int3_g128   gptqv2       v2-rtn=-262.9525  a=0.21  awq-plain=+1.2959  asym=0.0343
+[gptqv2] layer 21 mlp.up_proj                  int3_g128   gptqv2+awq   v2-rtn=-130.1544  a=0.37  awq-plain=-0.1759  asym=0.0343
+[gptqv2] layer 21 mlp.down_proj                int3_g128   gptqv2+awq   v2-rtn=-2.5206  a=0.32  awq-plain=-0.0677  asym=0.0625
+[gptqv2] layer 21/31 done in   42.8s  elapsed   13.8 min  eta    6.3 min
+[gptqv2] layer 22 linear_attn.out_proj         int3_g128   gptqv2+awq   v2-rtn=-1.1348  a=0.37  awq-plain=-0.3436  asym=0.0467
+[gptqv2] layer 22 linear_attn.in_proj_qkv      int3_g128   gptqv2       v2-rtn=-547.9547  a=0.32  awq-plain=+2.5782  asym=0.0294
+[gptqv2] layer 22 linear_attn.in_proj_z        int3_g128   gptqv2       v2-rtn=-343.0078  a=0.16  awq-plain=+2.6680  asym=0.0294
+[gptqv2] layer 22 mlp.gate_proj                int3_g128   gptqv2       v2-rtn=-363.5376  a=0.21  awq-plain=+2.2150  asym=0.0330
+[gptqv2] layer 22 mlp.up_proj                  int3_g128   gptqv2+awq   v2-rtn=-153.4488  a=0.42  awq-plain=-0.1370  asym=0.0330
+[gptqv2] layer 22 mlp.down_proj                int3_g128   gptqv2+awq   v2-rtn=-4.6882  a=0.32  awq-plain=-0.1168  asym=0.0406
+[gptqv2] layer 22/31 done in   42.6s  elapsed   14.5 min  eta    5.7 min
+[gptqv2] layer 23 self_attn.q_proj             int3_g128   gptqv2+awq   v2-rtn=-340.2399  a=0.21  awq-plain=-0.0962  asym=0.0335
+[gptqv2] layer 23 self_attn.k_proj             int3_g128   gptqv2       v2-rtn=-58.2476  a=0.37  awq-plain=+0.6179  asym=0.0335
+[gptqv2] layer 23 self_attn.v_proj             int3_g128   gptqv2       v2-rtn=-60.6644  a=0.37  awq-plain=+0.1824  asym=0.0335
+[gptqv2] layer 23 self_attn.o_proj             int3_g128   gptqv2+awq   v2-rtn=-6.5382  a=0.37  awq-plain=-0.2756  asym=0.0292
+[gptqv2] layer 23 mlp.gate_proj                int3_g128   gptqv2       v2-rtn=-315.0036  a=0.21  awq-plain=+2.6393  asym=0.0302
+[gptqv2] layer 23 mlp.up_proj                  int3_g128   gptqv2       v2-rtn=-149.4585  a=0.37  awq-plain=+0.0855  asym=0.0302
+[gptqv2] layer 23 mlp.down_proj                int3_g128   gptqv2+awq   v2-rtn=-3.9774  a=0.32  awq-plain=-0.1412  asym=0.0452
+[gptqv2] layer 23/31 done in   38.6s  elapsed   15.2 min  eta    5.1 min
+[gptqv2] layer 24 linear_attn.out_proj         int3_g128   gptqv2+awq   v2-rtn=-2.0446  a=0.37  awq-plain=-0.3831  asym=0.0367
+[gptqv2] layer 24 linear_attn.in_proj_qkv      int3_g128   gptqv2       v2-rtn=-676.6240  a=0.26  awq-plain=+2.5209  asym=0.0276
+[gptqv2] layer 24 linear_attn.in_proj_z        int3_g128   gptqv2       v2-rtn=-362.4850  a=0.11  awq-plain=+1.5000  asym=0.0276
+[gptqv2] layer 24 mlp.gate_proj                int3_g128   gptqv2       v2-rtn=-361.4784  a=0.16  awq-plain=+1.6270  asym=0.0288
+[gptqv2] layer 24 mlp.up_proj                  int3_g128   gptqv2       v2-rtn=-158.7600  a=0.37  awq-plain=+0.0711  asym=0.0288
+[gptqv2] layer 24 mlp.down_proj                int3_g128   gptqv2+awq   v2-rtn=-3.2238  a=0.32  awq-plain=-0.1193  asym=0.0492
+[gptqv2] layer 24/31 done in   42.9s  elapsed   15.9 min  eta    4.5 min
+[gptqv2] layer 25 linear_attn.out_proj         int3_g128   gptqv2+awq   v2-rtn=-1.5353  a=0.42  awq-plain=-0.5507  asym=0.0270
+[gptqv2] layer 25 linear_attn.in_proj_qkv      int3_g128   gptqv2       v2-rtn=-764.4990  a=0.26  awq-plain=+2.0048  asym=0.0260
+[gptqv2] layer 25 linear_attn.in_proj_z        int3_g128   gptqv2       v2-rtn=-400.6718  a=0.16  awq-plain=+2.9671  asym=0.0260
+[gptqv2] layer 25 mlp.gate_proj                int3_g128   gptqv2       v2-rtn=-432.1781  a=0.16  awq-plain=+2.0368  asym=0.0278
+[gptqv2] layer 25 mlp.up_proj                  int3_g128   gptqv2       v2-rtn=-171.8774  a=0.37  awq-plain=+0.1256  asym=0.0278
+[gptqv2] layer 25 mlp.down_proj                int3_g128   gptqv2+awq   v2-rtn=-3.6816  a=0.32  awq-plain=-0.1470  asym=0.0443
+[gptqv2] layer 25/31 done in   42.8s  elapsed   16.6 min  eta    3.8 min
+[gptqv2] layer 26 linear_attn.out_proj         int3_g128   gptqv2+awq   v2-rtn=-1.5833  a=0.37  awq-plain=-0.7798  asym=0.0254
+[gptqv2] layer 26 linear_attn.in_proj_qkv      int3_g128   gptqv2       v2-rtn=-621.4350  a=0.32  awq-plain=+2.9153  asym=0.0258
+[gptqv2] layer 26 linear_attn.in_proj_z        int3_g128   gptqv2       v2-rtn=-416.9294  a=0.16  awq-plain=+3.5939  asym=0.0258
+[gptqv2] layer 26 mlp.gate_proj                int3_g128   gptqv2       v2-rtn=-517.1991  a=0.21  awq-plain=+4.5038  asym=0.0283
+[gptqv2] layer 26 mlp.up_proj                  int3_g128   gptqv2       v2-rtn=-197.3149  a=0.37  awq-plain=+0.0139  asym=0.0283
+[gptqv2] layer 26 mlp.down_proj                int3_g128   gptqv2+awq   v2-rtn=-6.3571  a=0.26  awq-plain=-0.2680  asym=0.0385
+[gptqv2] layer 26/31 done in   42.7s  elapsed   17.3 min  eta    3.2 min
+[gptqv2] layer 27 self_attn.q_proj             int3_g128   gptqv2       v2-rtn=-402.1282  a=0.37  awq-plain=+1.5890  asym=0.0328
+[gptqv2] layer 27 self_attn.k_proj             int3_g128   gptqv2       v2-rtn=-71.1149  a=0.42  awq-plain=+0.6451  asym=0.0328
+[gptqv2] layer 27 self_attn.v_proj             int3_g128   gptqv2       v2-rtn=-125.3314  a=0.05  awq-plain=+0.2067  asym=0.0328
+[gptqv2] layer 27 self_attn.o_proj             int3_g128   gptqv2+awq   v2-rtn=-14.5071  a=0.42  awq-plain=-0.8763  asym=0.0338
+[gptqv2] layer 27 mlp.gate_proj                int3_g128   gptqv2       v2-rtn=-520.7667  a=0.16  awq-plain=+3.2370  asym=0.0282
+[gptqv2] layer 27 mlp.up_proj                  int3_g128   gptqv2       v2-rtn=-210.8009  a=0.37  awq-plain=+0.5548  asym=0.0282
+[gptqv2] layer 27 mlp.down_proj                int3_g128   gptqv2+awq   v2-rtn=-8.4566  a=0.32  awq-plain=-0.3154  asym=0.0359
+[gptqv2] layer 27/31 done in   38.6s  elapsed   18.0 min  eta    2.6 min
+[gptqv2] layer 28 linear_attn.out_proj         int3_g128   gptqv2+awq   v2-rtn=-6.5640  a=0.37  awq-plain=-1.5919  asym=0.0288
+[gptqv2] layer 28 linear_attn.in_proj_qkv      int3_g128   gptqv2       v2-rtn=-839.8433  a=0.26  awq-plain=+3.9027  asym=0.0276
+[gptqv2] layer 28 linear_attn.in_proj_z        int3_g128   gptqv2       v2-rtn=-414.3103  a=0.11  awq-plain=+2.2446  asym=0.0276
+[gptqv2] layer 28 mlp.gate_proj                int3_g128   gptqv2       v2-rtn=-544.7415  a=0.16  awq-plain=+3.3155  asym=0.0283
+[gptqv2] layer 28 mlp.up_proj                  int3_g128   gptqv2       v2-rtn=-238.6624  a=0.37  awq-plain=+1.0374  asym=0.0283
+[gptqv2] layer 28 mlp.down_proj                int3_g128   gptqv2+awq   v2-rtn=-9.5795  a=0.32  awq-plain=-0.4354  asym=0.0378
+[gptqv2] layer 28/31 done in   42.5s  elapsed   18.7 min  eta    1.9 min
+[gptqv2] layer 29 linear_attn.out_proj         int3_g128   gptqv2+awq   v2-rtn=-4.9620  a=0.37  awq-plain=-1.5730  asym=0.0496
+[gptqv2] layer 29 linear_attn.in_proj_qkv      int3_g128   gptqv2       v2-rtn=-615.2387  a=0.26  awq-plain=+3.4238  asym=0.0258
+[gptqv2] layer 29 linear_attn.in_proj_z        int3_g128   gptqv2       v2-rtn=-376.0068  a=0.11  awq-plain=+1.6707  asym=0.0258
+[gptqv2] layer 29 mlp.gate_proj                int3_g128   gptqv2       v2-rtn=-601.3490  a=0.16  awq-plain=+3.8510  asym=0.0290
+[gptqv2] layer 29 mlp.up_proj                  int3_g128   gptqv2       v2-rtn=-272.1701  a=0.37  awq-plain=+1.3061  asym=0.0290
+[gptqv2] layer 29 mlp.down_proj                int3_g128   gptqv2+awq   v2-rtn=-14.9949  a=0.32  awq-plain=-0.6686  asym=0.0302
+[gptqv2] layer 29/31 done in   42.8s  elapsed   19.4 min  eta    1.3 min
+[gptqv2] layer 30 linear_attn.out_proj         int3_g128   gptqv2+awq   v2-rtn=-17.8246  a=0.37  awq-plain=-2.6579  asym=0.0398
+[gptqv2] layer 30 linear_attn.in_proj_qkv      int3_g128   gptqv2       v2-rtn=-667.9120  a=0.37  awq-plain=+6.6025  asym=0.0261
+[gptqv2] layer 30 linear_attn.in_proj_z        int3_g128   gptqv2       v2-rtn=-336.2082  a=0.21  awq-plain=+2.9300  asym=0.0261
+[gptqv2] layer 30 mlp.gate_proj                int3_g128   gptqv2       v2-rtn=-520.9617  a=0.26  awq-plain=+5.6758  asym=0.0316
+[gptqv2] layer 30 mlp.up_proj                  int3_g128   gptqv2       v2-rtn=-273.5561  a=0.32  awq-plain=+0.8320  asym=0.0316
+[gptqv2] layer 30 mlp.down_proj                int3_g128   gptqv2+awq   v2-rtn=-21.0998  a=0.26  awq-plain=-0.8192  asym=0.0566
+[gptqv2] layer 30/31 done in   42.7s  elapsed   20.1 min  eta    0.6 min
+[gptqv2] layer 31 self_attn.q_proj             int3_g128   gptqv2       v2-rtn=-435.3578  a=0.32  awq-plain=+1.8630  asym=0.0339
+[gptqv2] layer 31 self_attn.k_proj             int3_g128   gptqv2       v2-rtn=-63.8261  a=0.53  awq-plain=+0.9278  asym=0.0339
+[gptqv2] layer 31 self_attn.v_proj             int3_g128   gptqv2       v2-rtn=-121.8312  a=0.26  awq-plain=+0.4911  asym=0.0339
+[gptqv2] layer 31 self_attn.o_proj             int3_g128   gptqv2+awq   v2-rtn=-52.7960  a=0.42  awq-plain=-3.4508  asym=0.0348
+[gptqv2] layer 31 mlp.gate_proj                int3_g128   gptqv2       v2-rtn=-451.5535  a=0.26  awq-plain=+3.7387  asym=0.0281
+[gptqv2] layer 31 mlp.up_proj                  int3_g128   gptqv2       v2-rtn=-264.6341  a=0.32  awq-plain=+0.9364  asym=0.0281
+[gptqv2] layer 31 mlp.down_proj                int3_g128   gptqv2+awq   v2-rtn=-63.4434  a=0.32  awq-plain=-4.4247  asym=0.0671
+[gptqv2] layer 31/31 done in   38.3s  elapsed   20.7 min  eta    0.0 min
+[gptqv2] {'targets': 200, 'gptqv2_chosen': 200, 'rtn_chosen': 0, 'chosen_by_candidate': {'gptqv2': 91, 'gptqv2+awq': 109}, 'gptqv2_exceptions': 0, 'awq': {'tensors_with_awq_candidate': 199, 'awq_chosen': 109, 'awq_minus_plain_median': -0.000956, 'awq_minus_plain_best': -4.424658, 'improved': 109, 'alpha_median': 0.3158, 'alpha_zero': 1, 'guard_rejected_tensors': 0}, 'asymmetry': {'median': 0.0283, 'max': 0.1011}}
+[validation] relative reconstruction error by storage label:
+    int3  n= 201  median 0.2652  max 0.3666  ceiling 0.8
+    raw   n= 225  median 0.0000  max 0.0022  ceiling 0.0066
+[validation] worst tensors:
+    0.3666  int3  model.language_model.layers.28.linear_attn.out_proj.weight
+    0.3640  int3  model.language_model.layers.30.linear_attn.out_proj.weight
+    0.3639  int3  model.language_model.layers.31.mlp.down_proj.weight
+    0.3572  int3  model.language_model.layers.29.linear_attn.out_proj.weight
+    0.3558  int3  model.language_model.layers.0.linear_attn.out_proj.weight
+    0.3432  int3  model.language_model.layers.25.linear_attn.out_proj.weight
+    0.3431  int3  model.language_model.layers.26.linear_attn.out_proj.weight
+    0.3404  int3  model.language_model.layers.31.self_attn.o_proj.weight
+    0.3288  int3  model.language_model.layers.24.linear_attn.out_proj.weight
+    0.3193  int3  model.language_model.layers.29.mlp.down_proj.weight
+[size] text 1,675,893,760 bytes  vision 667,028,480 bytes  size_frac 19.368%  (graders' denominator 8.0585 GiB)
+Fetching 7 files:   0%|          | 0/7 [00:00<?, ?it/s]Fetching 7 files: 100%|██████████| 7/7 [00:00<00:00, 1175.39it/s]
+[artifact] copied base assets verbatim: ['tokenizer.json', 'tokenizer_config.json', 'vocab.json', 'merges.txt', 'chat_template.jinja', 'preprocessor_config.json', 'video_preprocessor_config.json']
+[pipeline] saved to /home/marimo/CS6013/23B1225/artifacts/w07r2b_A_new128x4k/compressed
+[pipeline] post-save OK: size_frac 19.368% measured from disk with the graders' rule

@@ -1,0 +1,1224 @@
+{
+ "checkpoint": "/home/marimo/CS6013/23B1225/artifacts/w07r2b_B_new512x4k/compressed",
+ "size_frac": 0.19367949619566585,
+ "text_bytes": 1675859968,
+ "saved_bytes": 219823385,
+ "size_frac_entropy_coded": 0.16827446038992583,
+ "by_label": {
+  "int3": {
+   "tensors": 201,
+   "codes": 4200857600,
+   "stored_bits": 12715929600,
+   "entropy_bits": 10956519222.611282,
+   "entropy_per_code": 2.6082
+  }
+ },
+ "per_tensor": {
+  "model.language_model.embed_tokens.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.692,
+   "zero_entropy_per_zero": 1.307,
+   "saved_bytes": 26577359
+  },
+  "model.language_model.layers.0.linear_attn.out_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5227,
+   "zero_entropy_per_zero": 1.335,
+   "saved_bytes": 642163
+  },
+  "model.language_model.layers.0.linear_attn.in_proj_qkv.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5889,
+   "zero_entropy_per_zero": 1.1844,
+   "saved_bytes": 1114360
+  },
+  "model.language_model.layers.0.linear_attn.in_proj_z.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5917,
+   "zero_entropy_per_zero": 1.1851,
+   "saved_bytes": 553219
+  },
+  "model.language_model.layers.0.mlp.gate_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5938,
+   "zero_entropy_per_zero": 1.0947,
+   "saved_bytes": 1241338
+  },
+  "model.language_model.layers.0.mlp.up_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5935,
+   "zero_entropy_per_zero": 1.0986,
+   "saved_bytes": 1242153
+  },
+  "model.language_model.layers.0.mlp.down_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5775,
+   "zero_entropy_per_zero": 1.1348,
+   "saved_bytes": 1288342
+  },
+  "model.language_model.layers.1.linear_attn.out_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5436,
+   "zero_entropy_per_zero": 1.2645,
+   "saved_bytes": 615488
+  },
+  "model.language_model.layers.1.linear_attn.in_proj_qkv.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.586,
+   "zero_entropy_per_zero": 1.1277,
+   "saved_bytes": 1122981
+  },
+  "model.language_model.layers.1.linear_attn.in_proj_z.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5869,
+   "zero_entropy_per_zero": 1.1647,
+   "saved_bytes": 559793
+  },
+  "model.language_model.layers.1.mlp.gate_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5923,
+   "zero_entropy_per_zero": 1.0977,
+   "saved_bytes": 1245668
+  },
+  "model.language_model.layers.1.mlp.up_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.593,
+   "zero_entropy_per_zero": 1.0941,
+   "saved_bytes": 1243748
+  },
+  "model.language_model.layers.1.mlp.down_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5811,
+   "zero_entropy_per_zero": 1.1495,
+   "saved_bytes": 1277449
+  },
+  "model.language_model.layers.2.linear_attn.out_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5631,
+   "zero_entropy_per_zero": 1.1953,
+   "saved_bytes": 590668
+  },
+  "model.language_model.layers.2.linear_attn.in_proj_qkv.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5884,
+   "zero_entropy_per_zero": 1.1193,
+   "saved_bytes": 1116908
+  },
+  "model.language_model.layers.2.linear_attn.in_proj_z.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5897,
+   "zero_entropy_per_zero": 1.1396,
+   "saved_bytes": 556333
+  },
+  "model.language_model.layers.2.mlp.gate_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5948,
+   "zero_entropy_per_zero": 1.0788,
+   "saved_bytes": 1238819
+  },
+  "model.language_model.layers.2.mlp.up_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5936,
+   "zero_entropy_per_zero": 1.0885,
+   "saved_bytes": 1242038
+  },
+  "model.language_model.layers.2.mlp.down_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5914,
+   "zero_entropy_per_zero": 1.1394,
+   "saved_bytes": 1247512
+  },
+  "model.language_model.layers.3.self_attn.q_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5898,
+   "zero_entropy_per_zero": 1.1003,
+   "saved_bytes": 1113700
+  },
+  "model.language_model.layers.3.self_attn.k_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.585,
+   "zero_entropy_per_zero": 1.1491,
+   "saved_bytes": 140208
+  },
+  "model.language_model.layers.3.self_attn.v_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5841,
+   "zero_entropy_per_zero": 1.1406,
+   "saved_bytes": 140534
+  },
+  "model.language_model.layers.3.self_attn.o_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5256,
+   "zero_entropy_per_zero": 1.2882,
+   "saved_bytes": 638859
+  },
+  "model.language_model.layers.3.mlp.gate_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5934,
+   "zero_entropy_per_zero": 1.0871,
+   "saved_bytes": 1242770
+  },
+  "model.language_model.layers.3.mlp.up_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5933,
+   "zero_entropy_per_zero": 1.0887,
+   "saved_bytes": 1243051
+  },
+  "model.language_model.layers.3.mlp.down_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.587,
+   "zero_entropy_per_zero": 1.1455,
+   "saved_bytes": 1260225
+  },
+  "model.language_model.layers.4.linear_attn.out_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5528,
+   "zero_entropy_per_zero": 1.2281,
+   "saved_bytes": 603848
+  },
+  "model.language_model.layers.4.linear_attn.in_proj_qkv.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5907,
+   "zero_entropy_per_zero": 1.1189,
+   "saved_bytes": 1111038
+  },
+  "model.language_model.layers.4.linear_attn.in_proj_z.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5935,
+   "zero_entropy_per_zero": 1.091,
+   "saved_bytes": 551861
+  },
+  "model.language_model.layers.4.mlp.gate_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5929,
+   "zero_entropy_per_zero": 1.0955,
+   "saved_bytes": 1243835
+  },
+  "model.language_model.layers.4.mlp.up_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5921,
+   "zero_entropy_per_zero": 1.0977,
+   "saved_bytes": 1246209
+  },
+  "model.language_model.layers.4.mlp.down_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5839,
+   "zero_entropy_per_zero": 1.1537,
+   "saved_bytes": 1269033
+  },
+  "model.language_model.layers.5.linear_attn.out_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5456,
+   "zero_entropy_per_zero": 1.237,
+   "saved_bytes": 613148
+  },
+  "model.language_model.layers.5.linear_attn.in_proj_qkv.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5875,
+   "zero_entropy_per_zero": 1.12,
+   "saved_bytes": 1119433
+  },
+  "model.language_model.layers.5.linear_attn.in_proj_z.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5926,
+   "zero_entropy_per_zero": 1.0897,
+   "saved_bytes": 553086
+  },
+  "model.language_model.layers.5.mlp.gate_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5941,
+   "zero_entropy_per_zero": 1.0857,
+   "saved_bytes": 1240707
+  },
+  "model.language_model.layers.5.mlp.up_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5914,
+   "zero_entropy_per_zero": 1.1,
+   "saved_bytes": 1248408
+  },
+  "model.language_model.layers.5.mlp.down_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5767,
+   "zero_entropy_per_zero": 1.1914,
+   "saved_bytes": 1289642
+  },
+  "model.language_model.layers.6.linear_attn.out_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5514,
+   "zero_entropy_per_zero": 1.226,
+   "saved_bytes": 605674
+  },
+  "model.language_model.layers.6.linear_attn.in_proj_qkv.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5854,
+   "zero_entropy_per_zero": 1.1275,
+   "saved_bytes": 1124684
+  },
+  "model.language_model.layers.6.linear_attn.in_proj_z.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5894,
+   "zero_entropy_per_zero": 1.1023,
+   "saved_bytes": 557058
+  },
+  "model.language_model.layers.6.mlp.gate_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5878,
+   "zero_entropy_per_zero": 1.1337,
+   "saved_bytes": 1258120
+  },
+  "model.language_model.layers.6.mlp.up_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5883,
+   "zero_entropy_per_zero": 1.1134,
+   "saved_bytes": 1257174
+  },
+  "model.language_model.layers.6.mlp.down_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5738,
+   "zero_entropy_per_zero": 1.1996,
+   "saved_bytes": 1297926
+  },
+  "model.language_model.layers.7.self_attn.q_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5816,
+   "zero_entropy_per_zero": 1.1477,
+   "saved_bytes": 1134362
+  },
+  "model.language_model.layers.7.self_attn.k_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5792,
+   "zero_entropy_per_zero": 1.1105,
+   "saved_bytes": 142220
+  },
+  "model.language_model.layers.7.self_attn.v_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.575,
+   "zero_entropy_per_zero": 1.1503,
+   "saved_bytes": 143488
+  },
+  "model.language_model.layers.7.self_attn.o_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5598,
+   "zero_entropy_per_zero": 1.2031,
+   "saved_bytes": 594833
+  },
+  "model.language_model.layers.7.mlp.gate_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5935,
+   "zero_entropy_per_zero": 1.0828,
+   "saved_bytes": 1242372
+  },
+  "model.language_model.layers.7.mlp.up_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5891,
+   "zero_entropy_per_zero": 1.112,
+   "saved_bytes": 1254732
+  },
+  "model.language_model.layers.7.mlp.down_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5778,
+   "zero_entropy_per_zero": 1.1683,
+   "saved_bytes": 1286794
+  },
+  "model.language_model.layers.8.linear_attn.out_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5505,
+   "zero_entropy_per_zero": 1.2217,
+   "saved_bytes": 606823
+  },
+  "model.language_model.layers.8.linear_attn.in_proj_qkv.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5854,
+   "zero_entropy_per_zero": 1.1257,
+   "saved_bytes": 1124707
+  },
+  "model.language_model.layers.8.linear_attn.in_proj_z.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5875,
+   "zero_entropy_per_zero": 1.0998,
+   "saved_bytes": 559557
+  },
+  "model.language_model.layers.8.mlp.gate_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5928,
+   "zero_entropy_per_zero": 1.0861,
+   "saved_bytes": 1244614
+  },
+  "model.language_model.layers.8.mlp.up_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5879,
+   "zero_entropy_per_zero": 1.1113,
+   "saved_bytes": 1258460
+  },
+  "model.language_model.layers.8.mlp.down_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.58,
+   "zero_entropy_per_zero": 1.1538,
+   "saved_bytes": 1280518
+  },
+  "model.language_model.layers.9.linear_attn.out_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5564,
+   "zero_entropy_per_zero": 1.1948,
+   "saved_bytes": 599430
+  },
+  "model.language_model.layers.9.linear_attn.in_proj_qkv.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5854,
+   "zero_entropy_per_zero": 1.1277,
+   "saved_bytes": 1124648
+  },
+  "model.language_model.layers.9.linear_attn.in_proj_z.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5886,
+   "zero_entropy_per_zero": 1.1066,
+   "saved_bytes": 558076
+  },
+  "model.language_model.layers.9.mlp.gate_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5913,
+   "zero_entropy_per_zero": 1.0857,
+   "saved_bytes": 1248894
+  },
+  "model.language_model.layers.9.mlp.up_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5873,
+   "zero_entropy_per_zero": 1.1067,
+   "saved_bytes": 1260203
+  },
+  "model.language_model.layers.9.mlp.down_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5805,
+   "zero_entropy_per_zero": 1.1623,
+   "saved_bytes": 1278863
+  },
+  "model.language_model.layers.10.linear_attn.out_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5556,
+   "zero_entropy_per_zero": 1.1962,
+   "saved_bytes": 600398
+  },
+  "model.language_model.layers.10.linear_attn.in_proj_qkv.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5828,
+   "zero_entropy_per_zero": 1.1206,
+   "saved_bytes": 1131539
+  },
+  "model.language_model.layers.10.linear_attn.in_proj_z.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5882,
+   "zero_entropy_per_zero": 1.1155,
+   "saved_bytes": 558589
+  },
+  "model.language_model.layers.10.mlp.gate_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5878,
+   "zero_entropy_per_zero": 1.1,
+   "saved_bytes": 1258988
+  },
+  "model.language_model.layers.10.mlp.up_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5852,
+   "zero_entropy_per_zero": 1.1206,
+   "saved_bytes": 1266225
+  },
+  "model.language_model.layers.10.mlp.down_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.576,
+   "zero_entropy_per_zero": 1.1645,
+   "saved_bytes": 1292283
+  },
+  "model.language_model.layers.11.self_attn.q_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5788,
+   "zero_entropy_per_zero": 1.1527,
+   "saved_bytes": 1141481
+  },
+  "model.language_model.layers.11.self_attn.k_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5752,
+   "zero_entropy_per_zero": 1.1228,
+   "saved_bytes": 143506
+  },
+  "model.language_model.layers.11.self_attn.v_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5734,
+   "zero_entropy_per_zero": 1.1544,
+   "saved_bytes": 144000
+  },
+  "model.language_model.layers.11.self_attn.o_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5619,
+   "zero_entropy_per_zero": 1.2113,
+   "saved_bytes": 591983
+  },
+  "model.language_model.layers.11.mlp.gate_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5898,
+   "zero_entropy_per_zero": 1.0954,
+   "saved_bytes": 1253108
+  },
+  "model.language_model.layers.11.mlp.up_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5855,
+   "zero_entropy_per_zero": 1.1209,
+   "saved_bytes": 1265208
+  },
+  "model.language_model.layers.11.mlp.down_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5778,
+   "zero_entropy_per_zero": 1.1459,
+   "saved_bytes": 1287465
+  },
+  "model.language_model.layers.12.linear_attn.out_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5632,
+   "zero_entropy_per_zero": 1.188,
+   "saved_bytes": 590608
+  },
+  "model.language_model.layers.12.linear_attn.in_proj_qkv.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5824,
+   "zero_entropy_per_zero": 1.1304,
+   "saved_bytes": 1132587
+  },
+  "model.language_model.layers.12.linear_attn.in_proj_z.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5878,
+   "zero_entropy_per_zero": 1.1187,
+   "saved_bytes": 559071
+  },
+  "model.language_model.layers.12.mlp.gate_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5886,
+   "zero_entropy_per_zero": 1.1032,
+   "saved_bytes": 1256576
+  },
+  "model.language_model.layers.12.mlp.up_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5854,
+   "zero_entropy_per_zero": 1.1238,
+   "saved_bytes": 1265521
+  },
+  "model.language_model.layers.12.mlp.down_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5719,
+   "zero_entropy_per_zero": 1.1573,
+   "saved_bytes": 1304445
+  },
+  "model.language_model.layers.13.linear_attn.out_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5567,
+   "zero_entropy_per_zero": 1.1998,
+   "saved_bytes": 598936
+  },
+  "model.language_model.layers.13.linear_attn.in_proj_qkv.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5824,
+   "zero_entropy_per_zero": 1.1347,
+   "saved_bytes": 1132517
+  },
+  "model.language_model.layers.13.linear_attn.in_proj_z.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5883,
+   "zero_entropy_per_zero": 1.1303,
+   "saved_bytes": 558264
+  },
+  "model.language_model.layers.13.mlp.gate_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5885,
+   "zero_entropy_per_zero": 1.103,
+   "saved_bytes": 1256718
+  },
+  "model.language_model.layers.13.mlp.up_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5861,
+   "zero_entropy_per_zero": 1.1235,
+   "saved_bytes": 1263419
+  },
+  "model.language_model.layers.13.mlp.down_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5737,
+   "zero_entropy_per_zero": 1.1684,
+   "saved_bytes": 1298933
+  },
+  "model.language_model.layers.14.linear_attn.out_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5488,
+   "zero_entropy_per_zero": 1.2051,
+   "saved_bytes": 609305
+  },
+  "model.language_model.layers.14.linear_attn.in_proj_qkv.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5824,
+   "zero_entropy_per_zero": 1.1351,
+   "saved_bytes": 1132284
+  },
+  "model.language_model.layers.14.linear_attn.in_proj_z.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5865,
+   "zero_entropy_per_zero": 1.1362,
+   "saved_bytes": 560508
+  },
+  "model.language_model.layers.14.mlp.gate_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5879,
+   "zero_entropy_per_zero": 1.1094,
+   "saved_bytes": 1258273
+  },
+  "model.language_model.layers.14.mlp.up_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5851,
+   "zero_entropy_per_zero": 1.1338,
+   "saved_bytes": 1266122
+  },
+  "model.language_model.layers.14.mlp.down_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5712,
+   "zero_entropy_per_zero": 1.1619,
+   "saved_bytes": 1306341
+  },
+  "model.language_model.layers.15.self_attn.q_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5827,
+   "zero_entropy_per_zero": 1.1313,
+   "saved_bytes": 1131810
+  },
+  "model.language_model.layers.15.self_attn.k_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5827,
+   "zero_entropy_per_zero": 1.1191,
+   "saved_bytes": 141030
+  },
+  "model.language_model.layers.15.self_attn.v_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5792,
+   "zero_entropy_per_zero": 1.1401,
+   "saved_bytes": 142146
+  },
+  "model.language_model.layers.15.self_attn.o_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5714,
+   "zero_entropy_per_zero": 1.1684,
+   "saved_bytes": 580033
+  },
+  "model.language_model.layers.15.mlp.gate_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5885,
+   "zero_entropy_per_zero": 1.1041,
+   "saved_bytes": 1256793
+  },
+  "model.language_model.layers.15.mlp.up_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5853,
+   "zero_entropy_per_zero": 1.1231,
+   "saved_bytes": 1265641
+  },
+  "model.language_model.layers.15.mlp.down_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5702,
+   "zero_entropy_per_zero": 1.1678,
+   "saved_bytes": 1309219
+  },
+  "model.language_model.layers.16.linear_attn.out_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.551,
+   "zero_entropy_per_zero": 1.2332,
+   "saved_bytes": 606057
+  },
+  "model.language_model.layers.16.linear_attn.in_proj_qkv.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5828,
+   "zero_entropy_per_zero": 1.1363,
+   "saved_bytes": 1131248
+  },
+  "model.language_model.layers.16.linear_attn.in_proj_z.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5892,
+   "zero_entropy_per_zero": 1.1237,
+   "saved_bytes": 557208
+  },
+  "model.language_model.layers.16.mlp.gate_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.587,
+   "zero_entropy_per_zero": 1.106,
+   "saved_bytes": 1261008
+  },
+  "model.language_model.layers.16.mlp.up_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5849,
+   "zero_entropy_per_zero": 1.1245,
+   "saved_bytes": 1266900
+  },
+  "model.language_model.layers.16.mlp.down_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.567,
+   "zero_entropy_per_zero": 1.1892,
+   "saved_bytes": 1318177
+  },
+  "model.language_model.layers.17.linear_attn.out_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5588,
+   "zero_entropy_per_zero": 1.1868,
+   "saved_bytes": 596394
+  },
+  "model.language_model.layers.17.linear_attn.in_proj_qkv.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5806,
+   "zero_entropy_per_zero": 1.128,
+   "saved_bytes": 1137277
+  },
+  "model.language_model.layers.17.linear_attn.in_proj_z.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5892,
+   "zero_entropy_per_zero": 1.123,
+   "saved_bytes": 557206
+  },
+  "model.language_model.layers.17.mlp.gate_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5872,
+   "zero_entropy_per_zero": 1.1057,
+   "saved_bytes": 1260577
+  },
+  "model.language_model.layers.17.mlp.up_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5861,
+   "zero_entropy_per_zero": 1.1222,
+   "saved_bytes": 1263477
+  },
+  "model.language_model.layers.17.mlp.down_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5664,
+   "zero_entropy_per_zero": 1.1827,
+   "saved_bytes": 1319950
+  },
+  "model.language_model.layers.18.linear_attn.out_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5483,
+   "zero_entropy_per_zero": 1.2105,
+   "saved_bytes": 609922
+  },
+  "model.language_model.layers.18.linear_attn.in_proj_qkv.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5832,
+   "zero_entropy_per_zero": 1.1234,
+   "saved_bytes": 1130416
+  },
+  "model.language_model.layers.18.linear_attn.in_proj_z.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5891,
+   "zero_entropy_per_zero": 1.1171,
+   "saved_bytes": 557353
+  },
+  "model.language_model.layers.18.mlp.gate_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5832,
+   "zero_entropy_per_zero": 1.1167,
+   "saved_bytes": 1272121
+  },
+  "model.language_model.layers.18.mlp.up_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5837,
+   "zero_entropy_per_zero": 1.1331,
+   "saved_bytes": 1270205
+  },
+  "model.language_model.layers.18.mlp.down_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5514,
+   "zero_entropy_per_zero": 1.2412,
+   "saved_bytes": 1362982
+  },
+  "model.language_model.layers.19.self_attn.q_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.58,
+   "zero_entropy_per_zero": 1.1462,
+   "saved_bytes": 1138480
+  },
+  "model.language_model.layers.19.self_attn.k_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5794,
+   "zero_entropy_per_zero": 1.1331,
+   "saved_bytes": 142085
+  },
+  "model.language_model.layers.19.self_attn.v_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.567,
+   "zero_entropy_per_zero": 1.1567,
+   "saved_bytes": 146097
+  },
+  "model.language_model.layers.19.self_attn.o_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5562,
+   "zero_entropy_per_zero": 1.2061,
+   "saved_bytes": 599608
+  },
+  "model.language_model.layers.19.mlp.gate_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5853,
+   "zero_entropy_per_zero": 1.1099,
+   "saved_bytes": 1266010
+  },
+  "model.language_model.layers.19.mlp.up_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.584,
+   "zero_entropy_per_zero": 1.121,
+   "saved_bytes": 1269749
+  },
+  "model.language_model.layers.19.mlp.down_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5529,
+   "zero_entropy_per_zero": 1.2105,
+   "saved_bytes": 1359326
+  },
+  "model.language_model.layers.20.linear_attn.out_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5339,
+   "zero_entropy_per_zero": 1.2772,
+   "saved_bytes": 628106
+  },
+  "model.language_model.layers.20.linear_attn.in_proj_qkv.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5871,
+   "zero_entropy_per_zero": 1.1099,
+   "saved_bytes": 1120566
+  },
+  "model.language_model.layers.20.linear_attn.in_proj_z.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5906,
+   "zero_entropy_per_zero": 1.1142,
+   "saved_bytes": 555444
+  },
+  "model.language_model.layers.20.mlp.gate_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5848,
+   "zero_entropy_per_zero": 1.1169,
+   "saved_bytes": 1267329
+  },
+  "model.language_model.layers.20.mlp.up_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5848,
+   "zero_entropy_per_zero": 1.1201,
+   "saved_bytes": 1267188
+  },
+  "model.language_model.layers.20.mlp.down_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5715,
+   "zero_entropy_per_zero": 1.1681,
+   "saved_bytes": 1305452
+  },
+  "model.language_model.layers.21.linear_attn.out_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5223,
+   "zero_entropy_per_zero": 1.3415,
+   "saved_bytes": 642636
+  },
+  "model.language_model.layers.21.linear_attn.in_proj_qkv.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5894,
+   "zero_entropy_per_zero": 1.1153,
+   "saved_bytes": 1114427
+  },
+  "model.language_model.layers.21.linear_attn.in_proj_z.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5896,
+   "zero_entropy_per_zero": 1.1162,
+   "saved_bytes": 556699
+  },
+  "model.language_model.layers.21.mlp.gate_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5857,
+   "zero_entropy_per_zero": 1.1157,
+   "saved_bytes": 1264703
+  },
+  "model.language_model.layers.21.mlp.up_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5847,
+   "zero_entropy_per_zero": 1.1173,
+   "saved_bytes": 1267692
+  },
+  "model.language_model.layers.21.mlp.down_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5685,
+   "zero_entropy_per_zero": 1.1731,
+   "saved_bytes": 1314057
+  },
+  "model.language_model.layers.22.linear_attn.out_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.532,
+   "zero_entropy_per_zero": 1.3203,
+   "saved_bytes": 630081
+  },
+  "model.language_model.layers.22.linear_attn.in_proj_qkv.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5903,
+   "zero_entropy_per_zero": 1.1084,
+   "saved_bytes": 1112178
+  },
+  "model.language_model.layers.22.linear_attn.in_proj_z.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5905,
+   "zero_entropy_per_zero": 1.1277,
+   "saved_bytes": 555439
+  },
+  "model.language_model.layers.22.mlp.gate_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5843,
+   "zero_entropy_per_zero": 1.1128,
+   "saved_bytes": 1268904
+  },
+  "model.language_model.layers.22.mlp.up_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5842,
+   "zero_entropy_per_zero": 1.1237,
+   "saved_bytes": 1268849
+  },
+  "model.language_model.layers.22.mlp.down_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5639,
+   "zero_entropy_per_zero": 1.1904,
+   "saved_bytes": 1327268
+  },
+  "model.language_model.layers.23.self_attn.q_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5865,
+   "zero_entropy_per_zero": 1.1342,
+   "saved_bytes": 1121783
+  },
+  "model.language_model.layers.23.self_attn.k_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5777,
+   "zero_entropy_per_zero": 1.118,
+   "saved_bytes": 142673
+  },
+  "model.language_model.layers.23.self_attn.v_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5653,
+   "zero_entropy_per_zero": 1.1838,
+   "saved_bytes": 146588
+  },
+  "model.language_model.layers.23.self_attn.o_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5466,
+   "zero_entropy_per_zero": 1.234,
+   "saved_bytes": 611845
+  },
+  "model.language_model.layers.23.mlp.gate_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5896,
+   "zero_entropy_per_zero": 1.1046,
+   "saved_bytes": 1253474
+  },
+  "model.language_model.layers.23.mlp.up_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5897,
+   "zero_entropy_per_zero": 1.1002,
+   "saved_bytes": 1253190
+  },
+  "model.language_model.layers.23.mlp.down_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5742,
+   "zero_entropy_per_zero": 1.161,
+   "saved_bytes": 1297729
+  },
+  "model.language_model.layers.24.linear_attn.out_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.532,
+   "zero_entropy_per_zero": 1.3014,
+   "saved_bytes": 630361
+  },
+  "model.language_model.layers.24.linear_attn.in_proj_qkv.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5904,
+   "zero_entropy_per_zero": 1.1143,
+   "saved_bytes": 1111792
+  },
+  "model.language_model.layers.24.linear_attn.in_proj_z.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5905,
+   "zero_entropy_per_zero": 1.1396,
+   "saved_bytes": 555329
+  },
+  "model.language_model.layers.24.mlp.gate_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5913,
+   "zero_entropy_per_zero": 1.1018,
+   "saved_bytes": 1248500
+  },
+  "model.language_model.layers.24.mlp.up_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5914,
+   "zero_entropy_per_zero": 1.0955,
+   "saved_bytes": 1248347
+  },
+  "model.language_model.layers.24.mlp.down_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5811,
+   "zero_entropy_per_zero": 1.145,
+   "saved_bytes": 1277475
+  },
+  "model.language_model.layers.25.linear_attn.out_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5214,
+   "zero_entropy_per_zero": 1.3557,
+   "saved_bytes": 643630
+  },
+  "model.language_model.layers.25.linear_attn.in_proj_qkv.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5901,
+   "zero_entropy_per_zero": 1.1201,
+   "saved_bytes": 1112416
+  },
+  "model.language_model.layers.25.linear_attn.in_proj_z.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5903,
+   "zero_entropy_per_zero": 1.1329,
+   "saved_bytes": 555636
+  },
+  "model.language_model.layers.25.mlp.gate_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.592,
+   "zero_entropy_per_zero": 1.1031,
+   "saved_bytes": 1246573
+  },
+  "model.language_model.layers.25.mlp.up_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5923,
+   "zero_entropy_per_zero": 1.0901,
+   "saved_bytes": 1245805
+  },
+  "model.language_model.layers.25.mlp.down_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5834,
+   "zero_entropy_per_zero": 1.1353,
+   "saved_bytes": 1271086
+  },
+  "model.language_model.layers.26.linear_attn.out_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5379,
+   "zero_entropy_per_zero": 1.3494,
+   "saved_bytes": 622021
+  },
+  "model.language_model.layers.26.linear_attn.in_proj_qkv.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.592,
+   "zero_entropy_per_zero": 1.1137,
+   "saved_bytes": 1107572
+  },
+  "model.language_model.layers.26.linear_attn.in_proj_z.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5903,
+   "zero_entropy_per_zero": 1.1344,
+   "saved_bytes": 555628
+  },
+  "model.language_model.layers.26.mlp.gate_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5906,
+   "zero_entropy_per_zero": 1.1073,
+   "saved_bytes": 1250509
+  },
+  "model.language_model.layers.26.mlp.up_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5921,
+   "zero_entropy_per_zero": 1.0934,
+   "saved_bytes": 1246230
+  },
+  "model.language_model.layers.26.mlp.down_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5867,
+   "zero_entropy_per_zero": 1.1262,
+   "saved_bytes": 1261641
+  },
+  "model.language_model.layers.27.self_attn.q_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5824,
+   "zero_entropy_per_zero": 1.1739,
+   "saved_bytes": 1131505
+  },
+  "model.language_model.layers.27.self_attn.k_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.572,
+   "zero_entropy_per_zero": 1.1461,
+   "saved_bytes": 144479
+  },
+  "model.language_model.layers.27.self_attn.v_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.554,
+   "zero_entropy_per_zero": 1.2308,
+   "saved_bytes": 150148
+  },
+  "model.language_model.layers.27.self_attn.o_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5489,
+   "zero_entropy_per_zero": 1.2313,
+   "saved_bytes": 608917
+  },
+  "model.language_model.layers.27.mlp.gate_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5907,
+   "zero_entropy_per_zero": 1.1187,
+   "saved_bytes": 1249820
+  },
+  "model.language_model.layers.27.mlp.up_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5917,
+   "zero_entropy_per_zero": 1.1002,
+   "saved_bytes": 1247407
+  },
+  "model.language_model.layers.27.mlp.down_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5778,
+   "zero_entropy_per_zero": 1.1528,
+   "saved_bytes": 1287025
+  },
+  "model.language_model.layers.28.linear_attn.out_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.508,
+   "zero_entropy_per_zero": 1.3853,
+   "saved_bytes": 660858
+  },
+  "model.language_model.layers.28.linear_attn.in_proj_qkv.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5903,
+   "zero_entropy_per_zero": 1.1281,
+   "saved_bytes": 1111928
+  },
+  "model.language_model.layers.28.linear_attn.in_proj_z.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5893,
+   "zero_entropy_per_zero": 1.1513,
+   "saved_bytes": 556780
+  },
+  "model.language_model.layers.28.mlp.gate_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5897,
+   "zero_entropy_per_zero": 1.1312,
+   "saved_bytes": 1252668
+  },
+  "model.language_model.layers.28.mlp.up_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5912,
+   "zero_entropy_per_zero": 1.1051,
+   "saved_bytes": 1248797
+  },
+  "model.language_model.layers.28.mlp.down_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5734,
+   "zero_entropy_per_zero": 1.1706,
+   "saved_bytes": 1299878
+  },
+  "model.language_model.layers.29.linear_attn.out_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5145,
+   "zero_entropy_per_zero": 1.4011,
+   "saved_bytes": 652158
+  },
+  "model.language_model.layers.29.linear_attn.in_proj_qkv.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.59,
+   "zero_entropy_per_zero": 1.1361,
+   "saved_bytes": 1112381
+  },
+  "model.language_model.layers.29.linear_attn.in_proj_z.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.589,
+   "zero_entropy_per_zero": 1.1396,
+   "saved_bytes": 557192
+  },
+  "model.language_model.layers.29.mlp.gate_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5885,
+   "zero_entropy_per_zero": 1.1582,
+   "saved_bytes": 1255444
+  },
+  "model.language_model.layers.29.mlp.up_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5919,
+   "zero_entropy_per_zero": 1.1052,
+   "saved_bytes": 1246644
+  },
+  "model.language_model.layers.29.mlp.down_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5717,
+   "zero_entropy_per_zero": 1.1753,
+   "saved_bytes": 1304552
+  },
+  "model.language_model.layers.30.linear_attn.out_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5003,
+   "zero_entropy_per_zero": 1.4022,
+   "saved_bytes": 670776
+  },
+  "model.language_model.layers.30.linear_attn.in_proj_qkv.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5871,
+   "zero_entropy_per_zero": 1.1474,
+   "saved_bytes": 1119842
+  },
+  "model.language_model.layers.30.linear_attn.in_proj_z.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5869,
+   "zero_entropy_per_zero": 1.1383,
+   "saved_bytes": 559953
+  },
+  "model.language_model.layers.30.mlp.gate_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5897,
+   "zero_entropy_per_zero": 1.1565,
+   "saved_bytes": 1252080
+  },
+  "model.language_model.layers.30.mlp.up_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5915,
+   "zero_entropy_per_zero": 1.1095,
+   "saved_bytes": 1247631
+  },
+  "model.language_model.layers.30.mlp.down_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5682,
+   "zero_entropy_per_zero": 1.2077,
+   "saved_bytes": 1314319
+  },
+  "model.language_model.layers.31.self_attn.q_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5859,
+   "zero_entropy_per_zero": 1.1589,
+   "saved_bytes": 1122819
+  },
+  "model.language_model.layers.31.self_attn.k_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.575,
+   "zero_entropy_per_zero": 1.1518,
+   "saved_bytes": 143471
+  },
+  "model.language_model.layers.31.self_attn.v_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5752,
+   "zero_entropy_per_zero": 1.1923,
+   "saved_bytes": 143314
+  },
+  "model.language_model.layers.31.self_attn.o_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.497,
+   "zero_entropy_per_zero": 1.3251,
+   "saved_bytes": 675962
+  },
+  "model.language_model.layers.31.mlp.gate_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5919,
+   "zero_entropy_per_zero": 1.1381,
+   "saved_bytes": 1245797
+  },
+  "model.language_model.layers.31.mlp.up_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5919,
+   "zero_entropy_per_zero": 1.1128,
+   "saved_bytes": 1246379
+  },
+  "model.language_model.layers.31.mlp.down_proj.weight": {
+   "bits": 3,
+   "code_entropy_per_code": 2.5466,
+   "zero_entropy_per_zero": 1.3047,
+   "saved_bytes": 1375742
+  }
+ }
+}
