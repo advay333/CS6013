@@ -1,0 +1,91 @@
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files:  50%|█████     | 1/2 [00:14<00:14, 14.69s/it]Fetching 2 files: 100%|██████████| 2/2 [00:18<00:00,  8.48s/it]Fetching 2 files: 100%|██████████| 2/2 [00:18<00:00,  9.41s/it]
+Loading weights:   0%|          | 0/723 [00:00<?, ?it/s]Loading weights:   5%|▍         | 35/723 [00:00<00:02, 332.35it/s]Loading weights:  11%|█         | 79/723 [00:00<00:01, 385.63it/s]Loading weights:  16%|█▋        | 119/723 [00:00<00:01, 382.88it/s]Loading weights:  23%|██▎       | 168/723 [00:00<00:01, 419.74it/s]Loading weights:  29%|██▉       | 211/723 [00:00<00:01, 403.84it/s]Loading weights:  35%|███▌      | 254/723 [00:00<00:01, 412.17it/s]Loading weights:  42%|████▏     | 301/723 [00:00<00:00, 428.98it/s]Loading weights:  48%|████▊     | 345/723 [00:00<00:00, 409.69it/s]Loading weights:  54%|█████▍    | 393/723 [00:00<00:00, 430.31it/s]Loading weights:  62%|██████▏   | 451/723 [00:01<00:00, 474.70it/s]Loading weights:  93%|█████████▎| 674/723 [00:01<00:00, 996.25it/s]Loading weights: 100%|██████████| 723/723 [00:01<00:00, 613.97it/s]
+  [base 1/88] aime_2025/22#0 15691 tokens
+  [base 2/88] aime_2025/21#0 15866 tokens
+  [base 3/88] aime_2026/20#0 7987 tokens
+  [base 4/88] hmmt_feb_2025/1#0 8349 tokens
+  [base 5/88] aime_2025/8#0 21471 tokens
+  [base 6/88] aime_2025/26#0 22371 tokens
+  [base 7/88] aime_2026/16#0 8684 tokens
+  [base 8/88] hmmt_feb_2026/21#0 17927 tokens
+  [base 9/88] aime_2026/7#0 13217 tokens
+  [base 10/88] hmmt_feb_2025/26#0 28923 tokens
+  [base 11/88] hmmt_feb_2025/11#0 30443 tokens
+  [base 12/88] hmmt_feb_2026/13#0 25843 tokens
+  [base 13/88] hmmt_feb_2025/16#0 24810 tokens
+  [base 14/88] hmmt_feb_2025/4#0 20187 tokens
+  [base 15/88] aime_2025/11#5 27884 tokens
+  [base 16/88] aime_2026/25#0 23943 tokens
+  [base 17/88] hmmt_feb_2025/8#2 28071 tokens
+  [base 18/88] hmmt_feb_2026/30#3 25357 tokens
+  [base 19/88] aime_2026/30#4 22894 tokens
+  [base 20/88] aime_2026/9#1 30598 tokens
+  [base 21/88] aime_2026/12#0 26952 tokens
+  [base 22/88] hmmt_feb_2026/3#5 25631 tokens
+  [base 23/88] aime_2026/13#3 25375 tokens
+  [base 24/88] hmmt_feb_2026/2#0 24075 tokens
+  [base 25/88] hmmt_feb_2026/14#0 6213 tokens
+  [base 26/88] hmmt_feb_2026/9#6 30822 tokens
+  [base 27/88] hmmt_feb_2026/32#0 26844 tokens
+  [base 28/88] hmmt_feb_2025/2#0 8476 tokens
+  [base 29/88] aime_2025/25#0 14005 tokens
+  [base 30/88] hmmt_feb_2026/8#0 28334 tokens
+  [base 31/88] aime_2025/16#0 10351 tokens
+  [base 32/88] hmmt_feb_2025/22#0 27508 tokens
+  [base 33/88] hmmt_feb_2026/4#0 16591 tokens
+  [base 34/88] hmmt_feb_2026/31#4 31261 tokens
+  [base 35/88] aime_2025/3#0 10087 tokens
+  [base 36/88] hmmt_feb_2026/10#1 31911 tokens
+  [base 37/88] aime_2025/18#0 26890 tokens
+  [base 38/88] hmmt_feb_2025/3#0 25999 tokens
+  [base 39/88] aime_2025/4#0 9722 tokens
+  [base 40/88] aime_2026/1#0 6942 tokens
+  [base 41/88] aime_2026/22#0 28574 tokens
+  [base 42/88] hmmt_feb_2025/28#0 20134 tokens
+  [base 43/88] hmmt_feb_2025/12#0 22728 tokens
+  [base 44/88] hmmt_feb_2025/27#0 27415 tokens
+  [base 45/88] hmmt_feb_2026/23#0 26438 tokens
+  [base 46/88] aime_2026/14#0 23079 tokens
+  [base 47/88] hmmt_feb_2026/6#0 28003 tokens
+  [base 48/88] aime_2025/1#0 5720 tokens
+  [base 49/88] hmmt_feb_2025/24#4 24720 tokens
+  [base 50/88] aime_2025/17#0 7805 tokens
+  [base 51/88] aime_2025/5#0 18632 tokens
+  [base 52/88] hmmt_feb_2026/5#1 26338 tokens
+  [base 53/88] aime_2026/2#0 14603 tokens
+  [base 54/88] aime_2026/21#0 26993 tokens
+  [base 55/88] hmmt_feb_2026/33#2 23288 tokens
+  [base 56/88] aime_2025/29#3 30921 tokens
+  [base 57/88] aime_2026/6#0 16059 tokens
+  [base 58/88] hmmt_feb_2026/11#0 5508 tokens
+  [base 59/88] aime_2025/9#0 29167 tokens
+  [base 60/88] hmmt_feb_2026/24#0 17228 tokens
+  [base 61/88] aime_2026/11#0 31820 tokens
+  [base 62/88] aime_2025/2#0 18024 tokens
+  [base 63/88] aime_2026/26#0 31730 tokens
+  [base 64/88] hmmt_feb_2025/5#0 25442 tokens
+  [base 65/88] aime_2026/8#0 11760 tokens
+  [base 66/88] aime_2025/24#0 24274 tokens
+  [base 67/88] hmmt_feb_2026/16#1 24717 tokens
+  [base 68/88] aime_2026/5#0 8652 tokens
+  [base 69/88] aime_2025/7#1 30670 tokens
+  [base 70/88] hmmt_feb_2026/12#0 11215 tokens
+  [base 71/88] aime_2026/23#1 22328 tokens
+  [base 72/88] aime_2025/27#0 30506 tokens
+  [base 73/88] hmmt_feb_2026/26#0 31003 tokens
+  [base 74/88] aime_2026/3#0 19600 tokens
+  [base 75/88] aime_2025/6#0 7304 tokens
+  [base 76/88] hmmt_feb_2025/9#1 28883 tokens
+  [base 77/88] aime_2026/19#0 18440 tokens
+  [base 78/88] hmmt_feb_2026/22#0 22420 tokens
+  [base 79/88] hmmt_feb_2025/10#6 25173 tokens
+  [base 80/88] hmmt_feb_2025/6#0 30786 tokens
+  [base 81/88] aime_2026/4#0 14152 tokens
+  [base 82/88] hmmt_feb_2025/21#0 9283 tokens
+  [base 83/88] hmmt_feb_2025/7#0 21705 tokens
+  [base 84/88] hmmt_feb_2026/1#0 4887 tokens
+  [base 85/88] aime_2026/24#0 20604 tokens
+  [base 86/88] aime_2025/19#0 13847 tokens
+  [base 87/88] hmmt_feb_2025/23#0 25994 tokens
+  [base 88/88] hmmt_feb_2025/19#0 25867 tokens
+[proxy] base cache -> /home/marimo/CS6013/23B1225/artifacts/w07r1_proxy_base.pt

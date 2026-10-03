@@ -1,0 +1,139 @@
+Loading weights:   0%|          | 0/723 [00:00<?, ?it/s]Loading weights:   0%|          | 1/723 [00:00<01:25,  8.44it/s]Loading weights:   6%|▌         | 45/723 [00:00<00:02, 237.27it/s]Loading weights:  13%|█▎        | 93/723 [00:00<00:01, 337.55it/s]Loading weights:  19%|█▉        | 138/723 [00:00<00:01, 379.54it/s]Loading weights:  25%|██▍       | 178/723 [00:00<00:01, 386.10it/s]Loading weights:  31%|███       | 224/723 [00:00<00:01, 406.69it/s]Loading weights:  37%|███▋      | 266/723 [00:00<00:01, 407.41it/s]Loading weights:  43%|████▎     | 310/723 [00:00<00:00, 414.92it/s]Loading weights:  50%|████▉     | 358/723 [00:00<00:00, 426.56it/s]Loading weights:  55%|█████▌    | 401/723 [00:01<00:00, 419.72it/s]Loading weights:  71%|███████   | 512/723 [00:01<00:00, 624.34it/s]Loading weights: 100%|██████████| 723/723 [00:01<00:00, 579.88it/s]
+[sweep] 137 configs on 24 traces (507,868 tokens)
+[sweep] 1/137 none                         tensors    0 params      0.0M  KL 0.00000  lq</t> -0.765  1.3 min
+[sweep] 2/137 int4/mlp_gate/L0-7           tensors    8 params    188.7M  KL 0.00075  lq</t> -0.813  1.2 min
+[sweep] 3/137 int4/mlp_gate/L8-15          tensors    8 params    188.7M  KL 0.00134  lq</t> -0.624  1.2 min
+[sweep] 4/137 int4/mlp_gate/L16-23         tensors    8 params    188.7M  KL 0.00092  lq</t> -0.725  1.2 min
+[sweep] 5/137 int4/mlp_gate/L24-31         tensors    8 params    188.7M  KL 0.00059  lq</t> -0.774  1.2 min
+[sweep] 6/137 int4/mlp_up/L0-7             tensors    8 params    188.7M  KL 0.00101  lq</t> -0.814  1.2 min
+[sweep] 7/137 int4/mlp_up/L8-15            tensors    8 params    188.7M  KL 0.00221  lq</t> -0.851  1.2 min
+[sweep] 8/137 int4/mlp_up/L16-23           tensors    8 params    188.7M  KL 0.00139  lq</t> -0.745  1.2 min
+[sweep] 9/137 int4/mlp_up/L24-31           tensors    8 params    188.7M  KL 0.00133  lq</t> -0.686  1.2 min
+[sweep] 10/137 int4/mlp_down/L0-7           tensors    8 params    188.7M  KL 0.00084  lq</t> -0.801  1.2 min
+[sweep] 11/137 int4/mlp_down/L8-15          tensors    8 params    188.7M  KL 0.00123  lq</t> -0.735  1.2 min
+[sweep] 12/137 int4/mlp_down/L16-23         tensors    8 params    188.7M  KL 0.00113  lq</t> -0.690  1.2 min
+[sweep] 13/137 int4/mlp_down/L24-31         tensors    8 params    188.7M  KL 0.00103  lq</t> -0.804  1.2 min
+[sweep] 14/137 int4/dn_qkv/L0-7             tensors    6 params    125.8M  KL 0.00148  lq</t> -0.840  1.2 min
+[sweep] 15/137 int4/dn_qkv/L8-15            tensors    6 params    125.8M  KL 0.00226  lq</t> -0.985  1.2 min
+[sweep] 16/137 int4/dn_qkv/L16-23           tensors    6 params    125.8M  KL 0.00120  lq</t> -0.746  1.2 min
+[sweep] 17/137 int4/dn_qkv/L24-31           tensors    6 params    125.8M  KL 0.00021  lq</t> -0.826  1.2 min
+[sweep] 18/137 int4/dn_z/L0-7               tensors    6 params     62.9M  KL 0.00098  lq</t> -0.743  1.2 min
+[sweep] 19/137 int4/dn_z/L8-15              tensors    6 params     62.9M  KL 0.00110  lq</t> -0.790  1.2 min
+[sweep] 20/137 int4/dn_z/L16-23             tensors    6 params     62.9M  KL 0.00045  lq</t> -0.749  1.2 min
+[sweep] 21/137 int4/dn_z/L24-31             tensors    6 params     62.9M  KL 0.00013  lq</t> -0.768  1.2 min
+[sweep] 22/137 int4/dn_out/L0-7             tensors    6 params     62.9M  KL 0.00184  lq</t> -0.925  1.2 min
+[sweep] 23/137 int4/dn_out/L8-15            tensors    6 params     62.9M  KL 0.00102  lq</t> -0.730  1.2 min
+[sweep] 24/137 int4/dn_out/L16-23           tensors    6 params     62.9M  KL 0.00072  lq</t> -0.762  1.2 min
+[sweep] 25/137 int4/dn_out/L24-31           tensors    6 params     62.9M  KL 0.00023  lq</t> -0.854  1.2 min
+[sweep] 26/137 int4/attn_qkv/L0-7           tensors    6 params     52.4M  KL 0.00316  lq</t> -0.675  1.2 min
+[sweep] 27/137 int4/attn_qkv/L8-15          tensors    6 params     52.4M  KL 0.00433  lq</t> -0.694  1.2 min
+[sweep] 28/137 int4/attn_qkv/L16-23         tensors    6 params     52.4M  KL 0.00125  lq</t> -0.685  1.2 min
+[sweep] 29/137 int4/attn_qkv/L24-31         tensors    6 params     52.4M  KL 0.00044  lq</t> -0.856  1.2 min
+[sweep] 30/137 int4/attn_o/L0-7             tensors    2 params     21.0M  KL 0.00071  lq</t> -0.773  1.2 min
+[sweep] 31/137 int4/attn_o/L8-15            tensors    2 params     21.0M  KL 0.00166  lq</t> -0.723  1.2 min
+[sweep] 32/137 int4/attn_o/L16-23           tensors    2 params     21.0M  KL 0.00061  lq</t> -0.778  1.2 min
+[sweep] 33/137 int4/attn_o/L24-31           tensors    2 params     21.0M  KL 0.00032  lq</t> -0.767  1.2 min
+[sweep] 34/137 int4/embed                   tensors    1 params    635.7M  KL 0.00599  lq</t> -0.730  1.2 min
+[sweep] 35/137 int3/mlp_gate/L0-7           tensors    8 params    188.7M  KL 0.00315  lq</t> -1.025  1.2 min
+[sweep] 36/137 int3/mlp_gate/L8-15          tensors    8 params    188.7M  KL 0.00667  lq</t> -0.991  1.2 min
+[sweep] 37/137 int3/mlp_gate/L16-23         tensors    8 params    188.7M  KL 0.00425  lq</t> -0.877  1.2 min
+[sweep] 38/137 int3/mlp_gate/L24-31         tensors    8 params    188.7M  KL 0.00296  lq</t> -0.661  1.2 min
+[sweep] 39/137 int3/mlp_up/L0-7             tensors    8 params    188.7M  KL 0.00484  lq</t> -0.538  1.2 min
+[sweep] 40/137 int3/mlp_up/L8-15            tensors    8 params    188.7M  KL 0.01334  lq</t> -0.616  1.2 min
+[sweep] 41/137 int3/mlp_up/L16-23           tensors    8 params    188.7M  KL 0.00612  lq</t> -0.669  1.2 min
+[sweep] 42/137 int3/mlp_up/L24-31           tensors    8 params    188.7M  KL 0.00554  lq</t> -0.906  1.2 min
+[sweep] 43/137 int3/mlp_down/L0-7           tensors    8 params    188.7M  KL 0.00352  lq</t> -0.941  1.2 min
+[sweep] 44/137 int3/mlp_down/L8-15          tensors    8 params    188.7M  KL 0.00565  lq</t> -0.825  1.2 min
+[sweep] 45/137 int3/mlp_down/L16-23         tensors    8 params    188.7M  KL 0.00512  lq</t> -0.797  1.2 min
+[sweep] 46/137 int3/mlp_down/L24-31         tensors    8 params    188.7M  KL 0.00576  lq</t> -0.752  1.2 min
+[sweep] 47/137 int3/dn_qkv/L0-7             tensors    6 params    125.8M  KL 0.00552  lq</t> -1.019  1.2 min
+[sweep] 48/137 int3/dn_qkv/L8-15            tensors    6 params    125.8M  KL 0.00991  lq</t> -0.712  1.2 min
+[sweep] 49/137 int3/dn_qkv/L16-23           tensors    6 params    125.8M  KL 0.00499  lq</t> -0.847  1.2 min
+[sweep] 50/137 int3/dn_qkv/L24-31           tensors    6 params    125.8M  KL 0.00086  lq</t> -0.754  1.2 min
+[sweep] 51/137 int3/dn_z/L0-7               tensors    6 params     62.9M  KL 0.00447  lq</t> -1.130  1.2 min
+[sweep] 52/137 int3/dn_z/L8-15              tensors    6 params     62.9M  KL 0.00627  lq</t> -0.893  1.2 min
+[sweep] 53/137 int3/dn_z/L16-23             tensors    6 params     62.9M  KL 0.00236  lq</t> -0.744  1.2 min
+[sweep] 54/137 int3/dn_z/L24-31             tensors    6 params     62.9M  KL 0.00054  lq</t> -0.719  1.2 min
+[sweep] 55/137 int3/dn_out/L0-7             tensors    6 params     62.9M  KL 0.00695  lq</t> -0.592  1.2 min
+[sweep] 56/137 int3/dn_out/L8-15            tensors    6 params     62.9M  KL 0.00437  lq</t> -0.775  1.2 min
+[sweep] 57/137 int3/dn_out/L16-23           tensors    6 params     62.9M  KL 0.00317  lq</t> -0.797  1.2 min
+[sweep] 58/137 int3/dn_out/L24-31           tensors    6 params     62.9M  KL 0.00101  lq</t> -0.776  1.2 min
+[sweep] 59/137 int3/attn_qkv/L0-7           tensors    6 params     52.4M  KL 0.01377  lq</t> -0.652  1.2 min
+[sweep] 60/137 int3/attn_qkv/L8-15          tensors    6 params     52.4M  KL 0.01666  lq</t> -0.824  1.2 min
+[sweep] 61/137 int3/attn_qkv/L16-23         tensors    6 params     52.4M  KL 0.00541  lq</t> -0.764  1.2 min
+[sweep] 62/137 int3/attn_qkv/L24-31         tensors    6 params     52.4M  KL 0.00190  lq</t> -0.833  1.2 min
+[sweep] 63/137 int3/attn_o/L0-7             tensors    2 params     21.0M  KL 0.00291  lq</t> -0.566  1.2 min
+[sweep] 64/137 int3/attn_o/L8-15            tensors    2 params     21.0M  KL 0.00747  lq</t> -0.936  1.2 min
+[sweep] 65/137 int3/attn_o/L16-23           tensors    2 params     21.0M  KL 0.00279  lq</t> -0.748  1.2 min
+[sweep] 66/137 int3/attn_o/L24-31           tensors    2 params     21.0M  KL 0.00137  lq</t> -0.817  1.2 min
+[sweep] 67/137 int3/embed                   tensors    1 params    635.7M  KL 0.02565  lq</t> -0.458  1.2 min
+[sweep] 68/137 int2/mlp_gate/L0-7           tensors    8 params    188.7M  KL 0.02083  lq</t> -1.222  1.2 min
+[sweep] 69/137 int2/mlp_gate/L8-15          tensors    8 params    188.7M  KL 0.06398  lq</t> -0.800  1.2 min
+[sweep] 70/137 int2/mlp_gate/L16-23         tensors    8 params    188.7M  KL 0.02993  lq</t> -0.918  1.2 min
+[sweep] 71/137 int2/mlp_gate/L24-31         tensors    8 params    188.7M  KL 0.01844  lq</t> -0.983  1.2 min
+[sweep] 72/137 int2/mlp_up/L0-7             tensors    8 params    188.7M  KL 0.02634  lq</t> -1.179  1.2 min
+[sweep] 73/137 int2/mlp_up/L8-15            tensors    8 params    188.7M  KL 0.09517  lq</t> -1.080  1.2 min
+[sweep] 74/137 int2/mlp_up/L16-23           tensors    8 params    188.7M  KL 0.03886  lq</t> -0.953  1.2 min
+[sweep] 75/137 int2/mlp_up/L24-31           tensors    8 params    188.7M  KL 0.03027  lq</t> -0.867  1.2 min
+[sweep] 76/137 int2/mlp_down/L0-7           tensors    8 params    188.7M  KL 0.02236  lq</t> -1.350  1.2 min
+[sweep] 77/137 int2/mlp_down/L8-15          tensors    8 params    188.7M  KL 0.03578  lq</t> -0.754  1.2 min
+[sweep] 78/137 int2/mlp_down/L16-23         tensors    8 params    188.7M  KL 0.02927  lq</t> -0.921  1.2 min
+[sweep] 79/137 int2/mlp_down/L24-31         tensors    8 params    188.7M  KL 0.04280  lq</t> -1.389  1.2 min
+[sweep] 80/137 int2/dn_qkv/L0-7             tensors    6 params    125.8M  KL 0.02403  lq</t> -1.070  1.2 min
+[sweep] 81/137 int2/dn_qkv/L8-15            tensors    6 params    125.8M  KL 0.04873  lq</t> -0.520  1.2 min
+[sweep] 82/137 int2/dn_qkv/L16-23           tensors    6 params    125.8M  KL 0.02295  lq</t> -0.776  1.2 min
+[sweep] 83/137 int2/dn_qkv/L24-31           tensors    6 params    125.8M  KL 0.00483  lq</t> -0.757  1.2 min
+[sweep] 84/137 int2/dn_z/L0-7               tensors    6 params     62.9M  KL 0.05562  lq</t> -1.126  1.2 min
+[sweep] 85/137 int2/dn_z/L8-15              tensors    6 params     62.9M  KL 0.13542  lq</t> -1.179  1.2 min
+[sweep] 86/137 int2/dn_z/L16-23             tensors    6 params     62.9M  KL 0.01828  lq</t> -0.902  1.2 min
+[sweep] 87/137 int2/dn_z/L24-31             tensors    6 params     62.9M  KL 0.00350  lq</t> -1.009  1.2 min
+[sweep] 88/137 int2/dn_out/L0-7             tensors    6 params     62.9M  KL 0.02468  lq</t> -1.461  1.2 min
+[sweep] 89/137 int2/dn_out/L8-15            tensors    6 params     62.9M  KL 0.02354  lq</t> -0.980  1.2 min
+[sweep] 90/137 int2/dn_out/L16-23           tensors    6 params     62.9M  KL 0.01643  lq</t> -1.162  1.2 min
+[sweep] 91/137 int2/dn_out/L24-31           tensors    6 params     62.9M  KL 0.00572  lq</t> -0.920  1.2 min
+[sweep] 92/137 int2/attn_qkv/L0-7           tensors    6 params     52.4M  KL 0.04779  lq</t> -0.914  1.2 min
+[sweep] 93/137 int2/attn_qkv/L8-15          tensors    6 params     52.4M  KL 0.11129  lq</t> -1.227  1.2 min
+[sweep] 94/137 int2/attn_qkv/L16-23         tensors    6 params     52.4M  KL 0.02872  lq</t> -0.862  1.2 min
+[sweep] 95/137 int2/attn_qkv/L24-31         tensors    6 params     52.4M  KL 0.01400  lq</t> -0.914  1.2 min
+[sweep] 96/137 int2/attn_o/L0-7             tensors    2 params     21.0M  KL 0.01483  lq</t> -0.997  1.2 min
+[sweep] 97/137 int2/attn_o/L8-15            tensors    2 params     21.0M  KL 0.05016  lq</t> -0.661  1.2 min
+[sweep] 98/137 int2/attn_o/L16-23           tensors    2 params     21.0M  KL 0.01540  lq</t> -1.081  1.2 min
+[sweep] 99/137 int2/attn_o/L24-31           tensors    2 params     21.0M  KL 0.00931  lq</t> -0.602  1.2 min
+[sweep] 100/137 int2/embed                   tensors    1 params    635.7M  KL 0.15194  lq</t> -1.262  1.2 min
+[sweep] 101/137 tern/mlp_gate/L0-7           tensors    8 params    188.7M  KL 0.02743  lq</t> -1.338  1.2 min
+[sweep] 102/137 tern/mlp_gate/L8-15          tensors    8 params    188.7M  KL 0.06330  lq</t> -1.661  1.2 min
+[sweep] 103/137 tern/mlp_gate/L16-23         tensors    8 params    188.7M  KL 0.04038  lq</t> -0.500  1.2 min
+[sweep] 104/137 tern/mlp_gate/L24-31         tensors    8 params    188.7M  KL 0.02369  lq</t> -0.827  1.2 min
+[sweep] 105/137 tern/mlp_up/L0-7             tensors    8 params    188.7M  KL 0.01955  lq</t> -1.093  1.2 min
+[sweep] 106/137 tern/mlp_up/L8-15            tensors    8 params    188.7M  KL 0.03772  lq</t> -1.051  1.2 min
+[sweep] 107/137 tern/mlp_up/L16-23           tensors    8 params    188.7M  KL 0.02918  lq</t> -0.849  1.2 min
+[sweep] 108/137 tern/mlp_up/L24-31           tensors    8 params    188.7M  KL 0.02722  lq</t> -0.737  1.2 min
+[sweep] 109/137 tern/mlp_down/L0-7           tensors    8 params    188.7M  KL 0.02327  lq</t> -1.254  1.3 min
+[sweep] 110/137 tern/mlp_down/L8-15          tensors    8 params    188.7M  KL 0.03230  lq</t> -0.635  1.3 min
+[sweep] 111/137 tern/mlp_down/L16-23         tensors    8 params    188.7M  KL 0.03352  lq</t> -0.837  1.3 min
+[sweep] 112/137 tern/mlp_down/L24-31         tensors    8 params    188.7M  KL 0.03478  lq</t> -0.433  1.2 min
+[sweep] 113/137 tern/dn_qkv/L0-7             tensors    6 params    125.8M  KL 0.03651  lq</t> -0.840  1.2 min
+[sweep] 114/137 tern/dn_qkv/L8-15            tensors    6 params    125.8M  KL 0.05259  lq</t> -1.246  1.2 min
+[sweep] 115/137 tern/dn_qkv/L16-23           tensors    6 params    125.8M  KL 0.02720  lq</t> -0.814  1.2 min
+[sweep] 116/137 tern/dn_qkv/L24-31           tensors    6 params    125.8M  KL 0.00487  lq</t> -1.423  1.2 min
+[sweep] 117/137 tern/dn_z/L0-7               tensors    6 params     62.9M  KL 0.35811  lq</t> -2.733  1.2 min
+[sweep] 118/137 tern/dn_z/L8-15              tensors    6 params     62.9M  KL 0.58273  lq</t> -1.601  1.2 min
+[sweep] 119/137 tern/dn_z/L16-23             tensors    6 params     62.9M  KL 0.04395  lq</t> -0.523  1.2 min
+[sweep] 120/137 tern/dn_z/L24-31             tensors    6 params     62.9M  KL 0.00466  lq</t> -0.813  1.2 min
+[sweep] 121/137 tern/dn_out/L0-7             tensors    6 params     62.9M  KL 1.44982  lq</t> -6.020  1.2 min
+[sweep] 122/137 tern/dn_out/L8-15            tensors    6 params     62.9M  KL 0.02484  lq</t> -0.689  1.2 min
+[sweep] 123/137 tern/dn_out/L16-23           tensors    6 params     62.9M  KL 0.01960  lq</t> -0.742  1.2 min
+[sweep] 124/137 tern/dn_out/L24-31           tensors    6 params     62.9M  KL 0.00575  lq</t> -1.087  1.2 min
+[sweep] 125/137 tern/attn_qkv/L0-7           tensors    6 params     52.4M  KL 0.09567  lq</t> -1.413  1.2 min
+[sweep] 126/137 tern/attn_qkv/L8-15          tensors    6 params     52.4M  KL 0.08298  lq</t> -1.073  1.2 min
+[sweep] 127/137 tern/attn_qkv/L16-23         tensors    6 params     52.4M  KL 0.03034  lq</t> -1.270  1.2 min
+[sweep] 128/137 tern/attn_qkv/L24-31         tensors    6 params     52.4M  KL 0.01548  lq</t> -0.959  1.2 min
+[sweep] 129/137 tern/attn_o/L0-7             tensors    2 params     21.0M  KL 0.01611  lq</t> -0.637  1.2 min
+[sweep] 130/137 tern/attn_o/L8-15            tensors    2 params     21.0M  KL 0.03361  lq</t> -1.127  1.2 min
+[sweep] 131/137 tern/attn_o/L16-23           tensors    2 params     21.0M  KL 0.01198  lq</t> -0.796  1.2 min
+[sweep] 132/137 tern/attn_o/L24-31           tensors    2 params     21.0M  KL 0.00548  lq</t> -0.705  1.2 min
+[sweep] 133/137 tern/embed                   tensors    1 params    635.7M  KL 0.12447  lq</t> -0.402  1.2 min
+[sweep] 134/137 int4/ALL                     tensors  201 params   4200.9M  KL 0.04459  lq</t> -0.941  1.3 min
+[sweep] 135/137 int3/ALL                     tensors  201 params   4200.9M  KL 0.35862  lq</t> -0.935  1.2 min
+[sweep] 136/137 int2/ALL                     tensors  201 params   4200.9M  KL 6.72222  lq</t> -11.265  1.2 min
+[sweep] 137/137 tern/ALL                     tensors  201 params   4200.9M  KL 7.76040  lq</t> -10.730  1.2 min

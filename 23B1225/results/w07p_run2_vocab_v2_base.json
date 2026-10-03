@@ -1,0 +1,24 @@
+{
+ "positions": 1848944,
+ "kept_rows": 62334,
+ "dropped_in_top20_rate": 0.15885067368184216,
+ "dropped_in_nucleus_rate": 4.705388589378586e-05,
+ "dropped_mass_mean": 2.367668755782845e-05,
+ "dropped_mass_max": 0.9999486804008484,
+ "row_norm_median": 0.6459283232688904,
+ "fills": {
+  "zero": {
+   "hits": 0,
+   "max_margin": -4.265438079833984
+  },
+  "mean_dropped": {
+   "hits": 0,
+   "max_margin": -5.835658550262451
+  },
+  "neg_mean_hidden": {
+   "hits": 0,
+   "max_margin": -10.224958419799805
+  }
+ },
+ "note": "neg_mean_hidden uses the running mean of h over earlier positions; fill hits must be 0 for a fill to be safe under top_k=20"
+}
