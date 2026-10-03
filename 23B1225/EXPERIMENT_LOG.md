@@ -1655,3 +1655,104 @@ takes all 88 (1.85M completion tokens, max sequence 32,060 tokens).
     it. Decision pending with the user (ask the TAs for their uv version / the
     run log, or drop uv.lock - pyproject.toml already pins every direct
     dependency exactly).
+
+### 2026-10-02 - Run 1B RESULTS: the proxy passes gate 1 (coarsely); vocabulary pruning is safe
+
+88 dev traces (all dev problems with a completed base trace), 1.85M completion
+tokens, base top-64 cache. Base pass 5.8 min; each candidate ~4.7 min; peak
+~20 GiB. The proxy is CHEAP: ~12 configurations per GPU-hour.
+
+| model | board | acc (322 q) | KL | NLL gap | agree | lq(</think>) at base's close |
+|---|---|---|---|---|---|---|
+| base | - | 0.885 | 0 | 0 | 1 | -0.82 |
+| S02_40 (GPTQv2+AWQ) | 7.5 | 0.870 | 0.0039 | 0.0043 | 0.981 | -0.79 |
+| S01_40 (GPTQv2) | 8.71 | 0.866 | 0.0041 | 0.0046 | 0.981 | -0.87 |
+| W05_gptq40 | 6.4 | 0.866 | 0.0042 | 0.0050 | 0.981 | -0.86 |
+| W04_rtn40 | 1.6 | - | 0.0325 | 0.0381 | 0.948 | -0.96 |
+| S02_20 | failed (infra) | 0.832 | 0.0544 | 0.0597 | 0.926 | -1.06 |
+| S01_20 | 2.84 | 0.820 | 0.0563 | 0.0619 | 0.925 | -1.13 |
+
+  * Spearman(-KL, our 322-question accuracy) = +1.00 over 5 models. Against the
+    leaderboard +0.80 over 4: the single inversion is W04 RTN 40% (KL 0.033,
+    board 1.6) vs S01 20% (KL 0.056, board 2.84) - models at DIFFERENT
+    targets, consistent with the leaderboard ranking within each target.
+    Within 40% the proxy cannot separate W05/S01/S02 (0.0039-0.0042), and
+    neither can the leaderboard (S01 8.71 vs S02 7.5 for near-identical
+    models). Verdict: the proxy resolves large quality differences (RTN vs
+    GPTQ: 8x; 20% vs 40%: 13x) reliably, which is what recipe screening needs.
+  * KL-last-256 and the NLL gap rank identically to KL: no extra information.
+  * **lq(</think>) is a termination signal and it works**: at the position where
+    base closes its thinking, the 20% models give the close ~27% less
+    probability (-1.13 / -1.06 vs -0.82), while S02_40 gives it MORE (-0.79) -
+    the same direction as its significantly shorter outputs in the Week06
+    generation eval. q(</think>) over the preceding window (~1e-4) is
+    uninformative.
+
+**Vocabulary pruning (usage keep set, 61,122 rows), measured on base:**
+  * A dropped token sits in base's top-20 at 16% of positions, but inside the
+    sampler's top_p 0.95 at only 0.013% (~240 of 1.85M positions); mean dropped
+    probability mass 3.4e-5 (max ~1.0 at some position - worth identifying).
+  * All three fills are safe: the fill logit never reaches the 20th kept logit
+    (margins -4.3 zero, -5.8 mean_dropped, -10.2 minus-mean-hidden).
+  * Whole cost of pruning, simulated on base: KL 0.00058 (zero fill), **0.00052
+    (mean_dropped)**, 0.00266 (minus-mean-hidden: its large-norm input
+    embedding hurts). That is ~13% of a 40% GPTQ model's drift and ~1% of a 20%
+    model's - negligible where it is needed (20%, 10%).
+  * The census predates Run 1A: the 79M tokens of new base completions were not
+    in its "observed" set. Extending the keep set with the TRAIN traces and
+    re-measuring on dev (not circular) should shrink the 0.013% further.
+
+### 2026-10-03 - Phase 4 / Run 2 groundwork (local)
+
+  * **evaluation/sensitivity_sweep.py** (Run 2A): base model loaded once; per
+    configuration, fake-quantise in place, score with the proxy against the
+    Run 1B cache, restore bit-exactly. Units = 8 weight families x 4 depth
+    bands + the embedding; formats int4/int3/int2 (g128, via awq.rtn_qdq, which
+    is tested bit-identical to the shipped codec) and ternary (TWN, no codec
+    yet - measuring whether it is worth building). 137 configs on 24 of the 88
+    dev traces; --shard for two accounts; --resume. Tested on the tiny model
+    (no-op KL ~0, bit-exact restore, unit selection never touches pinned
+    tensors/vision, format ordering, CLI shard/resume).
+  * Observation on the tiny model, to check on the 4B: our int2 (zero forced
+    inside every group's range, the Week05 fix) has HIGHER weight error than
+    ternary (0.50 vs 0.44 relative) despite more bits - with only 4 levels,
+    forcing one of them to be exactly zero wastes range on symmetric weights.
+  * **affine_int_rows codec** (both registries): affine_int over the kept rows
+    + int32 row_ids + one fp16 fill vector; decodes to the FULL shape.
+    Recipe schemes take `keep_rows` (resolved relative to the recipe file) and
+    `fill` (default mean_dropped, the lowest-KL fill in Run 1B). Validation
+    compares only the kept rows to the base and requires every dropped row to
+    equal the stored fill. artifact.py's dtype allow-list gained int32 (the
+    graders' measure_checkpoint_bits sizes by element_size, so it counts the
+    ids at 32 bits like ours). tests/test_affine_int_rows.py: round trip,
+    6 rejections, recipe plumbing, validation (scrambled kept-row codes and
+    misaligned row ids caught by the error ceiling), the tiny pipeline end to
+    end (smaller artifact, graders' size script agrees, real decompress.py
+    restores full shape with the exact fill, lm_head stays tied), and
+    predict_budget pricing the pruned recipe to the byte (146,584 == 146,584).
+  * **tools/allocate_bits.py**: multiple-choice knapsack over the sweep's
+    units; loss = measured unit KL, cost = codec-exact bytes (optionally AWQ
+    pre-scales); exact DP on a 1 MiB grid (costs rounded up, so never over);
+    emits a recipe (pinned rules first, explicit per-tensor rules, pruned
+    embedding) and refuses to write one that re-prices over target - margin.
+    Tested optimal against exhaustive search on 30 random instances.
+  * **New calibration data**: make_calibration on the Run 1A train shards
+    (tiers 1-2) keeps **1,679 traces, 26.0M tokens (median 14.7K)** - 13x the
+    Week06 set's trace count. Built locally to verify Run 2B's cell 5.
+  * Notebooks: run2a (sweep + v2 vocabulary measurement), run2b (calibration
+    ablation: A new 128 x 4K, B new 512 x 4K, C new 64 x full-length; Week06
+    calibration = S02_20 from Run 1B; report also excludes the 21 AIME 2025
+    dev traces, which Week06's calibration contained).
+  * Regression: all pre-existing test files pass with the codec in place.
+  * **Vocabulary keep set v2 - a contaminated first build, caught and discarded.**
+    The first v2 census counted the Run 1A DEV traces as "observed": they sit in
+    results/ when synced locally (gitignored) and the census globbed
+    results/*.json. Pruning is MEASURED on those dev traces, so that keep set
+    would have scored itself. Spotted from the corpus totals (base completions
+    21M -> 101M tokens). Fixed: w07t_* files enter the census only through
+    --traces. Clean v2 = v1 U ids of the Run 1A TRAIN completions = **62,334
+    rows** (+1,212). Out of sample on dev: distinct ids the base model emits
+    but the keep set drops, 313 (v1) -> 164 (v2). Cost ~1 MB. A full clean
+    census rerun (data/vocab/v2_full) reproduces the same 62,334 ids
+    exactly. Its leave-one-out: unseen train completions lose 0.008% of
+    tokens to dropped rows, unseen base dev-style completions 0.001%.

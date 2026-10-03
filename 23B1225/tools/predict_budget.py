@@ -53,10 +53,10 @@ def _import_from(code_dir: Path):
         raise SystemExit(f"--code {code_dir} has no compression/ package")
     sys.path.insert(0, str(code_dir))
     from compression.codecs.packing import packed_numel
-    from compression.techniques.common.recipe import KEEP, assign
+    from compression.techniques.common.recipe import KEEP, assign, load_recipe
     from compression.utils.dtype_rule import raw_dtype_for
     from compression.utils.size_check import ORIGINAL_TEXT_GIB, is_visual_param
-    return {"packed_numel": packed_numel, "KEEP": KEEP, "assign": assign,
+    return {"packed_numel": packed_numel, "KEEP": KEEP, "assign": assign, "load_recipe": load_recipe,
             "raw_dtype_for": raw_dtype_for, "is_visual_param": is_visual_param,
             "denominator_gib": ORIGINAL_TEXT_GIB}
 
@@ -176,6 +176,13 @@ def price(recipe: dict, shapes: dict[str, tuple], mod, awq: bool = False,
             esize = 4 if raw_dtype_for(name) == torch.float32 else 2
             nbytes = prod(shape) * esize
             label = "keep"
+        elif getattr(scheme, "keep_rows", None):
+            # affine_int_rows: the kept rows as affine_int, int32 row ids, one
+            # fp16 fill vector - exactly what the codec stores.
+            k = len(json.loads(Path(scheme.keep_rows).read_text(encoding="utf-8"))["ids"])
+            nbytes = (quantized_bytes((k,) + tuple(shape[1:]), scheme.bits, scheme.group_size,
+                                      packed_numel) + 4 * k + 2 * shape[-1])
+            label = scheme.label()
         elif scheme.kind == TERNARY:
             nbytes = ternary_bytes(shape, scheme.group_size)
             label = f"tern_g{scheme.group_size}"
@@ -290,7 +297,7 @@ def main() -> None:
     results = []
     all_ok = True
     for path in recipes:
-        recipe = json.loads(Path(path).read_text(encoding="utf-8"))
+        recipe = mod["load_recipe"](path)      # resolves keep_rows paths like the pipeline
         res = price(recipe, shapes, mod, awq=a.awq, extra_bytes=extra)
         target = a.target_pct if a.target_pct is not None else recipe.get("target_pct")
         ok = report(recipe, path, res, mod, target, a.margin_pct, a.top)

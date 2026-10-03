@@ -22,7 +22,11 @@ FORMAT = "cs6013-q-v3"
 WEIGHTS = "model.safetensors"
 META = "compression_config.json"
 
-ALLOWED_DTYPES = (torch.uint8, torch.int8, torch.float16, torch.bfloat16, torch.float32)
+# int32: the kept row ids of affine_int_rows (vocabulary pruning). The graders'
+# measure_checkpoint_bits.py sizes every tensor by element_size(), so it counts
+# these at 32 bits, exactly as our size check does.
+ALLOWED_DTYPES = (torch.uint8, torch.int8, torch.int32, torch.float16, torch.bfloat16,
+                  torch.float32)
 
 
 def save(out: Path, tensors: dict[str, torch.Tensor], metadata: dict) -> None:

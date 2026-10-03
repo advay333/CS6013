@@ -9,7 +9,10 @@ from __future__ import annotations
 
 import torch
 
-from ...codecs import affine_int, raw
+import json
+from functools import lru_cache
+
+from ...codecs import affine_int, affine_int_rows, raw
 from ...utils.contracts import EncodedEntry
 from ...utils.dtype_rule import raw_dtype_for
 from .recipe import KEEP, assign
@@ -24,5 +27,16 @@ def encode_default(name: str, t: torch.Tensor, recipe: dict, device: str,
         tensors, params = raw.encode(t, raw_dtype_for(name))
         return EncodedEntry(raw.NAME, tensors, params, produced_by), "raw"
     w = t.detach().to(device=device, dtype=torch.float32)
+    if scheme.keep_rows:
+        tensors, params = affine_int_rows.encode_rtn_rows(
+            w, scheme.bits, scheme.group_size, kept_ids(scheme.keep_rows), scheme.fill)
+        return EncodedEntry(affine_int_rows.NAME, tensors, params, produced_by), scheme.label()
     tensors, params = affine_int.encode_rtn(w, scheme.bits, scheme.group_size)
     return EncodedEntry(affine_int.NAME, tensors, params, produced_by), scheme.label()
+
+
+@lru_cache(maxsize=4)
+def kept_ids(path: str) -> tuple[int, ...]:
+    """The kept row ids of a keep set file (tools/vocab_census.py output)."""
+    with open(path, encoding="utf-8") as f:
+        return tuple(sorted(json.load(f)["ids"]))

@@ -22,8 +22,15 @@ INT = "int"
 
 
 def load_recipe(path: str | Path) -> dict:
+    """The recipe JSON, with any `keep_rows` file path (vocabulary pruning)
+    resolved relative to the recipe file, like the configs resolve theirs."""
     with open(path, encoding="utf-8") as f:
-        return json.load(f)
+        recipe = json.load(f)
+    schemes = [recipe.get("default", {})] + [r.get("scheme", {}) for r in recipe.get("rules", [])]
+    for s in schemes:
+        if s.get("keep_rows") and not Path(s["keep_rows"]).is_absolute():
+            s["keep_rows"] = str((Path(path).parent / s["keep_rows"]).resolve())
+    return recipe
 
 
 def validate_recipe(path: str | Path) -> None:
@@ -51,16 +58,19 @@ class Scheme:
     kind: str            # "int" | "keep"
     bits: int = 16
     group_size: int = 128
+    keep_rows: str | None = None     # JSON {"ids": [...]}: store only these rows (affine_int_rows)
+    fill: str = "mean_dropped"       # what every other row decodes to
 
     def label(self) -> str:
         if self.kind == KEEP:
             return "fp16"
-        return f"int{self.bits}_g{self.group_size}"
+        return f"int{self.bits}_g{self.group_size}" + ("_rows" if self.keep_rows else "")
 
 
 def _to_scheme(d: dict) -> Scheme:
     return Scheme(kind=d.get("kind", INT), bits=int(d.get("bits", 4)),
-                  group_size=int(d.get("group_size", 128)))
+                  group_size=int(d.get("group_size", 128)), keep_rows=d.get("keep_rows"),
+                  fill=d.get("fill", "mean_dropped"))
 
 
 def assign(name: str, shape, config: dict) -> Scheme:

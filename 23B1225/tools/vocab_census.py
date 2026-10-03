@@ -180,6 +180,12 @@ def corpus_texts() -> dict[str, list[str]]:
                                      CALIB.read_text(encoding="utf-8").splitlines() if l.strip()]
     base, comp = [], []
     for f in sorted((ROOT / "results").glob("*.json")):
+        # Week07+ traces (w07t_*) enter ONLY through --traces. They live in
+        # results/ when synced locally, and the dev ones must never count as
+        # "observed": pruning is measured on them (a first v2 run did exactly
+        # that and was discarded).
+        if f.name.startswith("w07t_"):
+            continue
         try:
             recs = json.loads(f.read_text(encoding="utf-8")).get("records", [])
         except (json.JSONDecodeError, AttributeError):
@@ -247,6 +253,10 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--out", default=str(OUT))
     ap.add_argument("--no_extra", action="store_true", help="skip the large external corpora")
+    ap.add_argument("--traces", nargs="*", default=[],
+                    help="extra base-model trace files (generate_traces output), e.g. the Run 1A "
+                         "TRAIN shards; added as the corpus run1_train_completions. Never the dev "
+                         "traces: pruning is measured on those")
     a = ap.parse_args()
 
     from tokenizers import Tokenizer
@@ -281,6 +291,11 @@ def main() -> None:
              or (k == "latin_sym" and strict_ok[i])}
 
     in_domain = corpus_texts()
+    if a.traces:
+        in_domain["run1_train_completions"] = [
+            r["text"] for f in a.traces
+            for r in json.loads(Path(f).read_text(encoding="utf-8"))["records"]
+            if r.get("text") and not r.get("skipped")]
     counts: dict[str, Counter] = {}
     per_text: dict[str, list[set]] = {}
     per_corpus = {}
