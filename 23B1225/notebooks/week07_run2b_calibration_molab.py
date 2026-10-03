@@ -29,7 +29,7 @@
 #   4   base cache (reuse or rebuild, identical to Run 1B)
 #   5   build the new calibration file from the Run 1A train traces
 #   6   compress + decompress the three variants
-#   7   proxy on all three
+#   7   proxy on all three; 7b entropy of their codes (Track 1)
 #   8   report                       <- SEND BACK
 #   9   what to commit / cleanup
 #
@@ -219,6 +219,17 @@ PROXY_RUN = run_logged(f"{SPY} evaluation/proxy_kl.py cand --cache {CACHE} {_spe
                        "logs/w07r2b_proxy.log", env=PROXY_ENV)
 assert PROXY_RUN["rc"] == 0, "proxy failed"
 
+# ---------------------------------------------------------------- cell 7b: entropy of the GPTQ codes (Track 1)
+# How much lossless entropy coding of the integer codes would save on REAL
+# GPTQv2+AWQ artifacts (RTN codes measured locally: int3 2.58 bits/code of
+# entropy, int4 3.62). CPU only, a minute per artifact.
+ENTROPY = {}
+for _v in VARIANTS:
+    _out = f"results/w07e_run2b_{_v}_entropy.json"
+    sh(f"{SPY} tools/code_entropy.py --checkpoint {ART / f'w07r2b_{_v}' / 'compressed'} "
+       f"--code {SUB} --out {_out}")
+    ENTROPY[_v] = json.load(open(_out))
+
 # ---------------------------------------------------------------- cell 8: report
 # SEND THIS BLOCK BACK. Week06 calibration = Submission02 20% from Run 1B, on the
 # same 88 traces (its per-trace values are in results/w07p_run1_models.json).
@@ -241,10 +252,15 @@ for _n, _m in _rows.items():
     print(f"{_n:<20}{_all:>10.5f}{_no25:>16.5f}{(_m['summary']['lq_think_end'] or 0):>9.3f}"
           f"{_m['summary']['agree']:>8.4f}{str(_r.get('minutes', '-')):>14}{str(_r.get('peak_gib', '-')):>10}")
 print(f"(no-AIME25 column: {_k} traces; base lq</t> = -0.82)")
+print("\nentropy coding (Track 1), per variant:")
+for _v, _e in ENTROPY.items():
+    print(f"  {_v:<14} size {100 * _e['size_frac']:.3f}% -> {100 * _e['size_frac_entropy_coded']:.3f}% "
+          f"entropy-coded; bits/code " + ", ".join(f"{_l} {_d['entropy_per_code']:.3f}"
+                                                   for _l, _d in _e["by_label"].items()))
 print("calibration file:", {_k: CALIB_MANIFEST[_k] for _k in ("traces", "rendered_tokens")})
 
 # ---------------------------------------------------------------- cell 9: commit / cleanup
-# Commit: results/w07p_run2b_calib.json, logs/w07r2b_*.log
+# Commit: results/w07p_run2b_calib.json, results/w07e_run2b_*_entropy.json, logs/w07r2b_*.log
 # Not: artifacts/ (calibration file and checkpoints).
 CLEANUP = False              # True: delete the three restored/compressed models (~36 GB)
 if CLEANUP:

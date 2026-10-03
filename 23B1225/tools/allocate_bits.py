@@ -172,6 +172,10 @@ def main() -> None:
     ap.add_argument("--margin_pct", type=float, default=0.25)
     ap.add_argument("--options", default="int2,int3,int4")
     ap.add_argument("--embed", default="int3_g64", help="intN_gG for the tied embedding")
+    ap.add_argument("--embed_options", default=None,
+                    help="e.g. int3,int4: the knapsack also chooses the embedding's bits "
+                         "(group size from --embed; loss from the sweep's g128 embed configs, "
+                         "an upper bound for g64)")
     ap.add_argument("--keep_rows", default=None, help="vocabulary keep set for the embedding")
     ap.add_argument("--awq", action="store_true", help="charge AWQ pre-scales (upper bound)")
     ap.add_argument("--out", required=True)
@@ -182,7 +186,8 @@ def main() -> None:
     mod = pb._import_from(CODE)
     shapes = pb.shapes_from_manifest(MANIFEST)
     options = a.options.split(",")
-    units = units_from_sweep(load_sweep(a.sweep), options)
+    sweep = load_sweep(a.sweep)
+    units = units_from_sweep(sweep, options)
     costs = [{o: option_cost(pb, mod, shapes, unit_tensors(shapes, u["family"], u["band"]), o, a.awq)
               for o in options} for u in units]
 
@@ -190,11 +195,31 @@ def main() -> None:
     embed = {"kind": "int", "bits": int(bits), "group_size": int(gs)}
     if a.keep_rows:
         embed["keep_rows"] = str(Path(a.keep_rows).resolve())
+    n_layer_units = len(units)
+    if a.embed_options:
+        # The embedding as one more knapsack unit, priced at the KEPT rows.
+        ename = "model.language_model.embed_tokens.weight"
+        rows = (len(json.loads(Path(a.keep_rows).read_text(encoding="utf-8"))["ids"])
+                if a.keep_rows else shapes[ename][0])
+        eshape = (rows, shapes[ename][1])
+        eopts = a.embed_options.split(",")
+        units.append({"family": "embed", "band": None,
+                      "loss": {o: sweep[f"{o}/embed"] for o in eopts}})
+        costs.append({o: pb.quantized_bytes(eshape, SCHEME_OF[o]["bits"], int(gs),
+                                            mod["packed_numel"])
+                      + (4 * rows + 2 * eshape[1] if a.keep_rows else 0) for o in eopts})
+
+    def split(choice):
+        """(layer-unit options, embedding scheme) for a full choice vector."""
+        e = dict(embed, bits=SCHEME_OF[choice[-1]]["bits"]) if a.embed_options else embed
+        return choice[:n_layer_units], e
+
     base = json.loads(BASE_RECIPE.read_text(encoding="utf-8"))
     # Fixed cost = everything that is not a unit: price a recipe with every
     # unit at its cheapest option, and subtract those units' cost.
-    cheapest = [min(options, key=lambda o, c=c: c[o]) for c in costs]
-    probe = build_recipe(base, units, cheapest, shapes, embed, "probe", a.target_pct, "")
+    cheapest = [min(c, key=c.get) for c in costs]
+    lay, emb = split(cheapest)
+    probe = build_recipe(base, units[:n_layer_units], lay, shapes, emb, "probe", a.target_pct, "")
     probe_path = Path(a.out).with_suffix(".probe.json")
     probe_path.parent.mkdir(parents=True, exist_ok=True)
     probe_path.write_text(json.dumps(probe), encoding="utf-8")
@@ -203,12 +228,17 @@ def main() -> None:
         - sum(c[o] for c, o in zip(costs, cheapest))
     probe_path.unlink()
     limit = int((a.target_pct - a.margin_pct) / 100 * mod["denominator_gib"] * 2 ** 30)
-    picked = knapsack(units, costs, limit - fixed)
+    choice = knapsack(units, costs, limit - fixed)
+    loss = sum(u["loss"][o] for u, o in zip(units, choice))
+    picked, embed = split(choice)
+    units = units[:n_layer_units]
 
     name = a.name or Path(a.out).stem
     note = (f"Allocated by tools/allocate_bits.py from {', '.join(a.sweep)}: multiple-choice "
-            f"knapsack over {len(units)} units x {options}, loss = measured unit KL, "
-            f"cost = codec-exact bytes{' incl. AWQ pre-scales' if a.awq else ''}.")
+            f"knapsack over {len(units)} units x {options}"
+            f"{' + the embedding over ' + a.embed_options if a.embed_options else ''}, loss = "
+            f"measured unit KL, cost = codec-exact bytes"
+            f"{' incl. AWQ pre-scales' if a.awq else ''}.")
     recipe = build_recipe(base, units, picked, shapes, embed, name, a.target_pct, note)
     out = Path(a.out)
     out.write_text(json.dumps(recipe, indent=1) + "\n", encoding="utf-8", newline="\n")
@@ -219,8 +249,9 @@ def main() -> None:
     for fam in LAYER_FAMILIES:
         row = [o for u, o in zip(units, picked) if u["family"] == fam]
         print(f"{fam:<10}" + "".join(f"  {o:<8}" for o in row))
-    loss = sum(u["loss"][o] for u, o in zip(units, picked))
-    print(f"\nembedding {a.embed}{' rows ' + str(len(json.loads(Path(a.keep_rows).read_text())['ids'])) if a.keep_rows else ''}"
+    kept = (f" rows {len(json.loads(Path(a.keep_rows).read_text())['ids'])}" if a.keep_rows else "")
+    print(f"\nembedding int{embed['bits']}_g{embed['group_size']}{kept}"
+          f"{' (chosen by the knapsack)' if a.embed_options else ''}"
           f"\npredicted sum of unit KL {loss:.5f}   size {frac:.3f}% (limit "
           f"{a.target_pct - a.margin_pct:.2f}%)   -> {out}")
     if frac > a.target_pct - a.margin_pct:

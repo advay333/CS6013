@@ -1756,3 +1756,96 @@ tokens, base top-64 cache. Base pass 5.8 min; each candidate ~4.7 min; peak
     census rerun (data/vocab/v2_full) reproduces the same 62,334 ids
     exactly. Its leave-one-out: unseen train completions lose 0.008% of
     tokens to dropped rows, unseen base dev-style completions 0.001%.
+
+### 2026-10-03 - Does AWQ help? Paired proxy evidence (Run 1B data, 88 dev traces)
+
+S02 (GPTQv2+AWQ) minus S01 (GPTQv2), per trace, same tokens:
+
+| target | KL: mean diff [95% CI] | AWQ lower KL on | NLL: AWQ better on | lq(</think>) diff |
+|---|---|---|---|---|
+| 40% | -0.00017 [-0.00020, -0.00014] | 78/88 (p < 0.001) | 55/88 (p = 0.025) | +0.085 [+0.028, +0.161] |
+| 20% | -0.00189 [-0.00217, -0.00161] | 80/88 (p < 0.001) | 71/88 (p < 0.001) | +0.073 [-0.042, +0.199] |
+
+AWQ is better on almost every held-out trace: a small (~4% / ~3.4% of KL) but
+highly consistent effect, plus a higher close-thinking probability at 40%
+(matching its significantly shorter outputs in the Week06 generation eval).
+The 40% leaderboard 7.5 (S02) vs 8.71 (S01) contradicts nothing measurable:
+it is within the ~+-1 point noise already seen between near-identical models.
+Decision basis: keep GPTQv2+AWQ as the build technique.
+
+### 2026-10-03 - Run 2A RESULTS: sensitivity sweep (RTN, proxy KL, 24 dev traces)
+
+137 configs, 171 min, 27 GiB peak; no-op KL 3.6e-7. Unit = one family in one
+quarter of the depth, quantised ALONE (rest bf16). Full table in
+results/w07s_sweep_all.json; the run's report block is reproduced by cell 7.
+
+**Sensitivity per parameter (int3, KL per 100M params):** full attention q/k/v
+0.0180 and o 0.0173 >> DeltaNet out 0.0062, z 0.0054, in_proj_qkv 0.0042 >
+mlp up 0.0040 > down 0.0027 > gate 0.0023. The Week05/06 recipes protected
+mlp.down_proj and in_proj_qkv; down_proj is among the LEAST sensitive per
+byte. **Depth:** layers 8-15 are the most sensitive band for almost every
+family (int3 mlp_up 0.0133 there vs ~0.005 elsewhere); layers 24-31 the least
+for DeltaNet and attention. **Embedding** (tied head, unpruned): int3 0.0257
+alone, int4 0.0060 - the single most sensitive unit, and with pruning it is
+only 62K rows, so its upgrade is cheap.
+
+**Additivity (whole model vs sum of units):** int4 1.02, int3 1.84, ternary
+2.27, int2 5.25 - additive for small perturbations, strongly super-additive at
+2 bits. **GPTQ vs RTN on the same 24 traces:** int3 flat RTN 0.359 vs
+GPTQv2+AWQ (S02_20) 0.058 - GPTQ removes ~6x; W04 (RTN, 40%) 0.034 ~ RTN int4
+whole 0.045. Our GPTQ'd 20% sits in the RTN-int4 KL range, where additivity
+holds - the regime the knapsack assumes.
+
+**20% allocation** (tools/allocate_bits.py, int3/int4 per unit, embedding
+int3/int4 also chosen, v2 keep set, AWQ pre-scales charged):
+data/recipes/a20_opt34.json, 19.527% (limit 19.75):
+
+| family | L0-7 | L8-15 | L16-23 | L24-31 |
+|---|---|---|---|---|
+| mlp_gate | 3 | 4 | 3 | 3 |
+| mlp_up | 3 | 4 | 4 | 3 |
+| mlp_down | 3 | 3 | 3 | 3 |
+| dn_qkv | 4 | 4 | 4 | 3 |
+| dn_z | 4 | 4 | 3 | 3 |
+| dn_out | 4 | 4 | 4 | 3 |
+| attn_qkv | 4 | 4 | 4 | 3 |
+| attn_o | 4 | 4 | 4 | 4 |
+
+embedding int4 g64 (62,334 rows). Predicted sum of unit RTN KL 0.081 vs 0.195
+for the shipped flat-int3 recipe (-58%). Allowing int2 changes nothing: the
+knapsack never takes it. To be validated by a GPTQv2+AWQ build (Run 3).
+
+**10% (RTN, measured):** whole-model KL int2 6.72, ternary 7.76; lq(</think>)
+-11 (base -0.82): the model is destroyed. Per unit, ternary beats int2 on
+the MLP (up 0.114 vs 0.191) but is catastrophic on DeltaNet out/z (dn_out
+layers 0-7: 1.45 vs 0.025). A priced 10% mix (ternary MLP + int2 where
+ternary breaks, int2 embedding, pruned vocab): 9.63%, sum of unit KL 1.53,
+whole-model likely 3-8 given 2-bit super-additivity; even GPTQ's ~6x leaves
+it ~20x worse than our 20% model. Post-training quantisation alone will not
+give a usable 10%; it needs training (distillation / QAT).
+
+**Vocabulary v2** (62,334 rows): pruning cost KL 0.00027 (mean_dropped fill;
+v1 0.00052), fill never in the top 20, a dropped token inside top_p at
+0.0047% of positions (v1 0.0129%).
+
+### 2026-10-03 - Track 1: what entropy coding of the codes is worth
+
+User decision: Track 1 submissions for 10% and 20% (separate SubmissionNN);
+Track 2 10% as best effort even if it scores poorly.
+
+**Order-0 entropy of RTN codes on real 4B tensors** (layers 10/11: mlp up/down,
+DeltaNet in_proj_qkv/out_proj, attention q; g128): int2 1.70-1.71, int3
+2.58, int4 3.61-3.62 bits per code - identical across families. An ideal
+coder saves 14.5% / 14% / 9.5% of code bytes. tools/code_entropy.py measures
+it on real GPTQ artifacts (Run 2B now does, cell 7b); tests/test_code_entropy.py.
+
+**General-purpose compression does NOT capture it**: lzma (raw LZMA2, preset
+1, lc 0 or 4) on byte-per-code arrays gives 2.03 / 3.12 / 4.16 bits per code -
+WORSE than bit-packing. The codes have no repetition structure, only a skewed
+symbol distribution; that needs a real entropy coder (rANS / arithmetic).
+
+Back-of-envelope for Track 1 at 20% with entropy coding and the v2 vocabulary:
+int4 g128 everywhere entropy-coded is ~20.4% - so ~85% of the model at int4
+fits under 19.75%, versus the Track 2 allocation's mostly-int3 MLPs. In RTN
+terms int4 vs int3 is KL 0.045 vs 0.36 whole-model; a Track 1 20% model could
+approach our 40% models' quality.
