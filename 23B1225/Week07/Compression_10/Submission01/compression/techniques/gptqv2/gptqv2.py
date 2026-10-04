@@ -42,7 +42,7 @@ from __future__ import annotations
 
 import torch
 
-from ...codecs import affine_int
+from ...codecs import affine_int, ternary
 
 # The reference's own default (GPTAQConfig.alpha). It scales the whole
 # asymmetry correction: 0 is plain GPTQ, 1 applies the closed form undamped.
@@ -192,16 +192,22 @@ def _hessian_inverse(H: torch.Tensor, cols: int, percdamp: float) -> torch.Tenso
 @torch.no_grad()
 def gptqv2_quantize(weight: torch.Tensor, H: torch.Tensor, dXXT: torch.Tensor | None,
                     bits: int, group_size: int, alpha: float = DEFAULT_ALPHA,
-                    percdamp: float | None = None, blocksize: int = 128
-                    ) -> tuple[dict, dict]:
+                    percdamp: float | None = None, blocksize: int = 128,
+                    grid: str = "affine") -> tuple[dict, dict]:
     """Quantise `weight` [out, in] given H [in, in] and dXXT [in, in].
 
     `dXXT=None` (or alpha=0) is exactly GPTQ - the asymmetry term vanishes and
     every remaining line is the GPTQ update. Returns (tensors, params) for the
-    `affine_int` codec.
+    `affine_int` codec, or with grid="ternary" for the `ternary` codec: each
+    group's TWN scale is taken from the CURRENT (error-updated) weights when
+    the group starts - exactly as the affine grid takes its range - and every
+    column goes to the nearest of {-s, 0, +s}. `bits` is ignored there; the
+    damping is the 2-bit one (0.01 diverges at 2 bits, see above).
     """
+    if grid not in ("affine", "ternary"):
+        raise ValueError(f"grid must be 'affine' or 'ternary', got {grid!r}")
     if percdamp is None:
-        percdamp = default_percdamp(bits)
+        percdamp = default_percdamp(2 if grid == "ternary" else bits)
     orig_shape = list(weight.shape)
     W = weight.reshape(-1, orig_shape[-1]).to(torch.float32).clone()
     rows, cols = W.shape
@@ -248,15 +254,28 @@ def gptqv2_quantize(weight: torch.Tensor, H: torch.Tensor, dXXT: torch.Tensor | 
             g = col // gs
             if col % gs == 0:
                 # Scale from W, as in the reference implementation.
-                s, z = affine_int.group_params(W[:, col:col + gs], bits)
-                scales[:, g] = s.squeeze(1)
-                zeros[:, g] = z.squeeze(1)
+                if grid == "ternary":
+                    # The group's current values: the rest of this block lives
+                    # in W1 (updated in place), anything past the block in W.
+                    in_block = i2 - col
+                    cur = (W1[:, i:i + gs] if in_block >= gs else
+                           torch.cat([W1[:, i:], W[:, i2:col + gs]], dim=1))
+                    scales[:, g] = ternary.group_scale(cur).squeeze(1)
+                else:
+                    s, z = affine_int.group_params(W[:, col:col + gs], bits)
+                    scales[:, g] = s.squeeze(1)
+                    zeros[:, g] = z.squeeze(1)
 
             w = W1[:, i]
             d = Hinv1[i, i]
-            code = torch.round(w / scales[:, g] + zeros[:, g]).clamp(0, qmax)
-            codes[:, col] = code
-            q = (code - zeros[:, g]) * scales[:, g]
+            if grid == "ternary":
+                t = torch.round(w / scales[:, g]).clamp(-1, 1)
+                codes[:, col] = t + 1
+                q = t * scales[:, g]
+            else:
+                code = torch.round(w / scales[:, g] + zeros[:, g]).clamp(0, qmax)
+                codes[:, col] = code
+                q = (code - zeros[:, g]) * scales[:, g]
 
             err = (w - q) / d
             update = err.unsqueeze(1) @ Hinv1[i, i:].unsqueeze(0)
@@ -272,5 +291,7 @@ def gptqv2_quantize(weight: torch.Tensor, H: torch.Tensor, dXXT: torch.Tensor | 
                 tail = tail - W1 @ P[i1:i2, i2:]
             W[:, i2:] -= tail
 
+    if grid == "ternary":
+        return ternary.encode_codes(codes, scales, shape=orig_shape, group_size=gs, pad=0)
     return affine_int.encode_codes(codes, scales, zeros, shape=orig_shape, bits=bits,
                                    group_size=gs, pad=0)

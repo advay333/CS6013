@@ -54,6 +54,9 @@ from pathlib import Path
 DEFAULT_ERROR_CEILINGS = {
     "raw": 0.0066,
     "int2": 1.20,
+    # Ternary: same weak-check caveat as int2 (legitimate TWN error on a
+    # Gaussian is ~0.5, all-zeros scores 1.00), so the same tripwire.
+    "tern": 1.20,
     "int3": 0.80,
     "int4": 0.50,
     "int8": 0.15,

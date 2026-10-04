@@ -2014,3 +2014,82 @@ last band's DeltaNet qkv/z/out and dn_z L16-23; embedding int4. Predicted unit
 KL sum 0.055 vs 0.081 (C1). Size: 19.18% at the measured decoder entropy,
 19.31% at 3B's aggregate (Run 3E's pre-check), 19.35% at the allocation's,
 19.70% pessimistic (2.65/3.72), 21.25% if only bit-packed.
+
+### 2026-10-05 - Run 3C RESULTS: C1 on the held-out dev set (generation) - termination again
+
+C1_alloc vs base, 123 AIME/HMMT 2025-26 problems x seeds 42, 43, paired by
+problem AND seed (results/w07_run3c_C1_alloc.{json,md}; 70.6 min):
+
+| | acc [95% CI] | parse | acc given parsed | trunc | mean tok |
+|---|---|---|---|---|---|
+| base | 0.524 [0.443, 0.602] | 0.569 | 0.921 | 0.463 | 24,867 |
+| C1 (19.52%) | 0.447 [0.366, 0.528] | 0.504 | 0.887 | 0.533 | 25,947 |
+
+delta -0.077 [-0.130, -0.024], p = 0.009 (10 better / 27 worse problems).
+Decomposition: termination +0.058, reasoning +0.020 -> **~75% of the loss is
+termination**; longer than base on 56 problems vs shorter on 27 (p = 0.002).
+By source the loss is smallest on AIME 2026 (0.55 vs 0.60) and largest on
+HMMT Feb 2026 (0.364 vs 0.439).
+
+Reading it against Week06 (different sets - only the mechanism compares):
+  * Week06 20% on the 322-question set: delta -0.053 (S02) / -0.065 (S01),
+    termination 0.044 / 0.046 of it (~70-85%), longer on 205 vs 94 / 195 vs
+    102. Same mechanism, same direction, same share.
+  * The dev set magnifies termination: base itself truncates 46% of samples
+    here (10% on the 322 set), so a model that runs a few % longer pushes
+    many more answers over the 32K cap. Relative retention: C1 keeps 85% of
+    base accuracy on dev; Week06 S02_20 kept 94% on the easier 322 set - NOT
+    comparable, and no Week06 model has been generated on dev.
+  * The proxy predicted exactly this: C1's KL is 2.6x lower than Week06's
+    20%, but lq(</think>) at base's close did not improve (-1.285 vs base
+    -0.82; Week06 S02_20 -1.06 under its own calibration). Lower KL buys
+    reasoning (acc given parsed -0.034 only), not the stop decision.
+  * The hidden set is "AIME level or harder": dev is the closer proxy, so
+    termination is THE lever for the leaderboard, at 20% and probably at 40%
+    (Week06 40% also lost mostly to termination, +0.024-0.030).
+
+Consequences:
+  * Still submit C1 (Track 2) and the Track 1 build: best by every measure we
+    have; nothing termination-aware is ready this week. Track 1's extra int4
+    should lose less; its proxy lq in Run 3E says whether termination moved.
+  * The proxy's lq(</think>) must become a first-class objective next to KL
+    (it was a side metric). Open: a per-problem check that lq predicts
+    generation length (3C's traces are on HF, week07_run3/).
+  * Week08 candidates aimed at the stop decision itself: distillation / QAT
+    with extra weight on positions near base's close; calibration chosen by
+    lq as well as KL (Week06's short traces had the best lq); a measured
+    nudge of the close-thinking logit (the head is tied: the </think> row's
+    norm sets its logit everywhere - testable cheaply with the proxy, then
+    generation). Since base truncates 46% on hard sets, a compressed model
+    that stops slightly EARLIER than base could even beat it.
+  * Optional for the report: generate Week06 S02_20 on dev (~70 min) to show
+    C1 > Week06 in generation, not only in KL.
+
+### 2026-10-05 - 10% Track 2: ternary codec, GPTQv2 on a ternary grid, recipe
+
+Week07/Compression_10/Submission01 refreshed from the 20% Track 2 code (it was
+a stale placeholder), TARGET_PCT 10.
+  * Codec `ternary`: {-s, 0, +s} with one fp16 scale per group, codes 5 per
+    byte (1.6 + 0.125 b/w at g128), no zero point (the symmetric grid always
+    has zero; int2's forced zero wastes one of its four levels - why ternary
+    beat int2 on every MLP unit in Run 2A). RTN = TWN, tested bit-identical to
+    the sweep's ternary_qdq, so a tensor left at RTN loses what was measured.
+    Caught by the new test: unpack_trits takes every digit mod 3, so a corrupt
+    byte > 242 decoded to plausible wrong codes; the decoder now rejects it.
+  * GPTQv2 grid="ternary": TWN scale from the CURRENT (error-updated) group
+    when the group starts, nearest of {-s, 0, +s} per column, 2-bit damping.
+    Synthetic correlated layer: 0.70x ternary RTN's output error; alpha=0 ==
+    plain GPTQ; same result at blocksize 32 < group 128 (the scale reads the
+    in-block updates); the integer grid is bit-identical to the 20% kernel.
+    No AWQ on ternary tensors (its search is on the integer grid).
+  * Recipe a10_tern (allocate_bits over tern/int2/int3, embedding int2/int3,
+    v2 keep set): 182 ternary g128, 18 int2 g128 (DeltaNet out L0-7, z L8-15,
+    attention qkv L0-7), int2 g64 pruned embedding; 9.635% (limit 9.75%);
+    predicted unit-KL sum 1.53 - ~20x our 20% model before 2-bit
+    super-additivity. Best effort, as decided 10-03.
+  * Tiny pipeline (gptqv2, ternary + int2 + pruned int2 embedding): validation
+    passes (tern rel. error ~0.44 on random weights, ceiling 1.20), graders'
+    size == ours == predict_budget + the AWQ pre-scales actually stored, the
+    real decompress.py restores every ternary tensor exactly.
+  * Runbook week07_run3f_final10_molab.py (generated from 3D): proxy + ship,
+    no generation eval.

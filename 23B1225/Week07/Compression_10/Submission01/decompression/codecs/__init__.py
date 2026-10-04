@@ -14,6 +14,6 @@ Decoder module interface:
 
 from __future__ import annotations
 
-from . import affine_int, affine_int_awq, raw
+from . import affine_int, affine_int_awq, affine_int_rows, raw, ternary
 
-DECODERS = {m.NAME: m for m in (raw, affine_int, affine_int_awq)}
+DECODERS = {m.NAME: m for m in (raw, affine_int, affine_int_awq, affine_int_rows, ternary)}

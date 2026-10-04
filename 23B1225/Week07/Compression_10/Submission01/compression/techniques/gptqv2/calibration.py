@@ -27,9 +27,39 @@ from __future__ import annotations
 
 import json
 import random
+import re
 from pathlib import Path
 
 import torch
+
+
+HF_PREFIX = "hf://"
+
+
+def resolve_calibration(spec: str) -> str:
+    """A local path for a calibration reference.
+
+    `hf://<owner>/<repo>@<revision>/<path>` names a file in a Hugging Face
+    DATASET repo at a pinned commit: downloaded once into the HF cache, then
+    read like any local file. The calibration set (~85 MB of rendered traces)
+    is far too large for the submission folder, and pinning the revision keeps
+    the defaults reproducing the same artifact - so the revision must be a full
+    commit id, never a branch name like `main` that moves. Anything else is
+    returned as is.
+    """
+    if not spec.startswith(HF_PREFIX):
+        return spec
+    rest = spec[len(HF_PREFIX):]
+    repo, _, tail = rest.partition("@")
+    owner, _, name = repo.partition("/")
+    if not (owner and name and "/" not in name) or "/" not in tail:
+        raise ValueError(f"calibration {spec!r}: expected hf://owner/repo@revision/path")
+    revision, _, filename = tail.partition("/")
+    if not re.fullmatch(r"[0-9a-f]{40}", revision) or not filename:
+        raise ValueError(f"calibration {spec!r}: the revision must be a full 40-character "
+                         f"commit id and the path non-empty, got {revision!r} / {filename!r}")
+    from huggingface_hub import hf_hub_download
+    return hf_hub_download(repo, filename, repo_type="dataset", revision=revision)
 
 
 def load_traces(path: str | Path, limit: int | None = None) -> list[str]:

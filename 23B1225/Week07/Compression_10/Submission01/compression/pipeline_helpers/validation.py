@@ -26,6 +26,8 @@ class ValidationError(RuntimeError):
 def _label(entry) -> str:
     if entry.codec == "raw":
         return "raw"
+    if entry.codec == "ternary":
+        return "tern"
     return f"int{entry.params.get('bits')}"
 
 
@@ -123,8 +125,18 @@ def validate(*, encoded, eligible, aliases: dict[str, str], vision_names,
         if list(ref.shape) != shape:
             problems.append(f"reference: {name} base shape {list(ref.shape)} != {shape}")
             continue
+        w = w.to(torch.float32)
+        if e.codec == "affine_int_rows":
+            # Only the kept rows are meant to match the base; every other row
+            # must be exactly the stored fill. Compare each on its own terms.
+            keep = torch.zeros(shape[0], dtype=torch.bool)
+            keep[e.tensors["row_ids"].to(torch.int64)] = True
+            fill = e.tensors["fill"].to(torch.float32)
+            if not torch.equal(w[~keep], fill.expand(int((~keep).sum()), -1)):
+                problems.append(f"decode: {name} dropped rows do not all equal the stored fill")
+            w, ref = w[keep], ref[keep]
         denom = ref.norm().item()
-        diff = (w.to(torch.float32) - ref).norm().item()
+        diff = (w - ref).norm().item()
         rel = diff / denom if denom > 0 else diff
         label = _label(e)
         errors.append((rel, name, label))

@@ -46,10 +46,10 @@ import time
 import torch
 import torch.nn as nn
 
-from ...codecs import affine_int, affine_int_awq
+from ...codecs import ENCODERS, affine_int, affine_int_awq, ternary
 from ...utils.contracts import EncodedEntry
 from ...utils.config import DEFAULT_ERROR_CEILINGS
-from ..common.recipe import KEEP, assign
+from ..common.recipe import KEEP, TERNARY, assign
 from . import awq
 from .gptqv2 import AsymmetricHessian, asymmetric_score, gptqv2_quantize
 
@@ -259,7 +259,14 @@ def quantize_sequential_v2(model, batches, targets: dict, device: str,
                 # AWQ can never make a run abort in validation after the full
                 # GPU pass. Plain candidates are never guarded: plain GPTQv2
                 # passed on the real 4B with wide margins (Submission01).
-                _ceiling = DEFAULT_ERROR_CEILINGS.get(f"int{scheme.bits}")
+                # Ternary targets (10%): the same referee and GPTQv2 kernel on
+                # the {-s, 0, +s} grid (codecs/ternary.py). No AWQ candidates:
+                # its scale search runs on the integer grid, and a ternary
+                # pre-scale would need its own codec.
+                tern = scheme.kind == TERNARY
+                plain = ternary if tern else affine_int
+                grid = "ternary" if tern else "affine"
+                _ceiling = DEFAULT_ERROR_CEILINGS.get("tern" if tern else f"int{scheme.bits}")
                 _guard = None if _ceiling is None else awq.AWQ_GUARD_FRACTION * _ceiling
                 _wnorm = max(float(W.norm()), 1e-12)
 
@@ -274,9 +281,11 @@ def quantize_sequential_v2(model, batches, targets: dict, device: str,
                     cands[label] = (s_, codec, t, p)
 
                 # Plain RTN - the original referee.
-                _t, _p = affine_int.encode_rtn(W, scheme.bits, scheme.group_size)
-                consider("rtn", affine_int.NAME, _t, _p,
-                         affine_int.dequantize(_t, _p).to(device))
+                if tern:
+                    _t, _p = ternary.encode_rtn(W, scheme.group_size)
+                else:
+                    _t, _p = affine_int.encode_rtn(W, scheme.bits, scheme.group_size)
+                consider("rtn", plain.NAME, _t, _p, plain.dequantize(_t, _p).to(device))
 
                 # Plain GPTQv2 - with use_awq off, this is the whole technique;
                 # with it on, this is exactly what Submission01 would have
@@ -285,9 +294,8 @@ def quantize_sequential_v2(model, batches, targets: dict, device: str,
                 try:
                     _t, _p = gptqv2_quantize(W, H, dXXT, scheme.bits, scheme.group_size,
                                              alpha=alpha, percdamp=percdamp,
-                                             blocksize=blocksize)
-                    consider("gptqv2", affine_int.NAME, _t, _p,
-                             affine_int.dequantize(_t, _p).to(device))
+                                             blocksize=blocksize, grid=grid)
+                    consider("gptqv2", plain.NAME, _t, _p, plain.dequantize(_t, _p).to(device))
                 except Exception as exc:  # noqa: BLE001 - never lose a tensor to this
                     info["gptqv2_exception"] = f"{type(exc).__name__}: {exc}"
 
@@ -298,12 +306,13 @@ def quantize_sequential_v2(model, batches, targets: dict, device: str,
                     try:
                         _t, _p = gptqv2_quantize(W, H, None, scheme.bits, scheme.group_size,
                                                  alpha=0.0, percdamp=percdamp,
-                                                 blocksize=blocksize)
-                        info["gptq_score"] = score(affine_int.dequantize(_t, _p).to(device))
+                                                 blocksize=blocksize, grid=grid)
+                        info["gptq_score"] = score(plain.dequantize(_t, _p).to(device))
                     except Exception as exc:  # noqa: BLE001 - diagnostic only
                         info["gptq_v1_exception"] = f"{type(exc).__name__}: {exc}"
 
-                awq_on = use_awq and not any(fnmatch.fnmatch(key, pat) for pat in awq_exclude)
+                awq_on = (use_awq and not tern
+                          and not any(fnmatch.fnmatch(key, pat) for pat in awq_exclude))
                 if awq_on:
                     found = awq.search(W, H, dXXT, acc.absmean, scheme.bits,
                                        scheme.group_size, n_grid=awq_grid)
@@ -336,7 +345,7 @@ def quantize_sequential_v2(model, batches, targets: dict, device: str,
                 info["gptqv2_score"] = info["scores"].get("gptqv2")
                 entries[key] = EncodedEntry(codec, t, p, produced_by)
                 diag[key] = info
-                dec = affine_int_awq if codec == affine_int_awq.NAME else affine_int
+                dec = ENCODERS[codec]
                 mod.weight.data = dec.dequantize(t, p).to(device=mod.weight.device,
                                                           dtype=mod.weight.dtype)
                 acc.free()

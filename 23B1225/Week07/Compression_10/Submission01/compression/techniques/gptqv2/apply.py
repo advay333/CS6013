@@ -57,7 +57,7 @@ class GPTQv2Technique(Technique):
                            percdamp=config.percdamp, blocksize=config.blocksize,
                            compare_v1=config.compare_v1, use_awq=config.use_awq,
                            awq_grid=config.awq_grid, awq_exclude=config.awq_exclude,
-                           calibration=config.calibration)
+                           calibration=config.calibration_source or config.calibration)
 
     @torch.no_grad()
     def apply(self, inp: GPTQv2Input) -> EncodedModel:
