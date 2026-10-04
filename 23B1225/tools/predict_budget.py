@@ -82,15 +82,32 @@ def shapes_from_hub(model: str) -> dict[str, tuple]:
 
 
 # ----------------------------------------------------------------- pricing
-def quantized_bytes(shape, bits: int, group_size: int, packed_numel) -> int:
+RANS_STEPS = 4096        # compression/codecs/rans.py DEFAULT_STEPS (Submission02)
+
+
+def code_bytes(n: int, bits: int, packed_numel, entropy: dict | None = None) -> int:
+    """Bytes for n integer codes: bit-packed, or - when `entropy` gives a
+    bits-per-code figure for this width - rANS-coded (Track 1): that many bits
+    per code, plus one 32-bit final state per lane (ceil(n / 4096) lanes) and
+    the int32 frequency table. The entropy figure is an ESTIMATE measured on
+    earlier artifacts (tools/code_entropy.py); the pipeline's size check on
+    the real artifact stays the gate."""
+    if entropy and bits in entropy:
+        return (-(-int(n * entropy[bits]) // 8) + 4 * -(-n // RANS_STEPS) + 4 * (1 << bits))
+    return packed_numel(n, bits)
+
+
+def quantized_bytes(shape, bits: int, group_size: int, packed_numel,
+                    entropy: dict | None = None) -> int:
     """Exactly what `affine_int` stores: packed codes + fp16 scales + packed
-    zeros, with the same effective group size and padding the codec applies."""
+    zeros, with the same effective group size and padding the codec applies.
+    With `entropy`, the codes are priced rANS-coded (see code_bytes)."""
     cols = shape[-1]
     rows = prod(shape) // cols
     gs = min(group_size, cols)                 # affine_int.effective_group_size
     padded = cols + (-cols % gs)
     n_groups = padded // gs
-    return (packed_numel(rows * padded, bits)          # qweight, dense uint8
+    return (code_bytes(rows * padded, bits, packed_numel, entropy)  # qweight / rANS stream
             + rows * n_groups * 2                      # scales, fp16
             + packed_numel(rows * n_groups, bits))     # zeros, packed uint8
 
@@ -143,13 +160,16 @@ def awq_eligible(name: str, shape) -> bool:
 
 
 def price(recipe: dict, shapes: dict[str, tuple], mod, awq: bool = False,
-          extra_bytes: int = 0) -> dict:
+          extra_bytes: int = 0, entropy: dict | None = None) -> dict:
     """Apply the recipe to every shape. Returns totals and a per-label split.
 
     With `awq`, every AWQ-eligible quantised tensor is also charged its float16
     pre-scale (2 bytes per input channel). That is an UPPER BOUND: the referee
     stores a pre-scale only for tensors where the scaled candidate wins, and
     plain affine_int for the rest.
+
+    With `entropy` ({bits: bits per code}), integer codes of those widths are
+    priced rANS-coded (Track 1, Submission02's codec) instead of bit-packed.
     """
     import torch
 
@@ -181,13 +201,14 @@ def price(recipe: dict, shapes: dict[str, tuple], mod, awq: bool = False,
             # fp16 fill vector - exactly what the codec stores.
             k = len(json.loads(Path(scheme.keep_rows).read_text(encoding="utf-8"))["ids"])
             nbytes = (quantized_bytes((k,) + tuple(shape[1:]), scheme.bits, scheme.group_size,
-                                      packed_numel) + 4 * k + 2 * shape[-1])
+                                      packed_numel, entropy) + 4 * k + 2 * shape[-1])
             label = scheme.label()
         elif scheme.kind == TERNARY:
             nbytes = ternary_bytes(shape, scheme.group_size)
             label = f"tern_g{scheme.group_size}"
         else:
-            nbytes = quantized_bytes(shape, scheme.bits, scheme.group_size, packed_numel)
+            nbytes = quantized_bytes(shape, scheme.bits, scheme.group_size, packed_numel,
+                                     entropy)
             label = scheme.label()
             if awq and awq_eligible(name, shape):
                 nbytes += shape[-1] * 2            # float16 pre_scale per input channel
@@ -246,6 +267,19 @@ def report(recipe: dict, recipe_path: str, res: dict, mod, target: float | None,
     return ok
 
 
+def parse_entropy(spec: str | None) -> dict | None:
+    """'3=2.61,4=3.65' -> {3: 2.61, 4: 3.65}."""
+    if not spec:
+        return None
+    out = {}
+    for part in spec.split(","):
+        b, v = part.split("=")
+        out[int(b)] = float(v)
+        if not 0 < out[int(b)] <= int(b):
+            raise SystemExit(f"--entropy {part}: bits/code must be in (0, {b}]")
+    return out
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(
         description="Predict a recipe's artifact size against the graders' rule.")
@@ -270,7 +304,11 @@ def main() -> None:
     ap.add_argument("--awq", action="store_true",
                     help="also charge each decoder-layer quantised tensor its float16 AWQ "
                          "pre-scale (upper bound: only tensors where AWQ wins store one)")
+    ap.add_argument("--entropy", default=None,
+                    help="Track 1: price integer codes rANS-coded at these bits/code, e.g. "
+                         "3=2.61,4=3.65 (estimates from tools/code_entropy.py)")
     a = ap.parse_args()
+    entropy = parse_entropy(a.entropy)
 
     recipes = a.recipe or [str(DEFAULT_RECIPE)]
     mod = _import_from(Path(a.code).resolve())
@@ -290,6 +328,8 @@ def main() -> None:
     if vocab_keep is not None or a.ffn_keep is not None:
         origin += f"  [vocab_keep={vocab_keep}, ffn_keep={a.ffn_keep}]"
     print(f"code    : {a.code}")
+    if entropy:
+        print(f"entropy : codes priced rANS-coded at {entropy} bits/code (ESTIMATES)")
     print(f"shapes  : {len(shapes)} tensors from {origin}")
     print(f"note    : the published checkpoint ties lm_head away, so there is no "
           f"duplicate\n          name to dedup; every listed tensor is counted once.")
@@ -298,7 +338,7 @@ def main() -> None:
     all_ok = True
     for path in recipes:
         recipe = mod["load_recipe"](path)      # resolves keep_rows paths like the pipeline
-        res = price(recipe, shapes, mod, awq=a.awq, extra_bytes=extra)
+        res = price(recipe, shapes, mod, awq=a.awq, extra_bytes=extra, entropy=entropy)
         target = a.target_pct if a.target_pct is not None else recipe.get("target_pct")
         ok = report(recipe, path, res, mod, target, a.margin_pct, a.top)
         all_ok &= ok

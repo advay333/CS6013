@@ -105,7 +105,8 @@ def unit_tensors(shapes: dict, fam: str, band: tuple[int, int]) -> list[str]:
     return sorted(out)
 
 
-def option_cost(pb, mod, shapes: dict, tensors: list[str], option: str, awq: bool) -> int:
+def option_cost(pb, mod, shapes: dict, tensors: list[str], option: str, awq: bool,
+                entropy: dict | None = None) -> int:
     s = SCHEME_OF[option]
     total = 0
     for n in tensors:
@@ -113,7 +114,8 @@ def option_cost(pb, mod, shapes: dict, tensors: list[str], option: str, awq: boo
         if s["kind"] == "ternary":
             b = pb.ternary_bytes(shp, s["group_size"])
         else:
-            b = pb.quantized_bytes(shp, s["bits"], s["group_size"], mod["packed_numel"])
+            b = pb.quantized_bytes(shp, s["bits"], s["group_size"], mod["packed_numel"],
+                                   entropy)
             if awq:
                 b += 2 * shp[-1]
         total += b
@@ -178,18 +180,23 @@ def main() -> None:
                          "an upper bound for g64)")
     ap.add_argument("--keep_rows", default=None, help="vocabulary keep set for the embedding")
     ap.add_argument("--awq", action="store_true", help="charge AWQ pre-scales (upper bound)")
+    ap.add_argument("--entropy", default=None,
+                    help="Track 1: cost integer codes rANS-coded at these bits/code, e.g. "
+                         "3=2.61,4=3.65 (estimates: leave margin, the pipeline's size check "
+                         "on the real artifact is the gate)")
     ap.add_argument("--out", required=True)
     ap.add_argument("--name", default=None)
     a = ap.parse_args()
 
     pb = load_pb()
     mod = pb._import_from(CODE)
+    entropy = pb.parse_entropy(a.entropy)
     shapes = pb.shapes_from_manifest(MANIFEST)
     options = a.options.split(",")
     sweep = load_sweep(a.sweep)
     units = units_from_sweep(sweep, options)
-    costs = [{o: option_cost(pb, mod, shapes, unit_tensors(shapes, u["family"], u["band"]), o, a.awq)
-              for o in options} for u in units]
+    costs = [{o: option_cost(pb, mod, shapes, unit_tensors(shapes, u["family"], u["band"]), o,
+                             a.awq, entropy) for o in options} for u in units]
 
     bits, gs = a.embed[3:].split("_g")
     embed = {"kind": "int", "bits": int(bits), "group_size": int(gs)}
@@ -206,7 +213,7 @@ def main() -> None:
         units.append({"family": "embed", "band": None,
                       "loss": {o: sweep[f"{o}/embed"] for o in eopts}})
         costs.append({o: pb.quantized_bytes(eshape, SCHEME_OF[o]["bits"], int(gs),
-                                            mod["packed_numel"])
+                                            mod["packed_numel"], entropy)
                       + (4 * rows + 2 * eshape[1] if a.keep_rows else 0) for o in eopts})
 
     def split(choice):
@@ -224,7 +231,8 @@ def main() -> None:
     probe_path.parent.mkdir(parents=True, exist_ok=True)
     probe_path.write_text(json.dumps(probe), encoding="utf-8")
     shp, extra = pb.transform_shapes(shapes, None, None)
-    fixed = pb.price(mod["load_recipe"](probe_path), shp, mod, awq=a.awq)["text_bytes"] \
+    fixed = pb.price(mod["load_recipe"](probe_path), shp, mod, awq=a.awq,
+                     entropy=entropy)["text_bytes"] \
         - sum(c[o] for c, o in zip(costs, cheapest))
     probe_path.unlink()
     limit = int((a.target_pct - a.margin_pct) / 100 * mod["denominator_gib"] * 2 ** 30)
@@ -238,11 +246,12 @@ def main() -> None:
             f"knapsack over {len(units)} units x {options}"
             f"{' + the embedding over ' + a.embed_options if a.embed_options else ''}, loss = "
             f"measured unit KL, cost = codec-exact bytes"
-            f"{' incl. AWQ pre-scales' if a.awq else ''}.")
+            f"{' incl. AWQ pre-scales' if a.awq else ''}"
+            f"{f', codes priced rANS-coded at {entropy} bits/code (Track 1)' if entropy else ''}.")
     recipe = build_recipe(base, units, picked, shapes, embed, name, a.target_pct, note)
     out = Path(a.out)
     out.write_text(json.dumps(recipe, indent=1) + "\n", encoding="utf-8", newline="\n")
-    res = pb.price(mod["load_recipe"](out), shp, mod, awq=a.awq)
+    res = pb.price(mod["load_recipe"](out), shp, mod, awq=a.awq, entropy=entropy)
     frac = 100 * res["size_frac"]
     print(f"{'family':<10}" + "".join(f"  L{lo}-{hi - 1:<5}" for lo, hi in
                                        sorted({u['band'] for u in units})))

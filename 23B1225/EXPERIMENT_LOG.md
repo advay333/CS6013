@@ -1922,3 +1922,57 @@ MoLab account, one notebook per purpose.
     Week06's 0.6B smoke run is gone: the keep set's ids reach 248K, past the
     0.6B vocabulary. All four statically checked.
   * Suite: 26/26 files ALL PASS.
+
+### 2026-10-04 - Run 3A RESULTS: calibration pools pinned on HF
+
+advay333/23B1225-cs6013-traces @ 8c653ccb42f60c399cb7e2b5c7469df0bc37e421,
+week07_calib/ (results/w07r3_calib.json): w07_calib_t12.jsonl (1,679 traces,
+26.0M tokens = Run 2B's C) and w07_calib_t12_dev.jsonl (2,177 traces, 34.9M).
+Both sha256-identical to the local dry-run builds: make_calibration is
+reproducible across machines. Both resolve anonymously at the commit.
+gptqv2 default_config.json now names spec_final, 64 samples, seqlen 32768;
+the recipe waits for Run 3B.
+
+### 2026-10-04 - Track 1: interleaved rANS codec built and tested (Submission02)
+
+Week07/Compression_20/Submission02 = Submission01 + entropy coding.
+  * Coder (compression/codecs/rans.py, decoder copy in decompression/): static
+    per-tensor table (M = 2^12), 32-bit state, 16-bit words; codes dealt
+    round-robin to ceil(n / 4096) lanes so numpy decodes all lanes at once in
+    4096 steps per tensor. Words stored step-major / lane-ascending: the
+    decoder reads them contiguously, so no per-lane offsets are stored - the
+    only overhead is one 32-bit state per lane (0.008 b/code) and the table.
+  * Codecs rans_affine_int{,_awq,_rows}: inner fields with qweight replaced by
+    the stream; the decoder rebuilds the exact packed qweight and calls the
+    unchanged inner decoder (decompression/codecs/packing.py gained a verbatim
+    copy of pack_bits, tested byte-identical). Validation treats
+    rans_affine_int_rows like affine_int_rows.
+  * Pipeline step 4b (CompressConfig.entropy_code; Submission02's compress.py
+    ENTROPY_CODE = True, --no_entropy_code to skip): wraps every integer
+    entry, re-checks each byte-exact with the DECOMPRESSION decoder, keeps the
+    packed entry where rANS would not save bytes (tiny tensors; seen on the
+    tiny model, never expected on the 4B), records diagnostics.entropy_coding.
+  * Measured on the laptop: synthetic GPTQ-like int3 codes 2.744 b/code vs
+    entropy 2.737 (all overhead included; int4 3.800 vs 3.794); a 9216 x 2560
+    int3 tensor decodes in 2.5 s (packed: 1.4 s) -> ~+6 min for the whole
+    model. eval.sh has no decompress timeout (only VLLM_READY_TIMEOUT_SEC).
+  * tests/test_rans.py ALL PASS (coder edge cases, size, corruption, pack
+    copy, wrappers bit-for-bit, speed, tiny pipeline with/without rANS ->
+    identical restored checkpoints through the real decompress.py, graders'
+    size script agrees, defaults).
+  * Pricing: predict_budget / allocate_bits --entropy (bits per code by width);
+    within 0.1% of the real coder given the true entropy.
+
+Size risk, measured before any GPU time: a draft Track 1 allocation at
+int3 2.61 / int4 3.65 bits/code prices 19.55%, but 19.89% if the GPTQ int4
+codes come out at 3.72 (and int3 at 2.65) - over the pipeline's 19.75% abort
+line, discovered only after the ~40 min GPU run. GPTQ int4 entropy is not
+measured yet (Run 3B's C1 will). Decision: allocate after 3B with the measured
+entropy at a 19.5% limit; the predicted unit-KL sum barely moves (0.052 ->
+0.055 at the current estimates, 0.060 at the pessimistic ones; Track 2's
+allocation 0.081, flat int3 0.195). Run 3E re-prices the committed recipe at
+3B's entropy before compressing and refuses to start above 19.5%. The draft
+recipe was deleted so it cannot be mistaken for the final one.
+
+Also: the gptqv2 technique's unused Week06 calibration_data/ deleted (user);
+tools/vocab_census.py reads the gptq technique's byte-identical copy.

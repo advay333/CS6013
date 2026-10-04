@@ -1,0 +1,67 @@
+{
+  "name": "w3g128_flat",
+  "target_pct": 20,
+  "note": "20% target. The budget is 3.29 bits/param for codes, scales and zero points together, so the Week05 strategy of an int4 default with int8 on the sensitive tensors is arithmetically impossible: promoting mlp.down_proj alone (17.95% of text params) to int4 g128 takes a flat int3 recipe from 19.22% to 20.32%, over target. At 20% the choice is flat int3 or a bimodal int2/int4 mix. Flat int3 g128 is the default here because tools/measure_rtn_error.py (results/rtn_error_4b.json, 2026-09-20, all 273 quantisable tensors on the real 4B) found the params-weighted relative RTN error at int3 g128 spans only 0.2180 to 0.2362 across EVERY family, a 7% spread, and is flat in layer depth too. There is no weight-error signal to allocate bits by, so any deviation from flat must be justified by Hessian-weighted error from the calibration pass, not by weight error.",
+  "control_note": "DeltaNet control parameters (decay A_log, timestep dt_bias, the a/b gate projections, the causal conv and all norms) are pinned to fp16 BY NAME, exactly as in Week05. They are 0.11% of the model, but the recurrent state is multiplied by the decay once per token, so error there compounds geometrically over a 32K thinking chain while error in the content projections only averages. Never let a bit-allocation sweep touch these.",
+  "embedding_note": "embed_tokens is tied to lm_head (config tie_word_embeddings is true), so it is simultaneously the input embedding and the output head, and its precision controls logit separation, i.e. EOS selection. Our established failure mode is termination, not reasoning, so this tensor is the most functionally sensitive in the model even though its weight error is mid-pack. It gets group_size 64 rather than the default 128: that cuts its relative RTN error from 0.2271 to 0.2026 (-11%) for about 10 MiB, roughly 0.12 points of budget.",
+  "keep_below": 131072,
+  "default": {
+    "kind": "int",
+    "bits": 3,
+    "group_size": 128
+  },
+  "rules": [
+    {
+      "match": "*linear_attn.A_log",
+      "scheme": {
+        "kind": "keep"
+      }
+    },
+    {
+      "match": "*linear_attn.dt_bias",
+      "scheme": {
+        "kind": "keep"
+      }
+    },
+    {
+      "match": "*linear_attn.in_proj_a.weight",
+      "scheme": {
+        "kind": "keep"
+      }
+    },
+    {
+      "match": "*linear_attn.in_proj_b.weight",
+      "scheme": {
+        "kind": "keep"
+      }
+    },
+    {
+      "match": "*linear_attn.conv1d.weight",
+      "scheme": {
+        "kind": "keep"
+      }
+    },
+    {
+      "match": "*norm.weight",
+      "scheme": {
+        "kind": "keep"
+      }
+    },
+    {
+      "match": "*embed_tokens.weight",
+      "scheme": {
+        "kind": "int",
+        "bits": 3,
+        "group_size": 64
+      }
+    },
+    {
+      "match": "*lm_head.weight",
+      "scheme": {
+        "kind": "int",
+        "bits": 3,
+        "group_size": 64
+      }
+    }
+  ]
+}
