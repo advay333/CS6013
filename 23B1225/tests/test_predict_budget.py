@@ -114,10 +114,28 @@ def test_bits_per_param_sane():
           "int4_g64 costs 4.3125 b/p: 4 code bits + fp16 scale + packed zero per 64")
 
 
+def test_week07_20_recipes_fit():
+    """Both Run 3 candidates for the 20% build (C1 allocated, C2 flat int3),
+    pruned embedding included and every AWQ pre-scale charged (an upper bound),
+    must fit under 20% minus the pipeline's 0.25 margin - or the run aborts in
+    the size check after the full GPU pass."""
+    pb = load_tool()
+    mod = pb._import_from(_SUB)
+    shapes = pb.shapes_from_manifest(FIX / "qwen35_4b_tensors.json")
+    recipes = _SUB / "compression" / "techniques" / "gptqv2" / "recipes"
+    for name, expected in (("a20_sweep.json", 0.19527), ("a20_flat3_emb4.json", 0.17344)):
+        res = pb.price(mod["load_recipe"](recipes / name), shapes, mod, awq=True)
+        check(res["size_frac"] < 0.1975 and abs(res["size_frac"] - expected) < 5e-5,
+              f"{name}: {100 * res['size_frac']:.3f}% with AWQ pre-scales (limit 19.75%)")
+        check("int4_g64_rows" in res["by_label"] and res["by_label"]["int4_g64_rows"]["n"] == 1,
+              f"{name}: the tied embedding is the one pruned int4 g64 tensor")
+
+
 if __name__ == "__main__":
     test_imports_resolve()
     test_matches_shipped_artifact()
     test_label_split_matches_recipe()
     test_bits_per_param_sane()
+    test_week07_20_recipes_fit()
     print("\n" + ("ALL PASS" if FAIL == 0 else f"{FAIL} FAILURE(S)"))
     sys.exit(1 if FAIL else 0)

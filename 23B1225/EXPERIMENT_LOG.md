@@ -1849,3 +1849,76 @@ int4 g128 everywhere entropy-coded is ~20.4% - so ~85% of the model at int4
 fits under 19.75%, versus the Track 2 allocation's mostly-int3 MLPs. In RTN
 terms int4 vs int3 is KL 0.045 vs 0.36 whole-model; a Track 1 20% model could
 approach our 40% models' quality.
+
+### 2026-10-04 - Run 2B RESULTS: calibration ablation (GPTQv2+AWQ, flat int3, 20%)
+
+Proxy on the 88 dev traces; paired per trace against the Week06 calibration
+(= Submission02 20%, KL 0.0544):
+
+| calibration | tokens | KL | vs W06 (better on) | lq(</think>) vs W06 | compress | peak |
+|---|---|---|---|---|---|---|
+| W06 (128 x last 4K; AIME24/25 + MATH-500) | 0.5M | 0.0544 | - | - | - | - |
+| A new, 128 x last 4K | 0.5M | 0.0522 (-4%) | 66/88, p<0.001 | -0.40 [-0.57,-0.24], worse on 60/88 | 24 min | 23 GiB |
+| B new, 512 x last 4K | 2.1M | 0.0512 (-6%) | 79/88, p<0.001 | -0.34 [-0.46,-0.23], worse on 66/88 | 37 min | 54 GiB |
+| C new, 64 x FULL trace | ~1M | **0.0499 (-8%)** | 78/88, p<0.001 | -0.19 [-0.32,-0.06], n.s. by sign (40/88) | 31 min | 56 GiB |
+
+C beats B (58/88, p=0.004) and A (83/88) on KL. The gain is uniform across
+sources, AIME 2025 included (W06's calibration contained AIME25 and shows no
+advantage there), so the leakage caveat did not matter.
+
+**Termination signal moved the other way.** Tail-window calibration on the
+new, LONG traces (median 14.7K tokens) lowers the probability of closing the
+thinking at base's close position (A, B: p<0.001); full-length calibration (C)
+removes most of that penalty. Coherent explanation: a 4K tail window of a 15K
+trace starts mid-reasoning with an EMPTY DeltaNet state, so its activation
+statistics near the close are unlike real inference; the Week06 traces were
+short (median 6.9K), so their 4K tails covered most of each trace's real
+context. Full traces give the model its true long-range state at the moment
+it decides to stop. Caveat: lq(</think>) is one position per trace (noisy;
+min -6.9) and has been checked against generation length only once (S02_40);
+a generation eval must confirm before relying on it.
+
+**Entropy of real GPTQ codes:** int3 2.608 bits/code (RTN 2.583): order-0
+entropy coding would take every variant from 19.37% to 16.83% (-2.54 points).
+
+Decision basis: full-length calibration (C) for the 20% builds; check
+truncation/length in the Run 3 generation eval.
+
+### 2026-10-04 - Run 3 preparation: decisions, plumbing, four runbooks
+
+Decisions (user): submissions by Mon 5 Oct stay Week07 (naming to be
+confirmed with the TAs); the SHIPPED 20% build calibrates on C + dev traces
+("final build trains on everything"), the research builds on train-only C so
+the dev eval stays clean; uv.lock dropped from the Week07 folders; scope this
+week 20% T2 -> 20% T1 (rANS) -> 10% T2, 10% T1 dropped; Run 3 written for one
+MoLab account, one notebook per purpose.
+
+  * hf:// calibration loader (the uncommitted work from earlier): kept, plus
+    one tightening - the revision must be a full 40-hex commit id, so `@main`
+    (which moves) is rejected and the defaults cannot drift.
+    tests/test_calibration_source.py (offline, stubbed download): exact
+    download call, 7 malformed/unpinned specs rejected before any download,
+    config + validate, and the SPEC (not the machine's cache path) reaches the
+    artifact metadata. test_gptqv2_technique stubs the download when the
+    shipped default is hf://, so the suite stays offline after the switch.
+  * C2 control recipe recipes/a20_flat3_emb4.json: Week06's flat int3 + the
+    pruned int4 g64 embedding, 17.344% (C1 a20_sweep 19.527%), both pinned in
+    test_predict_budget with every AWQ pre-scale charged.
+  * README (20%): dtype line now int3/int4 mixed with the pruned tied
+    embedding (int32 row ids, fp16 fill); calibration downloaded from HF at a
+    pinned revision. a20_sweep's control note said "fp16" - the kept tensors
+    are bf16 (A_log fp32); wording fixed, rules unchanged.
+  * Calibration files dry-run locally on the synced traces (Run 3A cell 5):
+    train-only = 1,679 traces, 26,009,804 tokens - IDENTICAL to Run 2B's C
+    pool; C + dev = 2,177 traces (498 dev, 23%), 34,938,051 tokens, median
+    15,567, 83 MiB; the final file starts with the train-only file line for
+    line. (The loader docstring's "~2 GB" was wrong by ~25x.)
+  * Runbooks: 3A calibration files -> HF at one pinned commit (CPU);
+    3B research builds C1/C2 + proxy + code entropy (+ optional private
+    research-repo upload so 3C can run elsewhere); 3C dev generation eval,
+    2 seeds, paired with base by seed; 3D final build FROM DEFAULTS (refuses
+    to run on uncommitted code or a default not equal to 3A's spec_final),
+    proxy sanity vs its 3B twin, README fill, preflight, upload, eval.sh.
+    Week06's 0.6B smoke run is gone: the keep set's ids reach 248K, past the
+    0.6B vocabulary. All four statically checked.
+  * Suite: 26/26 files ALL PASS.

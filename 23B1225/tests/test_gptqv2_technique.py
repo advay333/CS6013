@@ -382,8 +382,24 @@ def test_config(work: Path) -> None:
         check("calibration file not found" in str(exc),
               "missing calibration file fails before any load")
 
-    shipped = GPTQv2Config.from_json(
-        _SUB / "compression" / "techniques" / "gptqv2" / "default_config.json")
+    # Week07 ships its calibration as hf://owner/repo@<commit>/path (too large
+    # for the folder). The suite runs offline: stub the download with a local
+    # file, and check the spec is pinned (resolve_calibration rejects anything
+    # but a full commit id).
+    import huggingface_hub
+    default_path = _SUB / "compression" / "techniques" / "gptqv2" / "default_config.json"
+    raw_source = json.loads(default_path.read_text(encoding="utf-8"))["calibration"]
+    stub_file = work / "stub_calibration.jsonl"
+    stub_file.write_text(json.dumps({"text": "x"}) + "\n", encoding="utf-8")
+    real_download = huggingface_hub.hf_hub_download
+    huggingface_hub.hf_hub_download = lambda *a, **k: str(stub_file)
+    try:
+        shipped = GPTQv2Config.from_json(default_path)
+    finally:
+        huggingface_hub.hf_hub_download = real_download
+    check(shipped.calibration_source == (raw_source if raw_source.startswith("hf://")
+                                         else shipped.calibration),
+          f"shipped calibration source recorded as named: {raw_source}")
     # Submission02 ships AWQ on, and compare_v1 off: the v2-vs-v1 question was
     # settled on the real model (194/194 improved) and dropping it pays for the
     # extra AWQ kernel run.

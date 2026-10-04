@@ -1,0 +1,69 @@
+{
+  "name": "a20_flat3_emb4",
+  "target_pct": 20,
+  "note": "20% target, Run 3 control arm (C2) for the allocated recipe a20_sweep (C1). Flat int3 g128 on every decoder Linear, exactly as Week06's w3g128_flat, so the ONLY differences from Week06 are the pruned vocabulary, the int4 embedding and the calibration. Comparing C1 with C2 isolates what the sensitivity-based allocation buys under GPTQv2+AWQ.",
+  "control_note": "DeltaNet control parameters (decay A_log, timestep dt_bias, the a/b gate projections, the causal conv and all norms) are kept unquantised BY NAME (bf16; A_log fp32), exactly as in Week05. They are 0.11% of the model, but the recurrent state is multiplied by the decay once per token, so error there compounds geometrically over a 32K thinking chain while error in the content projections only averages. Never let a bit-allocation sweep touch these.",
+  "embedding_note": "Tied embedding / lm_head: int4 g64 over the 62,334 kept vocabulary rows (keep_ids_usage_v2.json, tools/vocab_census.py usage policy), every other row decodes to the mean of the dropped rows (codec affine_int_rows). Same embedding scheme as a20_sweep.",
+  "keep_below": 131072,
+  "default": {
+    "kind": "int",
+    "bits": 3,
+    "group_size": 128
+  },
+  "rules": [
+    {
+      "match": "*linear_attn.A_log",
+      "scheme": {
+        "kind": "keep"
+      }
+    },
+    {
+      "match": "*linear_attn.dt_bias",
+      "scheme": {
+        "kind": "keep"
+      }
+    },
+    {
+      "match": "*linear_attn.in_proj_a.weight",
+      "scheme": {
+        "kind": "keep"
+      }
+    },
+    {
+      "match": "*linear_attn.in_proj_b.weight",
+      "scheme": {
+        "kind": "keep"
+      }
+    },
+    {
+      "match": "*linear_attn.conv1d.weight",
+      "scheme": {
+        "kind": "keep"
+      }
+    },
+    {
+      "match": "*norm.weight",
+      "scheme": {
+        "kind": "keep"
+      }
+    },
+    {
+      "match": "*embed_tokens.weight",
+      "scheme": {
+        "kind": "int",
+        "bits": 4,
+        "group_size": 64,
+        "keep_rows": "keep_ids_usage_v2.json"
+      }
+    },
+    {
+      "match": "*lm_head.weight",
+      "scheme": {
+        "kind": "int",
+        "bits": 4,
+        "group_size": 64,
+        "keep_rows": "keep_ids_usage_v2.json"
+      }
+    }
+  ]
+}

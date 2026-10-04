@@ -2,12 +2,12 @@
 
 Roll number **23B1225**. Base model **Qwen/Qwen3.5-4B** (multimodal checkpoint).
 
-**Dtype transition: `torch.bfloat16` -> `int3` (packed `uint8`), restored to `torch.bfloat16`.**
+**Dtype transition: `torch.bfloat16` -> mixed `int3` / `int4` (packed `uint8`), restored to `torch.bfloat16`.**
 
 | Stage | Dtypes |
 | --- | --- |
 | Base model | `bfloat16`; the Gated-DeltaNet `linear_attn.A_log` and `linear_attn.norm.weight` tensors are `float32` |
-| Compressed checkpoint | quantised weights as 3-bit codes packed into `uint8` with `float16` group scales and packed `uint8` zero points (plus, for some tensors, a `float16` per-input-channel pre-scale); unquantised tensors (including the vision tower) as `bfloat16`; `linear_attn.A_log` as `float32` |
+| Compressed checkpoint | quantised weights as 3-bit or 4-bit codes packed into `uint8` with `float16` group scales and packed `uint8` zero points (plus, for some tensors, a `float16` per-input-channel pre-scale); the tied embedding / `lm_head` stores 4-bit codes for a subset of vocabulary rows, their `int32` row indices, and one `float16` vector that every other row is restored to; unquantised tensors (including the vision tower) as `bfloat16`; `linear_attn.A_log` as `float32` |
 | Restored checkpoint | `bfloat16` everywhere except `linear_attn.A_log`, which stays `float32` as in the base model; `config.json` declares `bfloat16` |
 
 Compressed checkpoint:
@@ -63,7 +63,11 @@ python compress.py \
 - `--checkpoint_path` is a local copy of the base model. If that path does not
   exist, the base model is downloaded from Hugging Face using `--model_name`.
 - The defaults reproduce the submitted checkpoint. No other flags and no manual
-  steps are needed; the calibration data used is shipped inside `compression/`.
+  steps are needed. The calibration traces are too large for this folder: they
+  are downloaded automatically, at a pinned revision, from the public Hugging
+  Face dataset
+  [advay333/23B1225-cs6013-traces](https://huggingface.co/datasets/advay333/23B1225-cs6013-traces),
+  so compression needs network access (decompression does not).
 - A CUDA GPU is expected. The run aborts before writing anything if the
   result would exceed the 20% size target; the shipped checkpoint
   measures {{SIZE_FRAC}}%.
@@ -108,7 +112,7 @@ outputs are shipped with the checkpoint.
 ```
 compress.py               entry point: builds the configuration, runs compression
 decompress.py             entry point: runs decompression
-compression/              all compression logic, recipe and calibration data
+compression/              all compression logic and the recipe
 decompression/            all decompression logic (imports nothing from compression/)
 pyproject.toml            pinned dependencies
 README.md
