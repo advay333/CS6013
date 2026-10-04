@@ -1,0 +1,50 @@
+{
+ "C1_alloc": {
+  "recipe": "recipes/a20_sweep.json",
+  "calibration": "hf://advay333/23B1225-cs6013-traces@8c653ccb42f60c399cb7e2b5c7469df0bc37e421/week07_calib/w07_calib_t12.jsonl",
+  "calib_batches": 64,
+  "calib_tokens": 1113634,
+  "size_frac": 0.19519167050849623,
+  "compress_min": 25.14,
+  "peak_gib": 55.24,
+  "decompress_min": 3.82,
+  "awq": {
+   "tensors_with_awq_candidate": 200,
+   "awq_chosen": 86,
+   "awq_minus_plain_median": 0.024974,
+   "awq_minus_plain_best": -2.445507,
+   "improved": 86,
+   "alpha_median": 0.3158,
+   "alpha_zero": 0,
+   "guard_rejected_tensors": 0
+  },
+  "chosen_by_candidate": {
+   "gptqv2": 114,
+   "gptqv2+awq": 86
+  }
+ },
+ "C2_flat3": {
+  "recipe": "recipes/a20_flat3_emb4.json",
+  "calibration": "hf://advay333/23B1225-cs6013-traces@8c653ccb42f60c399cb7e2b5c7469df0bc37e421/week07_calib/w07_calib_t12.jsonl",
+  "calib_batches": 64,
+  "calib_tokens": 1113634,
+  "size_frac": 0.17337461755168773,
+  "compress_min": 31.46,
+  "peak_gib": 55.24,
+  "decompress_min": 4.57,
+  "awq": {
+   "tensors_with_awq_candidate": 199,
+   "awq_chosen": 112,
+   "awq_minus_plain_median": -0.001461,
+   "awq_minus_plain_best": -3.221514,
+   "improved": 112,
+   "alpha_median": 0.3158,
+   "alpha_zero": 1,
+   "guard_rejected_tensors": 0
+  },
+  "chosen_by_candidate": {
+   "gptqv2": 88,
+   "gptqv2+awq": 112
+  }
+ }
+}
