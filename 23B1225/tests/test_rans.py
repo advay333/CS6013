@@ -160,6 +160,23 @@ def test_pricing() -> None:
           "without an entropy figure for the width, codes are priced bit-packed")
     check(pb.parse_entropy("3=2.61,4=3.65") == {3: 2.61, 4: 3.65}, "--entropy parses")
 
+    # The shipped Track 1 recipe. Run 3B measured GPTQv2+AWQ code entropy at
+    # int3 2.58 / int4 3.62 on decoder tensors (embedding int4 3.75); the
+    # recipe was allocated at 2.60 / 3.65 under 19.5%.
+    mod = pb._import_from(_SUB)
+    shapes = pb.shapes_from_manifest(FIX / "qwen35_4b_tensors.json")
+    recipe = mod["load_recipe"](_SUB / "compression" / "techniques" / "gptqv2" / "recipes"
+                                / "a20t1_rans.json")
+    frac = {e: pb.price(recipe, shapes, mod, awq=True, entropy=pb.parse_entropy(e))["size_frac"]
+            for e in ("3=2.60,4=3.65", "3=2.65,4=3.72")}
+    packed = pb.price(recipe, shapes, mod, awq=True)["size_frac"]
+    check(frac["3=2.60,4=3.65"] < 0.195,
+          f"a20t1_rans: {100 * frac['3=2.60,4=3.65']:.3f}% at the allocation's entropy (< 19.5%)")
+    check(frac["3=2.65,4=3.72"] < 0.1975,
+          f"a20t1_rans: {100 * frac['3=2.65,4=3.72']:.3f}% even at pessimistic entropy "
+          f"(< the pipeline's 19.75%)")
+    check(packed > 0.20, f"a20t1_rans bit-packed would be {100 * packed:.3f}%: it is Track 1 only")
+
 
 def test_corruption() -> None:
     print("\ncorruption is detected:")
@@ -328,6 +345,14 @@ def test_defaults() -> None:
     src = (_SUB / "compress.py").read_text(encoding="utf-8")
     check(mod.ENTROPY_CODE is True and "entropy_code=ENTROPY_CODE and not args.no_entropy_code"
           in src, "Submission02 entropy-codes by default (it is what ships)")
+    d1 = json.loads((_SUB.parent / "Submission01" / "compression" / "techniques" / "gptqv2"
+                     / "default_config.json").read_text(encoding="utf-8"))
+    d2 = json.loads((_SUB / "compression" / "techniques" / "gptqv2"
+                     / "default_config.json").read_text(encoding="utf-8"))
+    check(d2["recipe"] == "recipes/a20t1_rans.json"
+          and {k: v for k, v in d2.items() if k != "recipe"}
+          == {k: v for k, v in d1.items() if k != "recipe"},
+          "Submission02 defaults = Submission01's (calibration, AWQ, ...) except the Track 1 recipe")
     check(CompressConfig(model_name="m", checkpoint_path=None, output_path="o",
                          technique="rtn", technique_config_path="c").entropy_code is False,
           "CompressConfig defaults to off: only compress.py turns it on")

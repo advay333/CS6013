@@ -1976,3 +1976,41 @@ recipe was deleted so it cannot be mistaken for the final one.
 
 Also: the gptqv2 technique's unused Week06 calibration_data/ deleted (user);
 tools/vocab_census.py reads the gptq technique's byte-identical copy.
+
+### 2026-10-04 - Run 3B RESULTS: the allocated recipe wins; Track 1 recipe allocated
+
+Proxy on the 88 dev traces (calibration C, train-only: dev held out), both
+builds with the pruned vocabulary + int4 g64 embedding
+(results/w07p_run3b.json, results/w07r3b_runs.json):
+
+| model | KL | lq(</think>) | agree | size | compress | peak |
+|---|---|---|---|---|---|---|
+| W06 S02_20 (shipped) | 0.0544 | -1.061 | 0.926 | 19.37% | - | - |
+| 2B C (flat int3, int3 emb, unpruned) | 0.0499 | -1.247 | 0.928 | 19.37% | 31 min | 56 GiB |
+| **C1_alloc (a20_sweep)** | **0.0212** | -1.285 | **0.955** | 19.519% | 25 min | 55 GiB |
+| C2_flat3 (a20_flat3_emb4) | 0.0364 | -1.278 | 0.943 | 17.337% | 31 min | 55 GiB |
+
+  * C1 beats C2 on 88/88 traces and C2 beats 2B's C on 88/88: the
+    sensitivity allocation is worth -42% KL over flat int3 under GPTQv2+AWQ
+    (the RTN-based prediction said -58%), and pruning + an int4 embedding
+    alone is worth -27% (C2 vs C), at 2 points LESS size.
+  * C1 is 2.6x lower KL than Week06's shipped 20% and lands between our 20%
+    and 40% Week06 models (0.0039-0.0041), closer to the 20% end.
+  * Termination signal: lq(</think>) no different between C1, C2 and C
+    (39-49 vs 49, p 0.34-0.92), all below base (-0.82) and W06 S02_20 (-1.06,
+    different calibration). Run 3C (generation) is the real check.
+  * AWQ chosen on 86/200 (C1) and 112/200 (C2) targets. Decompress 3.8 / 4.6 min.
+
+Decision: Submission01 (Track 2) default recipe = a20_sweep (C1).
+
+**GPTQ code entropy by family** (results/w07e_run3b_*_entropy.json): uniform -
+int3 2.52-2.59 (decoder overall 2.582), int4 3.58-3.63 (decoder 3.615), the
+int4 g64 embedding the outlier at 3.745. Track 1 allocation
+(allocate_bits --entropy 3=2.60,4=3.65 --margin_pct 0.5, i.e. conservative
+entropy AND a 19.5% limit) -> data/recipes/a20t1_opt34.json, installed as
+Submission02 recipes/a20t1_rans.json (default): int4 on all attention, most
+DeltaNet and the middle MLP bands, int3 on gate L0-7/L24-31, down L0-7, the
+last band's DeltaNet qkv/z/out and dn_z L16-23; embedding int4. Predicted unit
+KL sum 0.055 vs 0.081 (C1). Size: 19.18% at the measured decoder entropy,
+19.31% at 3B's aggregate (Run 3E's pre-check), 19.35% at the allocation's,
+19.70% pessimistic (2.65/3.72), 21.25% if only bit-packed.
