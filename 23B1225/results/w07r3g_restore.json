@@ -1,0 +1,27 @@
+{
+ "W06_S02_20": {
+  "decompress_min": 5.01,
+  "hf_repo": "advay333/23B1225-Week06-Compression20-Submission02",
+  "hf_sha": "3d6bd5c52576779fa58c2a95ceae5138b8232138",
+  "size_frac": 0.1936812713541626,
+  "recipe": "w3g128_flat.json",
+  "calibration": "/home/marimo/CS6013/23B1225/Week06/Compression_20/Submission02/compression/techniques/gptqv2/calibration_data/math_traces.jsonl",
+  "codecs": {
+   "affine_int": 93,
+   "raw": 522,
+   "affine_int_awq": 108
+  }
+ },
+ "W06_S01_20": {
+  "decompress_min": 5.0,
+  "hf_repo": "advay333/23B1225-Week06-Compression20-Submission01",
+  "hf_sha": "52c2b0dda2e3a9723dadcde88525f5d0cd646d73",
+  "size_frac": 0.193562927454379,
+  "recipe": "w3g128_flat.json",
+  "calibration": "/home/marimo/CS6013/23B1225/Week06/Compression_20/Submission01/compression/techniques/gptqv2/calibration_data/math_traces.jsonl",
+  "codecs": {
+   "affine_int": 201,
+   "raw": 522
+  }
+ }
+}
