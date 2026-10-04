@@ -1,0 +1,79 @@
+{
+  "results": [
+    "w07t_base_train_t1_s0of2.json",
+    "w07t_base_train_t1_s1of2.json",
+    "w07t_base_train_t2_s0of4.json",
+    "w07t_base_train_t2_s1of4.json",
+    "w07t_base_dev_s0of2.json",
+    "w07t_base_dev_s1of2.json"
+  ],
+  "tokenizer": "Qwen/Qwen3.5-4B",
+  "grader_config": "CS6013Fall_ProjectEval@31e1a8d configs/eval_config.yaml",
+  "wait_quantile": 1.0,
+  "max_repetition": 0.05,
+  "per_file": {
+    "w07t_base_train_t1_s0of2.json": {
+      "dataset": "data/pools/train.jsonl",
+      "total": 616,
+      "incorrect": 160,
+      "truncated": 1,
+      "hesitant": 0,
+      "kept": 455,
+      "wait_per_10k_cutoff": 49.667
+    },
+    "w07t_base_train_t1_s1of2.json": {
+      "dataset": "data/pools/train.jsonl",
+      "total": 614,
+      "incorrect": 133,
+      "truncated": 2,
+      "hesitant": 0,
+      "kept": 479,
+      "wait_per_10k_cutoff": 53.398
+    },
+    "w07t_base_train_t2_s0of4.json": {
+      "dataset": "data/pools/train.jsonl",
+      "total": 735,
+      "incorrect": 352,
+      "truncated": 4,
+      "hesitant": 0,
+      "kept": 379,
+      "wait_per_10k_cutoff": 62.663
+    },
+    "w07t_base_train_t2_s1of4.json": {
+      "dataset": "data/pools/train.jsonl",
+      "total": 735,
+      "incorrect": 364,
+      "no text saved": 3,
+      "truncated": 2,
+      "hesitant": 0,
+      "kept": 366,
+      "wait_per_10k_cutoff": 59.794
+    },
+    "w07t_base_dev_s0of2.json": {
+      "dataset": "data/pools/dev_eval.jsonl",
+      "total": 496,
+      "incorrect": 264,
+      "truncated": 3,
+      "hesitant": 0,
+      "kept": 229,
+      "wait_per_10k_cutoff": 59.993
+    },
+    "w07t_base_dev_s1of2.json": {
+      "dataset": "data/pools/dev_eval.jsonl",
+      "total": 488,
+      "incorrect": 216,
+      "truncated": 3,
+      "hesitant": 0,
+      "kept": 269,
+      "wait_per_10k_cutoff": 50.284
+    }
+  },
+  "traces": 2177,
+  "rendered_tokens": {
+    "min": 1138,
+    "median": 15567,
+    "max": 32343,
+    "total": 34938051
+  }
+}
+wrote 2177 traces to /home/marimo/CS6013/23B1225/artifacts/calib/w07_calib_t12_dev.jsonl

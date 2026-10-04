@@ -1,0 +1,46 @@
+{
+ "repo": "advay333/23B1225-cs6013-traces",
+ "revision": "8c653ccb42f60c399cb7e2b5c7469df0bc37e421",
+ "files": {
+  "w07_calib_t12.jsonl": {
+   "path": "week07_calib/w07_calib_t12.jsonl",
+   "sha256": "ef38264ffe4ab5494d6a166c5df7c21d2eef37f1022f8234c3177ff0f6817273",
+   "bytes": 64876773,
+   "traces": 1679,
+   "rendered_tokens": {
+    "min": 1138,
+    "median": 14660,
+    "max": 32343,
+    "total": 26009804
+   },
+   "results": [
+    "w07t_base_train_t1_s0of2.json",
+    "w07t_base_train_t1_s1of2.json",
+    "w07t_base_train_t2_s0of4.json",
+    "w07t_base_train_t2_s1of4.json"
+   ]
+  },
+  "w07_calib_t12_dev.jsonl": {
+   "path": "week07_calib/w07_calib_t12_dev.jsonl",
+   "sha256": "f0915a089e2e5f931dd6ab7c443eccd4c35b73598d1a4bdab21d86f7f4ac07a8",
+   "bytes": 86527603,
+   "traces": 2177,
+   "rendered_tokens": {
+    "min": 1138,
+    "median": 15567,
+    "max": 32343,
+    "total": 34938051
+   },
+   "results": [
+    "w07t_base_train_t1_s0of2.json",
+    "w07t_base_train_t1_s1of2.json",
+    "w07t_base_train_t2_s0of4.json",
+    "w07t_base_train_t2_s1of4.json",
+    "w07t_base_dev_s0of2.json",
+    "w07t_base_dev_s1of2.json"
+   ]
+  }
+ },
+ "spec_research": "hf://advay333/23B1225-cs6013-traces@8c653ccb42f60c399cb7e2b5c7469df0bc37e421/week07_calib/w07_calib_t12.jsonl",
+ "spec_final": "hf://advay333/23B1225-cs6013-traces@8c653ccb42f60c399cb7e2b5c7469df0bc37e421/week07_calib/w07_calib_t12_dev.jsonl"
+}
