@@ -1,0 +1,110 @@
+{
+ "L0_rtn": {
+  "technique": "rtn",
+  "size_frac": 0.193562927454379,
+  "calibration": null,
+  "compress_min": 4.26,
+  "peak_gib": 7.97,
+  "decompress_min": 4.85,
+  "summary": null,
+  "entropy_coding": null
+ },
+ "L1_gptq": {
+  "technique": "gptqv2",
+  "size_frac": 0.193562927454379,
+  "calibration": "hf://advay333/23B1225-cs6013-traces@8c653ccb42f60c399cb7e2b5c7469df0bc37e421/week07_calib/w07_calib_t12.jsonl",
+  "compress_min": 22.37,
+  "peak_gib": 55.42,
+  "decompress_min": 4.86,
+  "summary": {
+   "targets": 200,
+   "gptqv2_chosen": 200,
+   "rtn_chosen": 0,
+   "chosen_by_candidate": {
+    "gptqv2": 200
+   },
+   "gptqv2_exceptions": 0,
+   "asymmetry": {
+    "median": 0.0378,
+    "max": 0.121
+   }
+  },
+  "entropy_coding": null
+ },
+ "L2_gptqv2": {
+  "technique": "gptqv2",
+  "size_frac": 0.193562927454379,
+  "calibration": "hf://advay333/23B1225-cs6013-traces@8c653ccb42f60c399cb7e2b5c7469df0bc37e421/week07_calib/w07_calib_t12.jsonl",
+  "compress_min": 23.03,
+  "peak_gib": 55.42,
+  "decompress_min": 4.89,
+  "summary": {
+   "targets": 200,
+   "gptqv2_chosen": 200,
+   "rtn_chosen": 0,
+   "chosen_by_candidate": {
+    "gptqv2": 200
+   },
+   "gptqv2_exceptions": 0,
+   "asymmetry": {
+    "median": 0.0288,
+    "max": 0.1069
+   }
+  },
+  "entropy_coding": null
+ },
+ "T1_twin": {
+  "technique": "gptqv2",
+  "size_frac": 0.1919868555255805,
+  "calibration": "hf://advay333/23B1225-cs6013-traces@8c653ccb42f60c399cb7e2b5c7469df0bc37e421/week07_calib/w07_calib_t12.jsonl",
+  "compress_min": 23.58,
+  "peak_gib": 55.24,
+  "decompress_min": 3.91,
+  "summary": {
+   "targets": 200,
+   "gptqv2_chosen": 200,
+   "rtn_chosen": 0,
+   "chosen_by_candidate": {
+    "gptqv2": 121,
+    "gptqv2+awq": 79
+   },
+   "gptqv2_exceptions": 0,
+   "awq": {
+    "tensors_with_awq_candidate": 200,
+    "awq_chosen": 79,
+    "awq_minus_plain_median": 0.041348,
+    "awq_minus_plain_best": -2.405252,
+    "improved": 79,
+    "alpha_median": 0.3158,
+    "alpha_zero": 0,
+    "guard_rejected_tensors": 0
+   },
+   "asymmetry": {
+    "median": 0.0108,
+    "max": 0.0446
+   }
+  },
+  "entropy_coding": {
+   "by_label": {
+    "int4": {
+     "tensors": 153,
+     "kept_packed": 0,
+     "codes": 2843929600,
+     "packed_bytes": 1421964800,
+     "coded_bytes": 1290285486,
+     "bits_per_code": 3.6296
+    },
+    "int3": {
+     "tensors": 48,
+     "kept_packed": 0,
+     "codes": 880803840,
+     "packed_bytes": 330301440,
+     "coded_bytes": 285044280,
+     "bits_per_code": 2.5889
+    }
+   },
+   "bytes_saved": 176936474,
+   "minutes": 2.64
+  }
+ }
+}

@@ -1,0 +1,132 @@
+{
+ "checkpoint": "/home/marimo/CS6013/23B1225/artifacts/w07r4_3f/compressed",
+ "size_frac": 0.09634581810488567,
+ "text_bytes": 833656132,
+ "saved_bytes": 11754198,
+ "size_frac_entropy_coded": 0.09498738296436049,
+ "by_label": {
+  "int2": {
+   "tensors": 19,
+   "codes": 337832960,
+   "stored_bits": 683437920,
+   "entropy_bits": 589326515.1265465,
+   "entropy_per_code": 1.7444
+  }
+ },
+ "per_tensor": {
+  "model.language_model.embed_tokens.weight": {
+   "bits": 2,
+   "code_entropy_per_code": 1.7709,
+   "zero_entropy_per_zero": 0.9991,
+   "saved_bytes": 4881669
+  },
+  "model.language_model.layers.0.linear_attn.out_proj.weight": {
+   "bits": 2,
+   "code_entropy_per_code": 1.6318,
+   "zero_entropy_per_zero": 1.0037,
+   "saved_bytes": 492360
+  },
+  "model.language_model.layers.1.linear_attn.out_proj.weight": {
+   "bits": 2,
+   "code_entropy_per_code": 1.6954,
+   "zero_entropy_per_zero": 1.0004,
+   "saved_bytes": 408947
+  },
+  "model.language_model.layers.2.linear_attn.out_proj.weight": {
+   "bits": 2,
+   "code_entropy_per_code": 1.7052,
+   "zero_entropy_per_zero": 1.0004,
+   "saved_bytes": 396068
+  },
+  "model.language_model.layers.3.self_attn.q_proj.weight": {
+   "bits": 2,
+   "code_entropy_per_code": 1.7084,
+   "zero_entropy_per_zero": 1.0001,
+   "saved_bytes": 784376
+  },
+  "model.language_model.layers.3.self_attn.k_proj.weight": {
+   "bits": 2,
+   "code_entropy_per_code": 1.7091,
+   "zero_entropy_per_zero": 1.0,
+   "saved_bytes": 97377
+  },
+  "model.language_model.layers.3.self_attn.v_proj.weight": {
+   "bits": 2,
+   "code_entropy_per_code": 1.7104,
+   "zero_entropy_per_zero": 1.0106,
+   "saved_bytes": 96918
+  },
+  "model.language_model.layers.4.linear_attn.out_proj.weight": {
+   "bits": 2,
+   "code_entropy_per_code": 1.6789,
+   "zero_entropy_per_zero": 1.0011,
+   "saved_bytes": 430649
+  },
+  "model.language_model.layers.5.linear_attn.out_proj.weight": {
+   "bits": 2,
+   "code_entropy_per_code": 1.6846,
+   "zero_entropy_per_zero": 1.0019,
+   "saved_bytes": 423118
+  },
+  "model.language_model.layers.6.linear_attn.out_proj.weight": {
+   "bits": 2,
+   "code_entropy_per_code": 1.6873,
+   "zero_entropy_per_zero": 1.0021,
+   "saved_bytes": 419621
+  },
+  "model.language_model.layers.7.self_attn.q_proj.weight": {
+   "bits": 2,
+   "code_entropy_per_code": 1.7077,
+   "zero_entropy_per_zero": 0.9998,
+   "saved_bytes": 786347
+  },
+  "model.language_model.layers.7.self_attn.k_proj.weight": {
+   "bits": 2,
+   "code_entropy_per_code": 1.6992,
+   "zero_entropy_per_zero": 1.006,
+   "saved_bytes": 100603
+  },
+  "model.language_model.layers.7.self_attn.v_proj.weight": {
+   "bits": 2,
+   "code_entropy_per_code": 1.7024,
+   "zero_entropy_per_zero": 1.0105,
+   "saved_bytes": 99523
+  },
+  "model.language_model.layers.8.linear_attn.in_proj_z.weight": {
+   "bits": 2,
+   "code_entropy_per_code": 1.7132,
+   "zero_entropy_per_zero": 1.0002,
+   "saved_bytes": 385675
+  },
+  "model.language_model.layers.9.linear_attn.in_proj_z.weight": {
+   "bits": 2,
+   "code_entropy_per_code": 1.7135,
+   "zero_entropy_per_zero": 1.0008,
+   "saved_bytes": 385262
+  },
+  "model.language_model.layers.10.linear_attn.in_proj_z.weight": {
+   "bits": 2,
+   "code_entropy_per_code": 1.7109,
+   "zero_entropy_per_zero": 1.0012,
+   "saved_bytes": 388680
+  },
+  "model.language_model.layers.12.linear_attn.in_proj_z.weight": {
+   "bits": 2,
+   "code_entropy_per_code": 1.7103,
+   "zero_entropy_per_zero": 1.0009,
+   "saved_bytes": 389445
+  },
+  "model.language_model.layers.13.linear_attn.in_proj_z.weight": {
+   "bits": 2,
+   "code_entropy_per_code": 1.7071,
+   "zero_entropy_per_zero": 1.0004,
+   "saved_bytes": 393697
+  },
+  "model.language_model.layers.14.linear_attn.in_proj_z.weight": {
+   "bits": 2,
+   "code_entropy_per_code": 1.7069,
+   "zero_entropy_per_zero": 1.0007,
+   "saved_bytes": 393863
+  }
+ }
+}

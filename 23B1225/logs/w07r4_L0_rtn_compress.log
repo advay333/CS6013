@@ -1,0 +1,31 @@
+[pipeline] technique rtn  target 20.0%  margin 0.25  device cuda
+[pipeline] configs valid: RTNConfig
+[pipeline] source Qwen/Qwen3.5-4B
+[loading] Qwen3_5ForConditionalGeneration  (config.architectures:Qwen3_5ForConditionalGeneration)
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files: 100%|██████████| 2/2 [00:00<00:00, 1203.01it/s]
+Loading weights:   0%|          | 0/723 [00:00<?, ?it/s]Loading weights:  40%|████      | 292/723 [00:00<00:00, 2916.80it/s]Loading weights: 100%|██████████| 723/723 [00:00<00:00, 4442.47it/s]
+Fetching 9 files:   0%|          | 0/9 [00:00<?, ?it/s]Fetching 9 files: 100%|██████████| 9/9 [00:00<00:00, 91.66it/s]
+[loading] restored 48 fp32 tensors from the base files
+[vision] vision tensors   297  params    333,514,240 (6.44%)
+[vision] language tensors   427  params  4,841,450,496 (93.56%)
+[pipeline] eligible 426  aliases 1  vision 297
+[rtn] encoded 426 tensors: int3_g128 x200, int3_g64 x1, raw x225
+[validation] relative reconstruction error by storage label:
+    int3  n= 201  median 0.2196  max 0.2506  ceiling 0.8
+    raw   n= 225  median 0.0000  max 0.0022  ceiling 0.0066
+[validation] worst tensors:
+    0.2506  int3  model.language_model.layers.31.self_attn.o_proj.weight
+    0.2383  int3  model.language_model.layers.27.self_attn.v_proj.weight
+    0.2347  int3  model.language_model.layers.31.self_attn.v_proj.weight
+    0.2334  int3  model.language_model.layers.27.self_attn.k_proj.weight
+    0.2328  int3  model.language_model.layers.31.self_attn.k_proj.weight
+    0.2326  int3  model.language_model.layers.31.mlp.down_proj.weight
+    0.2304  int3  model.language_model.layers.25.linear_attn.out_proj.weight
+    0.2297  int3  model.language_model.layers.23.self_attn.v_proj.weight
+    0.2292  int3  model.language_model.layers.30.linear_attn.out_proj.weight
+    0.2289  int3  model.language_model.layers.24.linear_attn.out_proj.weight
+[size] text 1,674,851,328 bytes  vision 667,028,480 bytes  size_frac 19.356%  (graders' denominator 8.0585 GiB)
+Fetching 7 files:   0%|          | 0/7 [00:00<?, ?it/s]Fetching 7 files: 100%|██████████| 7/7 [00:00<00:00, 1261.50it/s]
+[artifact] copied base assets verbatim: ['tokenizer.json', 'tokenizer_config.json', 'vocab.json', 'merges.txt', 'chat_template.jinja', 'preprocessor_config.json', 'video_preprocessor_config.json']
+[pipeline] saved to /home/marimo/CS6013/23B1225/artifacts/w07r4_L0_rtn/compressed
+[pipeline] post-save OK: size_frac 19.356% measured from disk with the graders' rule
