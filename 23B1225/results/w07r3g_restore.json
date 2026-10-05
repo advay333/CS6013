@@ -51,5 +51,30 @@
    "affine_int_awq": 84,
    "affine_int": 116
   }
+ },
+ "W06_S02_40": {
+  "decompress_min": 2.9,
+  "hf_repo": "advay333/23B1225-Week06-Compression40-Submission02",
+  "hf_sha": "f8d884e3e18464728ac3a7b56aa0df6d4b516438",
+  "size_frac": 0.36813136313373857,
+  "recipe": "w4g64_mixed.json",
+  "calibration": "/home/marimo/CS6013/23B1225/Week06/Compression_40/Submission02/compression/techniques/gptqv2/calibration_data/math_traces.jsonl",
+  "codecs": {
+   "affine_int": 92,
+   "raw": 522,
+   "affine_int_awq": 109
+  }
+ },
+ "W06_S01_40": {
+  "decompress_min": 2.75,
+  "hf_repo": "advay333/23B1225-Week06-Compression40-Submission01",
+  "hf_sha": "7faa85714ecb1e90c915e7cab8d604b273c526a6",
+  "size_frac": 0.36800627363166727,
+  "recipe": "w4g64_mixed.json",
+  "calibration": "/home/marimo/CS6013/23B1225/Week06/Compression_40/Submission01/compression/techniques/gptqv2/calibration_data/math_traces.jsonl",
+  "codecs": {
+   "affine_int": 201,
+   "raw": 522
+  }
  }
 }
