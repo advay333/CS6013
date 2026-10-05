@@ -27,7 +27,7 @@ import sys
 from pathlib import Path
 
 _ROOT = Path(__file__).resolve().parents[1]
-_SUB = _ROOT / "Week07" / "Compression_20" / "Submission01"
+_SUB = _ROOT / "Week08" / "Compression_20" / "Submission01"
 sys.path.insert(0, str(_SUB))
 
 import torch  # noqa: E402

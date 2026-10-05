@@ -1,4 +1,4 @@
-"""Ternary codec + GPTQv2 on the ternary grid (Week07/Compression_10/Submission01).
+"""Ternary codec + GPTQv2 on the ternary grid (Week08/Compression_10/Submission01).
 
   1. codec: registries mirror; encode -> DECOMPRESSION decode exact (padded
      axis, 3-D, all-zero groups); corrupt bytes and bad geometry raise;
@@ -27,7 +27,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-_SUB = ROOT / "Week07" / "Compression_10" / "Submission01"
+_SUB = ROOT / "Week08" / "Compression_10" / "Submission01"
 sys.path.insert(0, str(_SUB))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 FIX = Path(__file__).resolve().parent / "fixtures"
@@ -166,7 +166,7 @@ def _kernel_from_20(w, H):
             "w, H = pickle.load(sys.stdin.buffer);"
             "pickle.dump(gptqv2_quantize(w, H, None, 3, 128), sys.stdout.buffer)")
     out = subprocess.run([sys.executable, "-c", code,
-                          str(ROOT / "Week07" / "Compression_20" / "Submission01")],
+                          str(ROOT / "Week08" / "Compression_20" / "Submission01")],
                          input=pickle.dumps((w, H)), capture_output=True)
     if out.returncode:
         raise RuntimeError(out.stderr.decode()[-500:])

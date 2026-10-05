@@ -1,26 +1,26 @@
-# CS6013 Efficient AI - Week 07, Submission 01, 20% compression target
+# CS6013 Efficient AI - Week 07, Submission 01, 10% compression target
 
 Roll number **23B1225**. Base model **Qwen/Qwen3.5-4B** (multimodal checkpoint).
 
-**Dtype transition: `torch.bfloat16` -> mixed `int3` / `int4` (packed `uint8`), restored to `torch.bfloat16`.**
+**Dtype transition: `torch.bfloat16` -> mostly ternary (`{-1, 0, +1}` x scale, packed `uint8`) with some `int2`, restored to `torch.bfloat16`.**
 
 | Stage | Dtypes |
 | --- | --- |
 | Base model | `bfloat16`; the Gated-DeltaNet `linear_attn.A_log` and `linear_attn.norm.weight` tensors are `float32` |
-| Compressed checkpoint | quantised weights as 3-bit or 4-bit codes packed into `uint8` with `float16` group scales and packed `uint8` zero points (plus, for some tensors, a `float16` per-input-channel pre-scale); the tied embedding / `lm_head` stores 4-bit codes for a subset of vocabulary rows, their `int32` row indices, and one `float16` vector that every other row is restored to; unquantised tensors (including the vision tower) as `bfloat16`; `linear_attn.A_log` as `float32` |
+| Compressed checkpoint | most quantised weights as ternary codes (five per `uint8` byte) with one `float16` scale per group; the rest as 2-bit codes packed into `uint8` with `float16` group scales and packed `uint8` zero points (plus, for some tensors, a `float16` per-input-channel pre-scale); the tied embedding / `lm_head` stores 2-bit codes for a subset of vocabulary rows, their `int32` row indices, and one `float16` vector that every other row is restored to; unquantised tensors (including the vision tower) as `bfloat16`; `linear_attn.A_log` as `float32` |
 | Restored checkpoint | `bfloat16` everywhere except `linear_attn.A_log`, which stays `float32` as in the base model; `config.json` declares `bfloat16` |
 
 Compressed checkpoint:
-<https://huggingface.co/advay333/23B1225-Week07-Compression20-Submission01>
+<https://huggingface.co/advay333/23B1225-Week08-Compression10-Submission01>
 
 ### This checkpoint
 
 | | |
 | --- | --- |
-| Size against the evaluation baseline | **19.519%** of the 8.0585 GiB text baseline (target 20%) |
-| Text tensors | 1.5729 GiB - these are what count toward the target |
+| Size against the evaluation baseline | **9.635%** of the 8.0585 GiB text baseline (target 10%) |
+| Text tensors | 0.7764 GiB - these are what count toward the target |
 | Vision tower | 0.6212 GiB - shipped so the checkpoint loads, excluded from the ratio |
-| Weights file on disk | about 2.19 GiB |
+| Weights file on disk | about 1.40 GiB |
 
 ---
 
@@ -43,7 +43,7 @@ Measured on the run that produced this checkpoint (RTX PRO 6000, 96 GiB):
 
 | | |
 | --- | --- |
-| `compress.py` | about 25.1 minutes, 51.8 GiB peak GPU memory |
+| `compress.py` | about 14.6 minutes, 51.8 GiB peak GPU memory |
 | `decompress.py` | a few minutes, CPU only, no GPU required |
 
 `decompress.py` needs enough RAM to hold the restored model; it decodes one
@@ -69,8 +69,8 @@ python compress.py \
   [advay333/23B1225-cs6013-traces](https://huggingface.co/datasets/advay333/23B1225-cs6013-traces),
   so compression needs network access (decompression does not).
 - A CUDA GPU is expected. The run aborts before writing anything if the
-  result would exceed the 20% size target; the shipped checkpoint
-  measures 19.519%.
+  result would exceed the 10% size target; the shipped checkpoint
+  measures 9.635%.
 
 ### Decompress
 

@@ -2245,3 +2245,20 @@ p 0.004.
 
 make_analysis_plots.py now includes both: f03 (panel 3), t03 (dev 40% rows),
 t08 / dev plots, f22 (bars no longer stacked across opposite signs).
+
+### 2026-10-05 - Week07 builds renamed to Week08
+
+User decision. `git mv Week07 Week08` (staged, not committed). Inside the three
+folders only the README HF link (23B1225-Week08-Compression...) and the
+pyproject project name (...-week08-...) changed; recipes, code and the pinned
+hf:// calibration (traces repo, unchanged) untouched. tests/ and tools/ repointed
+to Week08/Compression_*; historical week07_* notebooks left as the record of
+what ran (they name Week07 paths and repos). HF repos to be renamed by the user;
+a rename keeps the commit id, which the new notebook checks against the ids
+recorded in results/w07r3g_restore.json.
+
+`notebooks/week08_verify_all_molab.py` (from week06_verify_all): per submission,
+folder + README + pyproject on origin/main, HF repo public and unchanged, the
+graders' naming regexes, cold-cache uv sync, and the graders' eval.sh @ 31e1a8d
+with --week 8 (fresh WORK_ROOT each, Google Form CSV with the track column,
+CUDA 13 re-sync). Output results/week08_verification.json.

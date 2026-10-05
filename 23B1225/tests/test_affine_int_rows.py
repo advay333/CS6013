@@ -17,7 +17,7 @@ import tempfile
 from dataclasses import replace
 from pathlib import Path
 
-_SUB = Path(__file__).resolve().parents[1] / "Week07" / "Compression_20" / "Submission01"
+_SUB = Path(__file__).resolve().parents[1] / "Week08" / "Compression_20" / "Submission01"
 sys.path.insert(0, str(_SUB))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 

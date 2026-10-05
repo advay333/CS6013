@@ -22,7 +22,7 @@ import sensitivity_sweep as S  # noqa: E402
 from test_proxy_kl import synthetic_prep  # noqa: E402
 from tiny_qwen import build_tiny_checkpoint  # noqa: E402
 
-CODE = ROOT / "Week07" / "Compression_20" / "Submission01"
+CODE = ROOT / "Week08" / "Compression_20" / "Submission01"
 FAIL = 0
 
 

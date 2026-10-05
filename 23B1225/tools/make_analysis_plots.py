@@ -35,7 +35,7 @@ ROOT = Path(__file__).resolve().parents[1]
 R = ROOT / "results"
 FIG = R / "plots" / "w07_analysis"
 TAB = R / "tables"
-W7 = ROOT / "Week07"
+W7 = ROOT / "Week08"
 DONE, SKIPPED = [], []
 
 # Mirrors evaluation/sensitivity_sweep.FAMILIES (copied: that module imports torch).

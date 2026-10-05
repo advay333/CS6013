@@ -61,7 +61,7 @@ EMBED_ROWS = 248320          # config text_config.vocab_size (embedding rows)
 # The Week06 calibration traces. The gptqv2 copy was removed on 2026-10-04 (its
 # default now downloads the Week07 pool from HF); the gptq technique's copy is
 # byte-identical (sha256 76e1c2b5...), so the census inputs are unchanged.
-CALIB = (ROOT / "Week07" / "Compression_20" / "Submission01" / "compression" / "techniques"
+CALIB = (ROOT / "Week08" / "Compression_20" / "Submission01" / "compression" / "techniques"
          / "gptq" / "calibration_data" / "math_traces.jsonl")
 
 # Allowed code-point blocks for an English maths text (inclusive ranges).

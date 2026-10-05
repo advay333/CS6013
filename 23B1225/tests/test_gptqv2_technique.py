@@ -36,7 +36,7 @@ from pathlib import Path
 # The submission under test. Week01-Week06 are frozen and already submitted;
 # the suite follows the tree being developed. The w4g64_mixed recipe the
 # size and recipe tests pin against lives in tests/fixtures.
-_SUB = Path(__file__).resolve().parents[1] / "Week07" / "Compression_20" / "Submission01"
+_SUB = Path(__file__).resolve().parents[1] / "Week08" / "Compression_20" / "Submission01"
 sys.path.insert(0, str(_SUB))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 

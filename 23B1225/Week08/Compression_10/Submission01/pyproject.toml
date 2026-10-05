@@ -1,7 +1,7 @@
 [project]
-name = "cs6013-23b1225-week07-compression20-submission02"
+name = "cs6013-23b1225-week08-compression10-submission01"
 version = "0.1.0"
-description = "CS6013 Efficient AI - Qwen3.5-4B compression, 20% target (roll 23B1225)"
+description = "CS6013 Efficient AI - Qwen3.5-4B compression, 10% target (roll 23B1225)"
 requires-python = "==3.12.*"
 
 # Pinned to the course evaluation environment
