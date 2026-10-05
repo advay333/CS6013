@@ -17,10 +17,10 @@ Compressed checkpoint:
 
 | | |
 | --- | --- |
-| Size against the evaluation baseline | **{{SIZE_FRAC}}%** of the 8.0585 GiB text baseline (target 20%) |
-| Text tensors | {{TEXT_GIB}} GiB - these are what count toward the target |
+| Size against the evaluation baseline | **19.519%** of the 8.0585 GiB text baseline (target 20%) |
+| Text tensors | 1.5729 GiB - these are what count toward the target |
 | Vision tower | 0.6212 GiB - shipped so the checkpoint loads, excluded from the ratio |
-| Weights file on disk | about {{TOTAL_GIB}} GiB |
+| Weights file on disk | about 2.19 GiB |
 
 ---
 
@@ -43,7 +43,7 @@ Measured on the run that produced this checkpoint (RTX PRO 6000, 96 GiB):
 
 | | |
 | --- | --- |
-| `compress.py` | about {{COMPRESS_MIN}} minutes, {{PEAK_GIB}} GiB peak GPU memory |
+| `compress.py` | about 25.1 minutes, 51.8 GiB peak GPU memory |
 | `decompress.py` | a few minutes, CPU only, no GPU required |
 
 `decompress.py` needs enough RAM to hold the restored model; it decodes one
@@ -70,7 +70,7 @@ python compress.py \
   so compression needs network access (decompression does not).
 - A CUDA GPU is expected. The run aborts before writing anything if the
   result would exceed the 20% size target; the shipped checkpoint
-  measures {{SIZE_FRAC}}%.
+  measures 19.519%.
 
 ### Decompress
 

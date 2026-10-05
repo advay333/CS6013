@@ -1,0 +1,49 @@
+{
+ "rc": 0,
+ "minutes": 25.05,
+ "peak_gib": 51.81,
+ "size": {
+  "text_bytes": 1688920880,
+  "vision_bytes": 667028480,
+  "text_gib": 1.5729301422834396,
+  "size_frac": 0.1951889485988012,
+  "denominator_gib": 8.0585
+ },
+ "technique": {
+  "name": "gptqv2",
+  "recipe_path": "/home/marimo/CS6013/23B1225/Week07/Compression_20/Submission01/compression/techniques/gptqv2/recipes/a20_sweep.json",
+  "calibration": "hf://advay333/23B1225-cs6013-traces@8c653ccb42f60c399cb7e2b5c7469df0bc37e421/week07_calib/w07_calib_t12_dev.jsonl",
+  "calib_batches": 64,
+  "calib_tokens": 1058008,
+  "alpha": 0.25,
+  "percdamp": null,
+  "blocksize": 128,
+  "use_awq": true,
+  "awq_grid": 20,
+  "awq_exclude": []
+ },
+ "summary": {
+  "targets": 200,
+  "gptqv2_chosen": 200,
+  "rtn_chosen": 0,
+  "chosen_by_candidate": {
+   "gptqv2": 116,
+   "gptqv2+awq": 84
+  },
+  "gptqv2_exceptions": 0,
+  "awq": {
+   "tensors_with_awq_candidate": 200,
+   "awq_chosen": 84,
+   "awq_minus_plain_median": 0.021961,
+   "awq_minus_plain_best": -2.878333,
+   "improved": 84,
+   "alpha_median": 0.3158,
+   "alpha_zero": 0,
+   "guard_rejected_tensors": 0
+  },
+  "asymmetry": {
+   "median": 0.0145,
+   "max": 0.055
+  }
+ }
+}
