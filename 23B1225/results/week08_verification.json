@@ -1,0 +1,149 @@
+{
+ "grader_commit": "31e1a8d",
+ "week": 8,
+ "uv": "uv 0.12.1 (x86_64-unknown-linux-gnu)",
+ "submissions": {
+  "w08_submission01_20": {
+   "track": 2,
+   "github_folder": "https://github.com/advay333/CS6013/tree/main/23B1225/Week08/Compression_20/Submission01",
+   "github_last_commit_touching_folder": "81e6546 2026-10-05T23:16:25+05:30 Changing name to Week08 and testing one last time on Molab for this change of name",
+   "github_required_files": true,
+   "github_has_uv_lock": false,
+   "readme_names_week08_repo": true,
+   "readme_mentions_week07": false,
+   "pyproject_name_week08": true,
+   "hf_repo": "https://huggingface.co/advay333/23B1225-Week08-Compression20-Submission01",
+   "hf_commit": "6978eb95473d42cf55e0ccfedb63a5b601f0cfec",
+   "hf_last_modified": "2026-10-05 05:23:56+00:00",
+   "hf_private": false,
+   "hf_sha_unchanged_by_rename": true,
+   "hf_files": [
+    ".gitattributes",
+    "chat_template.jinja",
+    "compression_config.json",
+    "config.json",
+    "generation_config.json",
+    "merges.txt",
+    "model.safetensors",
+    "preprocessor_config.json",
+    "tokenizer.json",
+    "tokenizer_config.json",
+    "video_preprocessor_config.json",
+    "vocab.json"
+   ],
+   "size_frac_from_artifact": 0.1951889485988012
+  },
+  "w08_submission02_20": {
+   "track": 1,
+   "github_folder": "https://github.com/advay333/CS6013/tree/main/23B1225/Week08/Compression_20/Submission02",
+   "github_last_commit_touching_folder": "81e6546 2026-10-05T23:16:25+05:30 Changing name to Week08 and testing one last time on Molab for this change of name",
+   "github_required_files": true,
+   "github_has_uv_lock": false,
+   "readme_names_week08_repo": true,
+   "readme_mentions_week07": false,
+   "pyproject_name_week08": true,
+   "hf_repo": "https://huggingface.co/advay333/23B1225-Week08-Compression20-Submission02",
+   "hf_commit": "c290e1c5e085f82b5041502ea0bf190ea071b28a",
+   "hf_last_modified": "2026-10-05 06:37:38+00:00",
+   "hf_private": false,
+   "hf_sha_unchanged_by_rename": true,
+   "hf_files": [
+    ".gitattributes",
+    "chat_template.jinja",
+    "compression_config.json",
+    "config.json",
+    "generation_config.json",
+    "merges.txt",
+    "model.safetensors",
+    "preprocessor_config.json",
+    "tokenizer.json",
+    "tokenizer_config.json",
+    "video_preprocessor_config.json",
+    "vocab.json"
+   ],
+   "size_frac_from_artifact": 0.1919971951304028
+  },
+  "w08_submission01_10": {
+   "track": 2,
+   "github_folder": "https://github.com/advay333/CS6013/tree/main/23B1225/Week08/Compression_10/Submission01",
+   "github_last_commit_touching_folder": "81e6546 2026-10-05T23:16:25+05:30 Changing name to Week08 and testing one last time on Molab for this change of name",
+   "github_required_files": true,
+   "github_has_uv_lock": false,
+   "readme_names_week08_repo": true,
+   "readme_mentions_week07": false,
+   "pyproject_name_week08": true,
+   "hf_repo": "https://huggingface.co/advay333/23B1225-Week08-Compression10-Submission01",
+   "hf_commit": "0bfa41f3f283745f36964cdb9303e95f27bf4bfe",
+   "hf_last_modified": "2026-10-05 12:27:07+00:00",
+   "hf_private": false,
+   "hf_sha_unchanged_by_rename": null,
+   "hf_files": [
+    ".gitattributes",
+    "chat_template.jinja",
+    "compression_config.json",
+    "config.json",
+    "generation_config.json",
+    "merges.txt",
+    "model.safetensors",
+    "preprocessor_config.json",
+    "tokenizer.json",
+    "tokenizer_config.json",
+    "video_preprocessor_config.json",
+    "vocab.json"
+   ],
+   "size_frac_from_artifact": 0.09634581810488567
+  }
+ },
+ "naming": {
+  "w08_submission01_20": true,
+  "w08_submission02_20": true,
+  "w08_submission01_10": true
+ },
+ "cold_uv_sync": {
+  "w08_submission01_20": {
+   "rc": 0,
+   "minutes": 0.76,
+   "imports": "torch 2.11.0+cu129 | transformers 5.16.1"
+  },
+  "w08_submission02_20": {
+   "rc": 0,
+   "minutes": 0.83,
+   "imports": "torch 2.11.0+cu129 | transformers 5.16.1"
+  },
+  "w08_submission01_10": {
+   "rc": 0,
+   "minutes": 0.81,
+   "imports": "torch 2.11.0+cu129 | transformers 5.16.1"
+  }
+ },
+ "eval_sh": {
+  "w08_submission01_20": {
+   "rc": 0,
+   "minutes": 9.33,
+   "status": "ok",
+   "error": "",
+   "accuracy": "1.0",
+   "size_frac": "0.195189",
+   "found": "Found 1 submissions in w08_submission01_20.csv"
+  },
+  "w08_submission02_20": {
+   "rc": 0,
+   "minutes": 8.08,
+   "status": "ok",
+   "error": "",
+   "accuracy": "1.0",
+   "size_frac": "0.191997",
+   "found": "Found 1 submissions in w08_submission02_20.csv"
+  },
+  "w08_submission01_10": {
+   "rc": 0,
+   "minutes": 11.35,
+   "status": "ok",
+   "error": "",
+   "accuracy": "0.0",
+   "size_frac": "0.096346",
+   "found": "Found 1 submissions in w08_submission01_10.csv"
+  }
+ },
+ "all_ok": true
+}
