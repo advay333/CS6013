@@ -2202,3 +2202,26 @@ calibrated on C + dev traces.
     negligible. The laptop estimate (+~6 min) was far too pessimistic.
   * Gap to base now: S02 -0.065, of which 0.059 is termination - reasoning
     is essentially restored at 19.2% in Track 1.
+
+### 2026-10-05 - Analysis figures/tables generated; two findings from them
+
+tools/make_analysis_plots.py regenerates every Week07 figure (results/plots/
+w07_analysis/, f01-f22 + dev/) and table (results/tables/, t01-t14, .md+.csv)
+from committed data, the dev traces (gitignored) and the submissions'
+compression_config.json (results/meta/, from their public HF repos).
+
+  * **CORRECTION - lq(</think>) does NOT predict generation per problem.**
+    Spearman of the proxy's close-thinking log-prob with generated length /
+    truncation, 88 problems, five 20% models: -0.12 to +0.14, all near zero
+    (results/tables/t12_lq_vs_generation.md). The aggregate agreements noted
+    after 3C/3G-W06 were not a validated link, and 3G-W07 already showed a
+    miss (better lq for S02, identical parse rate). KL remains validated
+    (orders reasoning quality). Consequence for Week08: do NOT select
+    calibrations by lq; termination needs a generation-based measure (or a
+    better proxy, e.g. scored on the candidate's own traces).
+  * GPTQ vs the RTN-based allocation prediction (t05): measured GPTQv2+AWQ KL
+    is a near-constant 0.24-0.26 of the summed RTN unit KLs at 20% (flat int3,
+    a20_sweep, a20t1_rans), but 0.79 at 10% (a10_tern): at 2 bits GPTQ
+    recovers little, and unit losses are super-additive (t13: whole/sum 5.25
+    at int2). 3F (10%): KL 1.20 (RTN 2-bit whole model 6.7-7.8), lq -6.3,
+    argmax agreement 0.66 - heavily damaged, as expected (t09).

@@ -1,0 +1,7 @@
+recipe,size %,bits/param
+W06 20% (w3g128_flat),19.374,3.189
+C2 (flat3 + pruned int4 emb),17.344,2.855
+W07 20% T2 (a20_sweep),19.527,3.214
+W07 20% T1 bit-packed,21.252,3.498
+W07 20% T1 rANS (3B entropy),19.314,3.179
+W07 10% T2 (a10_tern),9.635,1.586

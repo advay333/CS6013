@@ -181,6 +181,11 @@ if not (GRADER_REPO / ".venv" / "bin" / "python").exists():
     sh(f"{UV_ENV} uv sync --python 3.12 --extra cuda129", cwd=GRADER_REPO, check=True)
 GPY = str(GRADER_REPO / ".venv" / "bin" / "python")
 CU13 = sorted({str(_p.parent) for _p in (GRADER_REPO / ".venv").rglob("libcudart.so.13*")})
+if not CU13:
+    # A venv without the CUDA 13 runtime is an incomplete sync: sync again.
+    sh("git fetch -q && git checkout -q 31e1a8d", cwd=GRADER_REPO)
+    sh(f"{UV_ENV} uv sync --python 3.12 --extra cuda129", cwd=GRADER_REPO, check=True)
+    CU13 = sorted({str(_p.parent) for _p in (GRADER_REPO / ".venv").rglob("libcudart.so.13*")})
 SERVER_ENV = {"LD_LIBRARY_PATH": os.pathsep.join(CU13 + [os.environ.get("LD_LIBRARY_PATH", "")])}
 assert CU13, "libcudart.so.13 not found in the graders' venv; the server will not start"
 
