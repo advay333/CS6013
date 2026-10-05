@@ -227,7 +227,7 @@ def plots(models: dict[str, list[dict]], mets: dict[str, dict], sizes: dict[str,
 
     sources = sorted({s for m in mets.values() for s in m["accuracy_by_source"]})
     if len(sources) > 1:
-        fig, ax = plt.subplots(figsize=(7, 4))
+        fig, ax = plt.subplots(figsize=(8.5, 4))
         w = 0.8 / len(labels)
         for j, lab in enumerate(labels):
             vals = [mets[lab]["accuracy_by_source"].get(s, 0) for s in sources]
@@ -235,7 +235,7 @@ def plots(models: dict[str, list[dict]], mets: dict[str, dict], sizes: dict[str,
         ax.set_xticks([i + 0.4 - w / 2 for i in range(len(sources))])
         ax.set_xticklabels(sources, rotation=20, ha="right", fontsize=8)
         ax.set_ylabel("accuracy")
-        ax.legend(fontsize=8)
+        ax.legend(fontsize=8, loc="upper left", bbox_to_anchor=(1.01, 1))  # outside: never hides a bar
         fig.tight_layout()
         fig.savefig(out / "accuracy_by_source.png", dpi=150)
         plt.close(fig)

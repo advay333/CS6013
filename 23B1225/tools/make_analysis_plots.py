@@ -164,18 +164,17 @@ def f01_f02_base_two_sets():
     hard = records(R / "w07t_base_dev_s0of2.json", R / "w07t_base_dev_s1of2.json")
     cats = ["correct", "wrong answer", "no answer, finished", "truncated"]
     colors = ["#2c7fb8", "#fdae61", "#abd9e9", "#d7191c"]
-    fig, ax = plt.subplots(figsize=(6, 4))
-    for i, (lab, recs) in enumerate((("322-question set\n(AIME24/25 + MATH-500 L4-5, k=1)", easy),
-                                     ("dev set\n(AIME/HMMT 2025-26, k=8)", hard))):
+    fig, ax = plt.subplots(figsize=(7.5, 4.5))
+    for i, (lab, recs) in enumerate((("322-question set", easy), ("dev set", hard))):
         bottom = 0
         for c, col in zip(cats, colors):
             v = sum(outcome(r) == c for r in recs) / len(recs)
             ax.bar(i, v, bottom=bottom, color=col, label=c if i == 0 else None)
             bottom += v
-    ax.set_xticks([0, 1], ["322-question set\n(AIME24/25 + MATH-500 L4-5, k=1)",
-                           "dev set\n(AIME/HMMT 2025-26, k=8)"])
+    ax.set_xticks([0, 1], ["322-question set\nAIME24/25 + MATH-500 L4-5\n1 sample",
+                           "dev set\nAIME/HMMT 2025-26\n8 samples"])
     ax.set_ylabel("fraction of samples")
-    ax.set_title("Base Qwen3.5-4B: outcome of each sample (32K token cap)")
+    ax.set_title("Base Qwen3.5-4B: outcome per sample (32K cap)")
     ax.legend(loc="upper left", bbox_to_anchor=(1, 1))
     savefig(fig, "f01_base_outcomes_two_sets")
 
@@ -270,9 +269,11 @@ def f04_lq_vs_generation():
         rho_tr = spearman(x, ytr)
         rows.append([lab, len(x), round(rho_len, 3), round(rho_tr, 3)])
         axes[0].scatter(x, ylen, s=10, alpha=0.6, label=f"{lab} (rho {rho_len:+.2f})")
-        axes[1].scatter(x, ytr, s=10, alpha=0.6, label=f"{lab} (rho {rho_tr:+.2f})")
+        jit = np.random.default_rng(len(rows)).uniform(-0.06, 0.06, len(ytr))
+        axes[1].scatter(x, np.asarray(ytr) + jit, s=10, alpha=0.6, label=f"{lab} (rho {rho_tr:+.2f})")
     axes[0].set_ylabel("mean generated tokens (2 seeds)")
-    axes[1].set_ylabel("truncation rate (2 seeds)")
+    axes[1].set_ylabel("truncation rate over 2 seeds (jittered)")
+    axes[1].set_yticks([0, 0.5, 1])
     for ax in axes:
         ax.set_xlabel("log q(</think>) at base's close position (proxy)")
         ax.legend(fontsize=7)
@@ -318,7 +319,8 @@ def f05_rtn_error():
     axes[0].set_xticks(range(len(fams)), fams, rotation=30)
     axes[0].set_ylabel("relative RTN error (params-weighted)")
     axes[0].set_title("Weight-space RTN error by family")
-    axes[0].legend()
+    axes[0].set_ylim(0, 0.65)
+    axes[0].legend(ncol=3, loc="upper center")
     for fam in FAMILIES:
         pts = sorted((layer_of(n), t["rel_error"]["3x128"]) for n, t in d["tensors"].items()
                      if family_of(n) == fam and layer_of(n) is not None)
@@ -335,7 +337,8 @@ def f05_rtn_error():
 
 
 def f06_gptqv2_vs_gptq():
-    fig, axes = plt.subplots(1, 2, figsize=(13, 4))
+    fig, axes = plt.subplots(1, 2, figsize=(13, 5.2))
+    col = dict(zip(FAMILIES, plt.rcParams["axes.prop_cycle"].by_key()["color"]))
     for tgt, mk in (("20", "o"), ("40", "s")):
         pt = load(R / "meta" / f"W06_S01_{tgt}_compression_config.json")["diagnostics"]["per_tensor"]
         for fam in FAMILIES:
@@ -344,17 +347,17 @@ def f06_gptqv2_vs_gptq():
             if not xs:
                 continue
             l, dv, asym = zip(*xs)
-            axes[0].scatter(l, dv, s=12, marker=mk, label=f"{fam} {tgt}%" if tgt == "20" else None)
-            axes[1].scatter(l, asym, s=12, marker=mk)
+            axes[0].scatter(l, dv, s=12, marker=mk, color=col[fam], label=fam if tgt == "20" else None)
+            axes[1].scatter(l, asym, s=12, marker=mk, color=col[fam])
     axes[0].set_yscale("symlog", linthresh=1e-3)
     axes[0].axhline(0, color="k", lw=0.8)
     axes[0].set_xlabel("layer")
     axes[0].set_ylabel("GPTQv2 - GPTQ objective (<0: GPTQv2 better)")
-    axes[0].set_title("Per tensor: asymmetric objective, GPTQv2 vs GPTQ (o 20%, s 40%)")
-    axes[0].legend(fontsize=7, ncol=2)
+    axes[0].set_title("Per tensor: GPTQv2 vs GPTQ objective (circles 20%, squares 40%)", fontsize=10)
+    axes[0].legend(fontsize=7, ncol=4, loc="upper center", bbox_to_anchor=(0.5, -0.15))
     axes[1].set_xlabel("layer")
     axes[1].set_ylabel("||dXXT|| / ||H||")
-    axes[1].set_title("Stream asymmetry by layer (W06 S01)")
+    axes[1].set_title("Stream asymmetry by layer (W06 S01; circles 20%, squares 40%)", fontsize=10)
     savefig(fig, "f06_gptqv2_vs_gptq_by_layer")
 
 
@@ -426,7 +429,10 @@ def f10_vocab():
     fig, axes = plt.subplots(1, 2, figsize=(12, 4))
     names = list(cls)
     axes[0].bar(names, [cls[n] for n in names])
-    axes[0].set_ylabel("embedding rows")
+    axes[0].set_yscale("log")
+    axes[0].set_ylabel("embedding rows (log)")
+    for i, n in enumerate(names):
+        axes[0].annotate(f"{cls[n]:,}", (i, cls[n]), ha="center", va="bottom", fontsize=7)
     axes[0].set_title(f"Vocabulary by token class ({c['embedding_rows']:,} rows)")
     axes[0].tick_params(axis="x", rotation=30)
     # Keep-set sizes per policy, from the v2 census itself ("usage" is the shipped set).
