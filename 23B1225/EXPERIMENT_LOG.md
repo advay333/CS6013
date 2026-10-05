@@ -2093,3 +2093,112 @@ a stale placeholder), TARGET_PCT 10.
     real decompress.py restores every ternary tensor exactly.
   * Runbook week07_run3f_final10_molab.py (generated from 3D): proxy + ship,
     no generation eval.
+
+### 2026-10-05 - Run 3G RESULTS: Week06's 20% submissions on the dev set, vs this week's C1
+
+Both Week06 20% submissions restored from their public HF repos with their
+own decompress.py (bare uv sync, 5.0 min each), dev x seeds 42/43, paired by
+problem and seed with base and with Run 3C's C1 (results/w07_run3g_w06_vs_base.*,
+results/w07_run3g_w06_vs_C1.*, results/w07r3g_restore.json; renamed 10-05 after the
+Week07 run of 3G overwrote the shared names):
+
+| model | acc [95% CI] | parse | acc given parsed | trunc | mean tok | Wait/10K |
+|---|---|---|---|---|---|---|
+| base | 0.524 [0.443, 0.602] | 0.569 | 0.921 | 0.463 | 24,867 | 33.6 |
+| C1 (W07 T2 recipe, held out) | **0.447** [0.366, 0.528] | 0.504 | **0.887** | 0.533 | 25,947 | 37.1 |
+| W06 S02_20 (GPTQv2+AWQ) | 0.407 [0.325, 0.488] | 0.520 | 0.781 | 0.508 | 25,676 | 79.4 |
+| W06 S01_20 (GPTQv2; board 2.84) | 0.374 [0.297, 0.455] | 0.480 | 0.780 | 0.569 | 26,349 | 49.6 |
+
+Paired against C1: W06 S02_20 -0.041 [-0.089, +0.004], p = 0.125 (8 better /
+14 worse problems); **W06 S01_20 -0.073 [-0.122, -0.028], p = 0.005** (7/22).
+Decomposition vs C1: termination -0.013 (S02) / +0.019 (S01), reasoning
++0.053 / +0.054. By source, C1 leads everywhere except AIME 2025 (0.467 vs
+0.467 / 0.483) - the one set Week06's calibration contained; on held-out HMMT
+Feb 2025 it is 0.417 vs 0.300 for both.
+
+What it shows:
+  * **C1 is better than both Week06 20% models on hard problems**, significantly
+    so against the scored one (S01_20, 2.84), and the only tie is on the source
+    that favours Week06. Week07's recipe work (allocation + pruning + int4
+    embedding + calibration) is confirmed in generation, not only in KL.
+  * **The gain is reasoning, not termination.** Accuracy given an answer:
+    0.887 (C1) vs 0.78 (Week06) vs 0.921 (base). Termination: C1 is no better
+    than Week06 S02 (truncation 0.533 vs 0.508). Both match the proxy exactly:
+    KL (C1 2.6x lower) tracks reasoning, lq(</think>) (S02_20 -1.06, C1 -1.285)
+    tracks termination. The proxy's two signals measure two different
+    failure modes, and both were right here.
+  * AWQ again shortens/terminates better (S02 vs S01: termination loss 0.038
+    vs 0.070), as at 40% in Week06 - and S02 hesitates far more ("Wait" 79 per
+    10K vs base 34) yet still closes more often.
+
+**CORRECTION to the Run 3C entry ("same mechanism, same direction, same
+share"):** on the hard dev set Week06's 20% models lose MOSTLY TO REASONING
+(0.080 / 0.081 of their 0.118 / 0.150), not termination; termination dominated
+only on the easier 322-question set. C1 removed most of the reasoning loss,
+which is why termination is now 75% of what remains.
+
+Where that leaves 20%: what is left between C1 and base is mostly the stop
+decision (-0.058 of -0.077), and nothing this week targets it. A cheap first
+lead for Week08: in Run 2B no new calibration beat Week06's on lq(</think>)
+(new 4K-tail windows were significantly WORSE, full traces C not
+significantly different), and here Week06 S02 terminates at least as well as
+C1. So "C1's recipe + a calibration chosen for lq(</think>) as well as KL" is
+untested and cheap to screen with the proxy before any generation run.
+
+### 2026-10-05 - Run 4 runbook (analysis gaps) and dev-set plots
+
+Gaps in the evidence so far: every reported gain compares builds that differ in
+more than one thing (calibration, week, recipe), and the only Track 1
+accuracy (3G on the submission) is not held out. notebooks/week07_run4_report_molab.py:
+  * A - technique ladder at 20% with everything else fixed (flat int3,
+    calibration C train-only, unpruned): RTN -> GPTQ (GPTQv2 kernel, alpha 0,
+    no AWQ) -> GPTQv2 (no AWQ); the remaining steps already exist on the same
+    88 traces and base cache (+AWQ = 2B's C, +pruning/int4 embedding = 3B's
+    C2, +allocation = 3B's C1). Report prints each step's paired KL sign test.
+  * B - Track 1 held-out twin: a20t1_rans + rANS with train-only calibration
+    (= 3E minus the dev traces); proxy + dev generation, paired with C1.
+  * C - GPTQ int2 code entropy from Run 3F's artifact (Week08 10% Track 1).
+Dev traces of C1 / W06 S01_20 / W06 S02_20 downloaded from the traces repo
+(gitignored); a local analyze_runs pass reproduces the MoLab tables exactly;
+plots in results/plots/w07_dev20/ (outcomes, length CDF, per-source, accuracy
+vs size).
+
+### 2026-10-05 - Run 3G RESULTS (Week07 submissions): Track 1 restores reasoning; termination unmoved
+
+Both Week07 20% submissions restored from their public HF repos (S01
+6978eb9, S02 c290e1c), dev x seeds 42/43, paired with base, C1 and each other
+(results/w07_run3g_w07_vs_base.*, w07_run3g_w07_vs_C1.*, w07_run3g_t1_vs_t2.*;
+the Week06 tables of the same run are w07_run3g_w06_*). NOT held out: both
+calibrated on C + dev traces.
+
+| model | size | acc [95% CI] | parse | acc given parsed | trunc | vs base | termination / reasoning |
+|---|---|---|---|---|---|---|---|
+| base | - | 0.524 | 0.569 | 0.921 | 0.463 | - | - |
+| C1 (held out) | 19.52% | 0.447 | 0.504 | 0.887 | 0.533 | -0.077 (p 0.009) | 0.058 / 0.020 |
+| W07 S01 (Track 2) | 19.52% | 0.435 | 0.504 | 0.863 | 0.561 | -0.089 (p 0.001) | 0.056 / 0.033 |
+| **W07 S02 (Track 1)** | **19.20%** | **0.459** | 0.504 | **0.911** | 0.528 | -0.065 (p 0.017) | 0.059 / **0.006** |
+
+  * Track 1 vs Track 2 (like for like): +0.024 [-0.024, +0.073], p 0.40,
+    18 better / 12 worse problems - not significant at 123 x 2. ALL of the
+    difference is reasoning (accuracy given an answer 0.911 vs 0.863, within
+    0.010 of base); parse rate is identical (0.504), so termination did not
+    move.
+  * Adding dev traces to calibration bought nothing measurable: S01 vs C1
+    -0.012, p 0.75 (same recipe, only the calibration differs). Also means
+    the contamination of S01/S02's dev numbers is not visibly inflating them.
+  * **Termination loss is the same in every Week07 model: 0.056-0.059**,
+    whatever the precision (42% vs 75% int4, held out or not). Week06 S02_20
+    lost only 0.038 to termination (3G-W06). Same technique (GPTQv2 + AWQ);
+    they differ in recipe AND calibration (Week06: 128 x last 4K of short
+    traces; Week07: 64 full-length long traces). Calibration is the prime
+    suspect for the stop decision - the Week08 termination lead, now with
+    generation evidence behind it.
+  * Proxy: KL predicted the reasoning ordering again (3E 0.0129 < 3D 0.0210 ->
+    S02 reasons better). lq(</think>) predicted better termination for S02
+    (-1.067 vs -1.203), which generation does NOT show (identical parse
+    rate). The lq link is weaker than 3G-W06 suggested; it should be checked
+    per problem (catalogue item F4) before it is used to choose calibrations.
+  * rANS decode cost on MoLab: S02 decompress 3.98 min vs S01 3.90 min -
+    negligible. The laptop estimate (+~6 min) was far too pessimistic.
+  * Gap to base now: S02 -0.065, of which 0.059 is termination - reasoning
+    is essentially restored at 19.2% in Track 1.

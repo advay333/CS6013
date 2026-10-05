@@ -373,8 +373,12 @@ if META["fallback_used"]:
     _problems.append("fallback_used is true: this is not the technique we think")
 if 100 * META["size"]["size_frac"] > float(TARGET):
     _problems.append(f"OVER TARGET {100 * META['size']['size_frac']:.3f}%")
-if not any(_e["codec"] == "affine_int_rows" for _e in META["entries"].values()):
-    _problems.append("no affine_int_rows entry: the vocabulary is not pruned")
+# Track 1: the pruned embedding is entropy-coded too, so it is stored as
+# rans_affine_int_rows (the check inherited from 3D looked for the plain name).
+_emb = META["entries"].get("model.language_model.embed_tokens.weight", {}).get("codec")
+if _emb != "rans_affine_int_rows":
+    _problems.append(f"embedding stored as {_emb!r}, expected rans_affine_int_rows "
+                     f"(pruned vocabulary, entropy-coded)")
 
 _chk = subprocess.run([SPY, "tools/fill_readme.py", "--readme", str(SUB / "README.md"),
                        "--compressed", str(_comp), "--check"], capture_output=True, text=True)

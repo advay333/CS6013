@@ -99,6 +99,11 @@ MODELS = {
                    "Week06/Compression_20/Submission01"),
     "W06_S02_20": ("advay333/23B1225-Week06-Compression20-Submission02",
                    "Week06/Compression_20/Submission02"),
+    # 40% (the C1 comparison in cell 6 is then just a reference line).
+    "W06_S01_40": ("advay333/23B1225-Week06-Compression40-Submission01",
+                   "Week06/Compression_40/Submission01"),
+    "W06_S02_40": ("advay333/23B1225-Week06-Compression40-Submission02",
+                   "Week06/Compression_40/Submission02"),
 }
 # Run one after another, whole GPU each (~75 min per model). Default: the
 # Week06 20% submissions, compared in cell 6 with Run 3C's C1 (this week's
@@ -108,6 +113,9 @@ MODELS = {
 # "W07_S02_20") can be added once uploaded.
 RUN = ["W06_S02_20", "W06_S01_20"]
 assert set(RUN) <= set(MODELS), RUN
+# Output names carry the weeks in RUN: a later run must never overwrite an
+# earlier one's results (the Week07 run once replaced the Week06 tables).
+TAG = "-".join(_l.lower() for _l in RUN)
 print("models:", RUN)
 
 # ---------------------------------------------------------------- cell 3: environments
@@ -292,15 +300,15 @@ _args += "".join(f" --model {_lab}={OUT[_lab]} --size {_lab}={INFO[_lab]['size_f
                  for _lab in RUN)
 # Paired by seed: base samples 0 and 1 are the same requests (seeds 42, 43).
 sh(f"{GPY} evaluation/analyze_runs.py {_args} --ref base --samples 0,1 "
-   f"--out results/w07_run3g_vs_base", check=True)
-ANALYSIS = json.load(open("results/w07_run3g_vs_base.json"))
+   f"--out results/w07_run3g_{TAG}_vs_base", check=True)
+ANALYSIS = json.load(open(f"results/w07_run3g_{TAG}_vs_base.json"))
 if _c1:
     # Every model against C1 directly (paired by problem and seed): is this
     # week's recipe better than what we submitted before, on hard problems?
     sh(f"{GPY} evaluation/analyze_runs.py --model C1_alloc={_c1} "
        + "".join(f" --model {_lab}={OUT[_lab]}" for _lab in RUN)
-       + " --ref C1_alloc --samples 0,1 --out results/w07_run3g_vs_C1", check=True)
-    for _lab, _p in json.load(open("results/w07_run3g_vs_C1.json"))["paired"].items():
+       + f" --ref C1_alloc --samples 0,1 --out results/w07_run3g_{TAG}_vs_C1", check=True)
+    for _lab, _p in json.load(open(f"results/w07_run3g_{TAG}_vs_C1.json"))["paired"].items():
         print(f"{_lab:<11} vs C1: d {_p['delta_accuracy']:+.3f} "
               f"{[round(_x, 3) for _x in _p['delta_ci95']]} p {_p['p_sign_flip']:.3f}  "
               f"better/worse problems {_p['problems_better']}/{_p['problems_worse']}  "
