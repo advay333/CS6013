@@ -18,6 +18,12 @@
   ],
   "W07_S02_20": [
    "results/w07t_W07_S02_20_dev.json"
+  ],
+  "W06_S01_40": [
+   "results/w07t_W06_S01_40_dev.json"
+  ],
+  "W06_S02_40": [
+   "results/w07t_W06_S02_40_dev.json"
   ]
  },
  "sizes": {},
@@ -161,6 +167,52 @@
     0.540650406504065
    ],
    "per10k_Wait": 35.719753426945395
+  },
+  "W06_S01_40": {
+   "records": 246,
+   "problems": 123,
+   "samples_per_problem": 2.0,
+   "accuracy": 0.4796747967479675,
+   "parse_rate": 0.5203252032520326,
+   "accuracy_given_parsed": 0.921875,
+   "truncation_rate": 0.5,
+   "mean_tokens": 25345.69918699187,
+   "median_tokens": 31970.0,
+   "pass_at_k_any": 0.5772357723577236,
+   "accuracy_by_source": {
+    "aime_2025": 0.6,
+    "aime_2026": 0.5166666666666667,
+    "hmmt_feb_2025": 0.4166666666666667,
+    "hmmt_feb_2026": 0.3939393939393939
+   },
+   "ci95": [
+    0.4024390243902439,
+    0.5609756097560976
+   ],
+   "per10k_Wait": 33.24436306924637
+  },
+  "W06_S02_40": {
+   "records": 246,
+   "problems": 123,
+   "samples_per_problem": 2.0,
+   "accuracy": 0.5447154471544715,
+   "parse_rate": 0.6016260162601627,
+   "accuracy_given_parsed": 0.9054054054054054,
+   "truncation_rate": 0.42276422764227645,
+   "mean_tokens": 24015.849593495936,
+   "median_tokens": 27826.5,
+   "pass_at_k_any": 0.6016260162601627,
+   "accuracy_by_source": {
+    "aime_2025": 0.6166666666666667,
+    "aime_2026": 0.6166666666666667,
+    "hmmt_feb_2025": 0.5166666666666667,
+    "hmmt_feb_2026": 0.4393939393939394
+   },
+   "ci95": [
+    0.4634146341463415,
+    0.6260162601626016
+   ],
+   "per10k_Wait": 33.470443553622026
   }
  },
  "paired": {
@@ -258,6 +310,44 @@
    "length_shorter": 34,
    "length_median_delta": 0.0,
    "p_length_sign": 0.12385305946180145
+  },
+  "W06_S01_40": {
+   "common_problems": 123,
+   "delta_accuracy": -0.044715447154471545,
+   "delta_ci95": [
+    -0.09349593495934959,
+    0.008130081300813009
+   ],
+   "p_sign_flip": 0.11248875112488751,
+   "problems_better": 11,
+   "problems_worse": 21,
+   "loss_termination": 0.04496951219512189,
+   "loss_reasoning": -0.0002540650406504372,
+   "delta_parse_rate": -0.04878048780487798,
+   "delta_truncation": 0.036585365853658514,
+   "length_longer": 49,
+   "length_shorter": 33,
+   "length_median_delta": 0.0,
+   "p_length_sign": 0.09703091129729906
+  },
+  "W06_S02_40": {
+   "common_problems": 123,
+   "delta_accuracy": 0.02032520325203252,
+   "delta_ci95": [
+    -0.028455284552845527,
+    0.06910569105691057
+   ],
+   "p_sign_flip": 0.5245475452454754,
+   "problems_better": 17,
+   "problems_worse": 13,
+   "loss_termination": -0.029444078224566086,
+   "loss_reasoning": 0.009118874972533497,
+   "delta_parse_rate": 0.0325203252032521,
+   "delta_truncation": -0.04065040650406504,
+   "length_longer": 29,
+   "length_shorter": 55,
+   "length_median_delta": 0.0,
+   "p_length_sign": 0.006037957632263206
   }
  },
  "plots": [

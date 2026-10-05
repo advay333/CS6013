@@ -16,5 +16,9 @@
 | W07 S01 20% Track 2 (shipped) | 88 | 0.02098 | 0.02381 | 0.9548 | -1.203 |
 | W07 S02 20% Track 1 (shipped) | 88 | 0.0129 | 0.01445 | 0.9637 | -1.067 |
 | W07 S01 10% Track 2 (shipped) | 88 | 1.204 | 1.283 | 0.6643 | -6.28 |
+| Run 4 L0 RTN flat int3 | 88 | 0.3279 | 0.3616 | 0.8256 | -1.757 |
+| Run 4 L1 GPTQ flat int3 | 88 | 0.05458 | 0.06063 | 0.9245 | -0.975 |
+| Run 4 L2 GPTQv2 flat int3 | 88 | 0.05164 | 0.05642 | 0.9275 | -1.092 |
+| Run 4 Track 1 twin (held out) | 88 | 0.01293 | 0.01447 | 0.9636 | -1.134 |
 
 Run 2A's sweep used 24 of the same traces; everything here uses 88. W07 shipped builds (3D/3E/3F) saw dev traces in calibration.

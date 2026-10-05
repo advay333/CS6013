@@ -2225,3 +2225,23 @@ compression_config.json (results/meta/, from their public HF repos).
     recovers little, and unit losses are super-additive (t13: whole/sum 5.25
     at int2). 3F (10%): KL 1.20 (RTN 2-bit whole model 6.7-7.8), lq -6.3,
     argmax agreement 0.66 - heavily damaged, as expected (t09).
+
+### 2026-10-05 - Run 3G on the Week06 40% submissions (dev, seeds 42/43)
+
+results/w07_run3g_w06_s02_40-w06_s01_40_vs_{base,C1}.*; traces on HF
+(week07_run3/w07t_W06_S0{1,2}_40_dev.json). Restored with their own
+decompress.py: 2.75 / 2.9 min.
+
+| model | acc | parse | acc given parsed | vs base | p | termination / reasoning |
+|---|---|---|---|---|---|---|
+| W06 S01_40 (GPTQv2) | 0.480 | 0.520 | 0.922 | -0.045 [-0.093, +0.008] | 0.112 | +0.045 / -0.000 |
+| W06 S02_40 (+AWQ) | 0.545 | 0.602 | 0.905 | +0.020 [-0.028, +0.069] | 0.525 | -0.029 / +0.009 |
+
+Neither 40% model differs significantly from base (as on the 322-question
+set). S02_40 is shorter than base on 55 vs 29 problems (p 0.006) and answers
+more often: the AWQ length effect seen at 40% in Week06 reproduces on dev.
+Its +0.020 is not a gain over base (CI spans 0). vs C1 (20%): S02_40 +0.098,
+p 0.004.
+
+make_analysis_plots.py now includes both: f03 (panel 3), t03 (dev 40% rows),
+t08 / dev plots, f22 (bars no longer stacked across opposite signs).

@@ -48,6 +48,7 @@ FAMILIES = {
 }
 BANDS = ["L0-7", "L8-15", "L16-23", "L24-31"]
 # Leaderboard scores as reported to the user (EXPERIMENT_LOG, Week07 section).
+RUN3G_40 = "w07_run3g_w06_s02_40-w06_s01_40_vs_base.json"   # Run 3G on the Week06 40% submissions
 LEADERBOARD = {"W04_rtn40": 1.6, "W05_gptq40": 6.4, "S01_40": 8.71, "S02_40": 7.5, "S01_20": 2.84}
 
 
@@ -224,13 +225,15 @@ def f03_proxy_vs_accuracy():
     ax.set_title("Proxy KL vs leaderboard")
     ax = axes[2]
     dev = {}
-    for f in ("w07_run3g_w06_vs_base.json", "w07_run3g_w07_vs_base.json"):
+    for f in ("w07_run3g_w06_vs_base.json", "w07_run3g_w07_vs_base.json", RUN3G_40):
         dev.update(load(R / f)["metrics"])
     pts = {"W06 S01_20": (wkl(run1["S01_20"]), dev["W06_S01_20"]),
            "W06 S02_20": (wkl(run1["S02_20"]), dev["W06_S02_20"]),
            "C1": (wkl(load(R / "w07p_run3b.json")["models"]["C1_alloc"]), dev["C1_alloc"]),
            "W07 S01 (T2)": (wkl(load(R / "w07p_run3d.json")["models"]["final20"]), dev["W07_S01_20"]),
-           "W07 S02 (T1)": (wkl(load(R / "w07p_run3e.json")["models"]["final20t1"]), dev["W07_S02_20"])}
+           "W07 S02 (T1)": (wkl(load(R / "w07p_run3e.json")["models"]["final20t1"]), dev["W07_S02_20"]),
+           "W06 S01_40": (wkl(run1["S01_40"]), dev["W06_S01_40"]),
+           "W06 S02_40": (wkl(run1["S02_40"]), dev["W06_S02_40"])}
     for k, (x, m) in pts.items():
         lo, hi = m["ci95"]
         ax.errorbar(x, m["accuracy"], yerr=[[m["accuracy"] - lo], [hi - m["accuracy"]]], fmt="o",
@@ -239,7 +242,7 @@ def f03_proxy_vs_accuracy():
     ax.axhline(dev["base"]["accuracy"], color="k", ls=":", lw=1, label="base")
     ax.set_xlabel("proxy KL to base")
     ax.set_ylabel("accuracy, dev set (123 x 2 seeds)")
-    ax.set_title("Proxy KL vs dev accuracy, 20% models")
+    ax.set_title("Proxy KL vs dev accuracy, 20% and 40% models")
     ax.legend()
     savefig(fig, "f03_proxy_vs_accuracy_and_leaderboard")
 
@@ -404,6 +407,7 @@ def f09_awq_alpha_choice():
 def t03_awq_length():
     w6 = load(R / "w06_analysis.json")["paired"]
     g = load(R / "w07_run3g_w06_vs_base.json")["paired"]
+    g.update(load(R / RUN3G_40)["paired"])
     rows = [["40%", "322 q", "S01_40 (no AWQ)", w6["S01_40"]["length_longer"], w6["S01_40"]["length_shorter"],
              round(w6["S01_40"]["p_length_sign"], 4), round(w6["S01_40"]["loss_termination"], 3)],
             ["40%", "322 q", "S02_40 (AWQ)", w6["S02_40"]["length_longer"], w6["S02_40"]["length_shorter"],
@@ -415,7 +419,11 @@ def t03_awq_length():
             ["20%", "dev", "S01_20 (no AWQ)", g["W06_S01_20"]["length_longer"], g["W06_S01_20"]["length_shorter"],
              round(g["W06_S01_20"]["p_length_sign"], 4), round(g["W06_S01_20"]["loss_termination"], 3)],
             ["20%", "dev", "S02_20 (AWQ)", g["W06_S02_20"]["length_longer"], g["W06_S02_20"]["length_shorter"],
-             round(g["W06_S02_20"]["p_length_sign"], 4), round(g["W06_S02_20"]["loss_termination"], 3)]]
+             round(g["W06_S02_20"]["p_length_sign"], 4), round(g["W06_S02_20"]["loss_termination"], 3)],
+            ["40%", "dev", "S01_40 (no AWQ)", g["W06_S01_40"]["length_longer"], g["W06_S01_40"]["length_shorter"],
+             round(g["W06_S01_40"]["p_length_sign"], 4), round(g["W06_S01_40"]["loss_termination"], 3)],
+            ["40%", "dev", "S02_40 (AWQ)", g["W06_S02_40"]["length_longer"], g["W06_S02_40"]["length_shorter"],
+             round(g["W06_S02_40"]["p_length_sign"], 4), round(g["W06_S02_40"]["loss_termination"], 3)]]
     save_table("t03_awq_length_termination", "Week06 S01 (GPTQv2) vs S02 (+AWQ): length and "
                "termination, each paired against base", ["target", "set", "model", "longer than base",
                                                          "shorter than base", "p (length sign)",
@@ -744,7 +752,8 @@ def t07_track1_vs_track2():
 DEV_MODELS = {"base": ["w07t_base_dev_s0of2.json", "w07t_base_dev_s1of2.json"],
               "W06_S01_20": ["w07t_W06_S01_20_dev.json"], "W06_S02_20": ["w07t_W06_S02_20_dev.json"],
               "C1_alloc": ["w07t_C1_alloc_dev.json"], "W07_S01_20": ["w07t_W07_S01_20_dev.json"],
-              "W07_S02_20": ["w07t_W07_S02_20_dev.json"], "T1_twin": ["w07t_T1_twin_dev.json"]}
+              "W07_S02_20": ["w07t_W07_S02_20_dev.json"], "T1_twin": ["w07t_T1_twin_dev.json"],
+              "W06_S01_40": ["w07t_W06_S01_40_dev.json"], "W06_S02_40": ["w07t_W06_S02_40_dev.json"]}
 
 
 def dev_plots_and_t08():
@@ -765,7 +774,10 @@ def dev_plots_and_t08():
     reas = [d["paired"][k]["loss_reasoning"] for k in names]
     fig, ax = plt.subplots(figsize=(8, 4))
     ax.bar(names, term, label="termination (no parsed answer)")
-    ax.bar(names, reas, bottom=term, label="reasoning (wrong when answered)")
+    # stack only where both parts have the same sign; otherwise both start at 0
+    bottom = [t if t * r > 0 else 0 for t, r in zip(term, reas)]
+    ax.bar(names, reas, bottom=bottom, label="reasoning (wrong when answered)")
+    ax.axhline(0, color="k", lw=0.8)
     ax.set_ylabel("accuracy lost vs base (dev, seeds 42/43)")
     ax.set_title("Decomposition of the accuracy loss vs base")
     ax.tick_params(axis="x", rotation=20)
