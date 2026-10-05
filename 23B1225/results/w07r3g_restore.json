@@ -23,5 +23,33 @@
    "affine_int": 201,
    "raw": 522
   }
+ },
+ "W07_S02_20": {
+  "decompress_min": 3.98,
+  "hf_repo": "advay333/23B1225-Week07-Compression20-Submission02",
+  "hf_sha": "c290e1c5e085f82b5041502ea0bf190ea071b28a",
+  "size_frac": 0.1919971951304028,
+  "recipe": "a20t1_rans.json",
+  "calibration": "hf://advay333/23B1225-cs6013-traces@8c653ccb42f60c399cb7e2b5c7469df0bc37e421/week07_calib/w07_calib_t12_dev.jsonl",
+  "codecs": {
+   "rans_affine_int_rows": 1,
+   "raw": 522,
+   "rans_affine_int_awq": 81,
+   "rans_affine_int": 119
+  }
+ },
+ "W07_S01_20": {
+  "decompress_min": 3.9,
+  "hf_repo": "advay333/23B1225-Week07-Compression20-Submission01",
+  "hf_sha": "6978eb95473d42cf55e0ccfedb63a5b601f0cfec",
+  "size_frac": 0.1951889485988012,
+  "recipe": "a20_sweep.json",
+  "calibration": "hf://advay333/23B1225-cs6013-traces@8c653ccb42f60c399cb7e2b5c7469df0bc37e421/week07_calib/w07_calib_t12_dev.jsonl",
+  "codecs": {
+   "affine_int_rows": 1,
+   "raw": 522,
+   "affine_int_awq": 84,
+   "affine_int": 116
+  }
  }
 }
