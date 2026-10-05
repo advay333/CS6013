@@ -148,3 +148,125 @@
   [147/246] OK  qid=hmmt_feb_2025/6 s1  32000 tok 2014.3s
   [148/246] TR  qid=hmmt_feb_2025/7 s0  32000 tok 2016.4s
   [149/246] OK  qid=hmmt_feb_2026/14 s1  13447 tok  847.6s
+  [150/246] OK  qid=hmmt_feb_2025/22 s1  21744 tok 1273.2s
+  [151/246] TR  qid=hmmt_feb_2025/8 s0  32000 tok 2020.9s
+  [152/246] TR  qid=hmmt_feb_2025/8 s1  32000 tok 2021.8s
+  [153/246] TR  qid=hmmt_feb_2025/9 s1  32000 tok 2022.4s
+  [154/246] TR  qid=hmmt_feb_2025/10 s0  32000 tok 2022.9s
+  [155/246] OK  qid=hmmt_feb_2026/6 s0  23165 tok 1368.3s
+  [156/246] OK  qid=hmmt_feb_2026/3 s0  23365 tok 1381.5s
+  [157/246] TR  qid=hmmt_feb_2025/10 s1  32000 tok 2025.4s
+  [158/246] TR  qid=hmmt_feb_2025/11 s0  32000 tok 2027.7s
+  [159/246] TR  qid=hmmt_feb_2025/11 s1  32000 tok 2027.6s
+  [160/246] OK  qid=hmmt_feb_2025/23 s0  25133 tok 1504.7s
+  [161/246] TR  qid=hmmt_feb_2025/12 s1  32000 tok 2029.4s
+  [162/246] TR  qid=hmmt_feb_2025/13 s0  32000 tok 2029.8s
+  [163/246] TR  qid=hmmt_feb_2025/13 s1  32000 tok 2029.7s
+  [164/246] TR  qid=hmmt_feb_2025/14 s0  32000 tok 2029.2s
+  [165/246] TR  qid=hmmt_feb_2025/14 s1  32000 tok 2029.0s
+  [166/246] TR  qid=hmmt_feb_2025/15 s0  32000 tok 2024.4s
+  [167/246] OK  qid=hmmt_feb_2026/2 s1  28964 tok 1767.7s
+  [168/246] TR  qid=hmmt_feb_2025/15 s1  32000 tok 2008.7s
+  [169/246] --  qid=hmmt_feb_2025/16 s0  31980 tok 2005.9s
+  [170/246] TR  qid=hmmt_feb_2025/16 s1  32000 tok 2006.5s
+  [171/246] TR  qid=hmmt_feb_2025/17 s0  32000 tok 2005.7s
+  [172/246] --  qid=hmmt_feb_2025/24 s1  29989 tok 1839.1s
+  [173/246] TR  qid=hmmt_feb_2025/17 s1  32000 tok 1999.4s
+  [174/246] TR  qid=hmmt_feb_2025/18 s0  32000 tok 1997.6s
+  [175/246] OK  qid=hmmt_feb_2025/23 s1  31202 tok 1919.8s
+  [176/246] --  qid=hmmt_feb_2026/4 s0  31810 tok 1961.1s
+  [177/246] TR  qid=hmmt_feb_2025/18 s1  32000 tok 1973.9s
+  [178/246] TR  qid=hmmt_feb_2025/19 s0  32000 tok 1973.9s
+  [179/246] TR  qid=hmmt_feb_2025/19 s1  32000 tok 1973.9s
+  [180/246] TR  qid=hmmt_feb_2025/20 s1  32000 tok 1973.9s
+  [181/246] TR  qid=hmmt_feb_2025/24 s0  32000 tok 1974.0s
+  [182/246] TR  qid=hmmt_feb_2025/25 s0  32000 tok 1973.9s
+  [183/246] TR  qid=hmmt_feb_2025/20 s0  32000 tok 1974.0s
+  [184/246] TR  qid=hmmt_feb_2025/25 s1  32000 tok 1973.9s
+  [185/246] TR  qid=hmmt_feb_2025/26 s1  32000 tok 1974.0s
+  [186/246] TR  qid=hmmt_feb_2025/27 s1  32000 tok 1974.0s
+  [187/246] TR  qid=hmmt_feb_2025/29 s1  32000 tok 1974.0s
+  [188/246] OK  qid=hmmt_feb_2025/28 s1  32000 tok 1974.0s
+  [189/246] TR  qid=hmmt_feb_2025/26 s0  32000 tok 1974.0s
+  [190/246] TR  qid=hmmt_feb_2025/29 s0  32000 tok 1974.0s
+  [191/246] TR  qid=hmmt_feb_2025/30 s0  32000 tok 1974.0s
+  [192/246] TR  qid=hmmt_feb_2025/27 s0  32000 tok 1974.0s
+  [193/246] TR  qid=hmmt_feb_2025/30 s1  32000 tok 1974.0s
+  [194/246] TR  qid=hmmt_feb_2026/2 s0  32000 tok 1973.9s
+  [195/246] TR  qid=hmmt_feb_2026/5 s0  32000 tok 1973.9s
+  [196/246] TR  qid=hmmt_feb_2026/8 s0  32000 tok 1973.9s
+  [197/246] TR  qid=hmmt_feb_2026/7 s0  32000 tok 1973.9s
+  [198/246] TR  qid=hmmt_feb_2026/10 s0  32000 tok 1974.0s
+  [199/246] TR  qid=hmmt_feb_2026/10 s1  32000 tok 1974.0s
+  [200/246] TR  qid=hmmt_feb_2026/5 s1  32000 tok 1974.0s
+  [201/246] TR  qid=hmmt_feb_2026/7 s1  32000 tok 1974.0s
+  [202/246] TR  qid=hmmt_feb_2026/9 s0  32000 tok 1974.0s
+  [203/246] TR  qid=hmmt_feb_2026/8 s1  32000 tok 1974.0s
+  [204/246] TR  qid=hmmt_feb_2026/9 s1  32000 tok 1974.0s
+  [205/246] TR  qid=hmmt_feb_2026/3 s1  32000 tok 1974.0s
+  [206/246] TR  qid=hmmt_feb_2026/6 s1  32000 tok 1974.0s
+  [207/246] OK  qid=hmmt_feb_2026/23 s0  18899 tok 1243.9s
+  [208/246] OK  qid=hmmt_feb_2026/16 s0  23791 tok 1537.3s
+  [209/246] OK  qid=hmmt_feb_2026/21 s0  21327 tok 1352.1s
+  [210/246] OK  qid=hmmt_feb_2026/21 s1  21393 tok 1350.5s
+  [211/246] OK  qid=hmmt_feb_2026/24 s1  21175 tok 1311.5s
+  [212/246] OK  qid=hmmt_feb_2026/23 s1  22569 tok 1365.8s
+  [213/246] OK  qid=hmmt_feb_2026/32 s0  16513 tok  948.2s
+  [214/246] OK  qid=hmmt_feb_2026/22 s1  24896 tok 1457.0s
+  [215/246] TR  qid=hmmt_feb_2026/13 s0  32000 tok 1879.9s
+  [216/246] OK  qid=hmmt_feb_2026/13 s1  32000 tok 1846.7s
+  [217/246] TR  qid=hmmt_feb_2026/15 s0  32000 tok 1828.3s
+  [218/246] TR  qid=hmmt_feb_2026/15 s1  32000 tok 1818.4s
+  [219/246] TR  qid=hmmt_feb_2026/16 s1  32000 tok 1799.3s
+  [220/246] TR  qid=hmmt_feb_2026/17 s0  32000 tok 1797.7s
+  [221/246] TR  qid=hmmt_feb_2026/17 s1  32000 tok 1770.3s
+  [222/246] TR  qid=hmmt_feb_2026/18 s0  32000 tok 1759.9s
+  [223/246] TR  qid=hmmt_feb_2026/18 s1  32000 tok 1757.1s
+  [224/246] TR  qid=hmmt_feb_2026/19 s0  32000 tok 1744.6s
+  [225/246] TR  qid=hmmt_feb_2026/19 s1  32000 tok 1729.2s
+  [226/246] TR  qid=hmmt_feb_2026/20 s0  32000 tok 1721.3s
+  [227/246] OK  qid=hmmt_feb_2026/22 s0  31180 tok 1655.8s
+  [228/246] TR  qid=hmmt_feb_2026/20 s1  32000 tok 1705.6s
+  [229/246] OK  qid=hmmt_feb_2026/26 s1  28408 tok 1460.5s
+  [230/246] OK  qid=hmmt_feb_2026/32 s1  24377 tok 1163.2s
+  [231/246] TR  qid=hmmt_feb_2026/24 s0  32000 tok 1645.8s
+  [232/246] TR  qid=hmmt_feb_2026/25 s0  32000 tok 1641.1s
+  [233/246] TR  qid=hmmt_feb_2026/25 s1  32000 tok 1608.8s
+  [234/246] TR  qid=hmmt_feb_2026/26 s0  32000 tok 1586.9s
+  [235/246] TR  qid=hmmt_feb_2026/27 s0  32000 tok 1494.4s
+  [236/246] TR  qid=hmmt_feb_2026/27 s1  32000 tok 1471.2s
+  [237/246] TR  qid=hmmt_feb_2026/28 s0  32000 tok 1454.8s
+  [238/246] TR  qid=hmmt_feb_2026/28 s1  32000 tok 1435.4s
+  [239/246] TR  qid=hmmt_feb_2026/29 s0  32000 tok 1400.6s
+  [240/246] TR  qid=hmmt_feb_2026/29 s1  32000 tok 1395.0s
+  [241/246] TR  qid=hmmt_feb_2026/30 s0  32000 tok 1372.9s
+  [242/246] TR  qid=hmmt_feb_2026/30 s1  32000 tok 1371.8s
+  [243/246] TR  qid=hmmt_feb_2026/31 s0  32000 tok 1368.2s
+  [244/246] TR  qid=hmmt_feb_2026/31 s1  32000 tok 1364.2s
+  [245/246] TR  qid=hmmt_feb_2026/33 s0  32000 tok 1290.2s
+  [246/246] TR  qid=hmmt_feb_2026/33 s1  32000 tok 1282.1s
+{
+ "dataset": "data/pools/dev_eval.jsonl",
+ "label": "W07_S01_20",
+ "tiers": null,
+ "shard": null,
+ "n": 246,
+ "skipped": 0,
+ "skipped_requests": [],
+ "problems": 123,
+ "samples_per_problem": 2,
+ "complete": true,
+ "accuracy": 0.4349593495934959,
+ "parse_rate": 0.5040650406504065,
+ "truncation_rate": 0.5609756097560976,
+ "mean_completion_tokens": 26389.865853658535,
+ "model": "qwen-3.5-4b",
+ "max_new_tokens": 32000,
+ "seeds": [
+  42,
+  43
+ ],
+ "prompt": "graders' build_math_prompt + eval_config.yaml math_instruction (31e1a8d)",
+ "grading": "graders' extract_boxed_answer + answers_match (math_verify)"
+}
+wrote results/w07t_W07_S01_20_dev.json
