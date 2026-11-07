@@ -230,8 +230,10 @@ def load_examples(name: str, limit: int | None = None, seed: int = 42,
         for line in path.read_text(encoding="utf-8").splitlines():
             if line.strip():
                 r = json.loads(line)
-                rows.append((r["qid"], r["problem"], str(r["answer"]),
-                             {"source": r.get("source"), "tier": r.get("tier")}))
+                meta = {"source": r.get("source"), "tier": r.get("tier")}
+                # Final-phase HMMT pool (tools/build_final_pools.py) flags.
+                meta.update({k: r[k] for k in ("holdout", "in_mid50") if k in r})
+                rows.append((r["qid"], r["problem"], str(r["answer"]), meta))
         return [Example(qid=qid, question=q, gold=gold,
                         prompt=f"{MATH_INSTRUCTION}\n\nProblem:\n{q}", meta=meta)
                 for qid, q, gold, meta in (rows[:limit] if limit else rows)]

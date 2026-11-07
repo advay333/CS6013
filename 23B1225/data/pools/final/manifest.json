@@ -1,0 +1,93 @@
+{
+ "built_by": "tools/build_final_pools.py",
+ "seed": 20261107,
+ "holdout_per_source": 7,
+ "grader": "tests/fixtures/grader (CS6013Fall_ProjectEval@31e1a8d) answers_match",
+ "mid50": "tests/fixtures/grader_midsem/datasets/hmmt_feb_50 (lavinianongbri/cs6013@0a7f184)",
+ "sources": {
+  "hmmt_feb_2023": {
+   "repo": "MathArena/hmmt_feb_2023",
+   "revision": "43d9106e3ae5733bb57be0322b3e855e6b2cd4ea",
+   "loaded": 30,
+   "kept": 30
+  },
+  "hmmt_feb_2024": {
+   "repo": "MathArena/hmmt_feb_2024",
+   "revision": "b3cf7fb48814f76142d0847003a5aac0876f3bf4",
+   "loaded": 30,
+   "kept": 30
+  },
+  "hmmt_feb_2025": {
+   "repo": "MathArena/hmmt_feb_2025",
+   "revision": "6fdc4277120810ff75aa22d2d5489b91f7a262a1",
+   "loaded": 30,
+   "kept": 30
+  },
+  "hmmt_feb_2026": {
+   "repo": "MathArena/hmmt_feb_2026",
+   "revision": "02fba4f74d8e68e73e66a02d540fd979c05c274c",
+   "loaded": 33,
+   "kept": 33
+  },
+  "hmmt_nov_2025": {
+   "repo": "MathArena/hmmt_nov_2025",
+   "revision": "118dbfb45c4c9467c672268ed55166642897aa46",
+   "loaded": 30,
+   "kept": 30
+  }
+ },
+ "counts": {
+  "hmmt_eval": 153,
+  "holdout": 35,
+  "mid50": 50,
+  "mid50_in_holdout": 9,
+  "by_source": {
+   "hmmt_feb_2023": 30,
+   "hmmt_feb_2024": 30,
+   "hmmt_feb_2025": 30,
+   "hmmt_feb_2026": 33,
+   "hmmt_nov_2025": 30
+  }
+ },
+ "holdout_qids": [
+  "hmmt_feb_2023/10",
+  "hmmt_feb_2023/13",
+  "hmmt_feb_2023/20",
+  "hmmt_feb_2023/22",
+  "hmmt_feb_2023/26",
+  "hmmt_feb_2023/29",
+  "hmmt_feb_2023/5",
+  "hmmt_feb_2024/11",
+  "hmmt_feb_2024/15",
+  "hmmt_feb_2024/16",
+  "hmmt_feb_2024/18",
+  "hmmt_feb_2024/27",
+  "hmmt_feb_2024/3",
+  "hmmt_feb_2024/30",
+  "hmmt_feb_2025/11",
+  "hmmt_feb_2025/13",
+  "hmmt_feb_2025/15",
+  "hmmt_feb_2025/18",
+  "hmmt_feb_2025/20",
+  "hmmt_feb_2025/25",
+  "hmmt_feb_2025/7",
+  "hmmt_feb_2026/14",
+  "hmmt_feb_2026/16",
+  "hmmt_feb_2026/18",
+  "hmmt_feb_2026/19",
+  "hmmt_feb_2026/2",
+  "hmmt_feb_2026/25",
+  "hmmt_feb_2026/26",
+  "hmmt_nov_2025/14",
+  "hmmt_nov_2025/21",
+  "hmmt_nov_2025/27",
+  "hmmt_nov_2025/28",
+  "hmmt_nov_2025/29",
+  "hmmt_nov_2025/5",
+  "hmmt_nov_2025/8"
+ ],
+ "sha256": {
+  "hmmt_eval.jsonl": "d13f8b27b3814ed9f665b1d3b623f37b0818571954f6ffb63c22fdab18abd375",
+  "hmmt_mid50.jsonl": "868d4f197fdddd406f44f1000ff021061cad129c15adbcc7de05811699301e48"
+ }
+}

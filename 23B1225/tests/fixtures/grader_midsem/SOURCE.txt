@@ -1,0 +1,8 @@
+Verbatim copies from github.com/lavinianongbri/cs6013 at commit 0a7f184 ("MidSem"),
+folder CS6013Fall_ProjectEvalMidSemScript/ - the graders' midterm evaluation:
+  datasets/hmmt_feb_50/   the 50-problem midterm set (HMMT Feb 2023 x17, 2024 x17, 2026 x16)
+  eval_config.yaml        prompt and sampling parameters (identical to ../grader/eval_config.yaml)
+
+measure_checkpoint_bits.py and ensure_visual_zero.py there are identical to ../grader/
+(ignoring line endings), so they are not duplicated. The phase1/phase2 shell scripts are
+cluster-specific and not vendored; see MIDTERM.md section 3.

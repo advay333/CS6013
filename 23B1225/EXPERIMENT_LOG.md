@@ -2262,3 +2262,57 @@ folder + README + pyproject on origin/main, HF repo public and unchanged, the
 graders' naming regexes, cold-cache uv sync, and the graders' eval.sh @ 31e1a8d
 with --week 8 (fresh WORK_ROOT each, Google Form CSV with the track column,
 CUDA 13 re-sync). Output results/week08_verification.json.
+
+---
+
+## Midterm (2026-11-07)
+
+### 2026-11-07 - Midterm results; project restructured; the hidden set was HMMT
+
+Full write-up: `MIDTERM.md` (project root). Facts for this log:
+
+  * Scores (score = 100 x accuracy, baseline 43.5 +/- 4.12): **20% 38** (tied 5th of
+    22; best 44), **40% 34**, **10% 0**. Which checkpoints were scored: to confirm.
+  * New structure (user): one final submission, Track 1 only, 10% and 20%; 40%
+    optional; final set = recent-year HMMT problems; we run our own evals.
+  * Revealed midterm eval (github.com/lavinianongbri/cs6013 @ 0a7f184): dataset
+    hmmt_feb_50 = HMMT Feb 2023 x17, 2024 x17, 2026 x16, one sample, seed 42.
+    eval_config.yaml, measure_checkpoint_bits.py, ensure_visual_zero.py identical
+    to our vendored 31e1a8d copies. Decompression now runs offline (HF/transformers/
+    uv offline flags); CUDA 13 wheels swapped for cu129.
+  * Overlap with our pools: the 16 HMMT Feb 2026 problems are in dev_eval; the 17
+    HMMT Feb 2024 problems are in train tier 1 (so in the Week07/08 calibration pool
+    when the base trace was correct); 4 of the 2023 ones are in train via omni_math;
+    13 unseen. On the 16 overlapping 2026 problems (our dev runs, seeds 42/43): base
+    0.375, W08 S02_20 0.375, W08 S01_20 0.25, W06 S02_40 0.344, W06 S01_40 0.312.
+  * Run 4 (partial, results/w07p_run4.json): flat int3 20% ladder, proxy KL on 88
+    dev traces - RTN 0.328, GPTQ 0.0546, GPTQv2 0.0516; Track-1 twin (allocated,
+    AWQ, pruned vocab, rANS, train-only calibration) 0.0129. 3F int2 codes:
+    entropy 1.744 bits/code; entropy coding would take 10% from 9.635% to 9.499%.
+  * Course-wide: 17 of 27 reports fine-tuned (we did not). Leaders shortened the
+    reasoning (LoRA on the base model's shortest correct solutions; a "hesitation
+    penalty"), used QTIP/RVQ/ECQ codes, tiered embedding precision, and distilled at
+    10%. Our own data had already shown termination to be ~90% of our 20% loss.
+
+### 2026-11-07 - Final phase P0.1: HMMT pools; P0.2 notebook
+
+Decided with the user (FINAL_PLAN.md P0.1): all HMMT may be used for calibration and
+training; a 35-problem holdout is kept out of SFT/distillation during method
+selection only; the final build folds it back in and must pass a fold-in gate.
+
+  * `tools/build_final_pools.py` -> data/pools/final/: hmmt_eval 153 (HMMT Feb
+    2023/2024/2025 x30, Feb 2026 x33, Nov 2025 x30; MathArena, pinned), holdout 35
+    (7 per contest-year), in_mid50 50 (9 in the holdout). Reproducible (--check).
+  * MathArena reworded hmmt_feb_2026/25 after revision 02fba4f; the graders' midterm
+    text and our Week07 traces use the old wording -> pinned 02fba4f. Midterm golds
+    all agree with MathArena's.
+  * Midterm set vendored: tests/fixtures/grader_midsem/ (dataset + eval_config).
+  * math_common.load_examples passes `holdout` / `in_mid50` into record meta.
+  * `tools/hmmt_report.py`: per-slice accuracy, the graders' midterm score per seed
+    (its spread = leaderboard noise), k-seed standard errors, truncation headroom.
+    Tested on the 564 reusable Week07 base records (123 problems): accuracy 0.456,
+    truncation 0.509 (!), accuracy given parsed 0.851; 66/123 problems ever solved,
+    only 24 with a correct solution <= 16K tokens and 8 <= 8K.
+  * `notebooks/final_p02_base_hmmt_molab.py`: reuses those 564 records (identical
+    request), generates the other 660 (Feb 2023 x8, Feb 2024 / Nov 2025 seeds
+    43-49). Cell 4 dry-run locally: 564 reused, 0 on rerun.

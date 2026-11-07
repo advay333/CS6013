@@ -6,3 +6,6 @@ ckpt_w04_compressed/
 
 # Week07+: raw traces live on the HF dataset repo advay333/23B1225-cs6013-traces
 23B1225/results/w07t_*
+
+# Final phase: raw traces on HF (final_*/ folders of the traces repo)
+23B1225/results/fint_*
