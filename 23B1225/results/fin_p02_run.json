@@ -1,0 +1,44 @@
+{
+ "reused_records": 564,
+ "generation_minutes": 226.7,
+ "records": 1224,
+ "summary": {
+  "dataset": "data/pools/final/hmmt_eval.jsonl",
+  "label": "base",
+  "tiers": null,
+  "shard": null,
+  "n": 1224,
+  "skipped": 0,
+  "skipped_requests": [],
+  "problems": 153,
+  "samples_per_problem": 8,
+  "complete": true,
+  "accuracy": 0.46568627450980393,
+  "parse_rate": 0.5343137254901961,
+  "truncation_rate": 0.5024509803921569,
+  "mean_completion_tokens": 25720.20751633987,
+  "model": "qwen-3.5-4b",
+  "max_new_tokens": 32000,
+  "sampling": {
+   "temperature": 1.0,
+   "top_p": 0.95,
+   "top_k": 20,
+   "min_p": 0.0,
+   "presence_penalty": 1.5,
+   "repetition_penalty": 1.0,
+   "enable_thinking": true
+  },
+  "seeds": [
+   42,
+   43,
+   44,
+   45,
+   46,
+   47,
+   48,
+   49
+  ],
+  "prompt": "graders' build_math_prompt + eval_config.yaml math_instruction (31e1a8d)",
+  "grading": "graders' extract_boxed_answer + answers_match (math_verify)"
+ }
+}
