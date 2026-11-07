@@ -1,6 +1,6 @@
 """rANS entropy coding (Track 1): coder, codecs, pipeline step, decompress.py.
 
-Week08/Compression_20/Submission02 rANS-codes the integer codes after the
+Final/Compression_20/Submission01 rANS-codes the integer codes after the
 technique (compression/codecs/rans.py, rans_affine_int*.py; pipeline step 4b).
 Lossless by construction - the rans_* decoders rebuild the exact packed
 `qweight` bytes and call the unchanged inner decoder - and this file checks
@@ -34,7 +34,7 @@ import time
 from dataclasses import replace
 from pathlib import Path
 
-_SUB = Path(__file__).resolve().parents[1] / "Week08" / "Compression_20" / "Submission02"
+_SUB = Path(__file__).resolve().parents[1] / "Final" / "Compression_20" / "Submission01"
 sys.path.insert(0, str(_SUB))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 FIX = Path(__file__).resolve().parent / "fixtures"

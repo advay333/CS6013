@@ -32,7 +32,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-CODE = ROOT / "Week08" / "Compression_20" / "Submission01"
+CODE = ROOT / "Final" / "Compression_20" / "Submission01"
 BASE_RECIPE = CODE / "compression" / "techniques" / "gptqv2" / "recipes" / "w3g128_flat.json"
 MANIFEST = ROOT / "tests" / "fixtures" / "qwen35_4b_tensors.json"
 MIB = 2 ** 20

@@ -13,7 +13,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-_SUB = ROOT / "Week08" / "Compression_20" / "Submission01"
+_SUB = ROOT / "Final" / "Compression_20" / "Submission01"
 sys.path.insert(0, str(_SUB))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 

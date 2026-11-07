@@ -2316,3 +2316,94 @@ selection only; the final build folds it back in and must pass a fold-in gate.
   * `notebooks/final_p02_base_hmmt_molab.py`: reuses those 564 records (identical
     request), generates the other 660 (Feb 2023 x8, Feb 2024 / Nov 2025 seeds
     43-49). Cell 4 dry-run locally: 564 reused, 0 on rerun.
+
+### 2026-11-07 - Final phase P0.5 (folders) and P0.6 (midterm rehearsal notebook)
+
+  * `Final/Compression_20/Submission01` and `Final/Compression_10/Submission01`: one
+    merged codebase - Week08 20% S02 (rANS) and Week08 10% S01 (ternary codec,
+    GPTQv2 ternary grid), 3-way merged per file on their common ancestor Week08 20%
+    S01. Conflicts were only the codec registries (now both), compress.py defaults,
+    default_config recipe, and the `tern` error ceiling (config.py differed only in
+    line endings). The rANS step skips codecs without a rANS wrapper, so ternary
+    stays packed while int2 / embedding codes are entropy-coded in the 10% default.
+    Week08 folders untouched (locked). Labels say `Final` until announced.
+  * Tests, allocate_bits.py, code_entropy.py, sensitivity_sweep.py repointed to
+    Final/; make_analysis_plots.py and vocab_census.py keep Week08 (they analyse
+    shipped artifacts). **28/28 test files pass** on the merged code.
+  * `notebooks/final_p06_midsem_rehearsal_molab.py`: the revealed midterm repo needs
+    conda + Slurm and lacks its math run_eval.py (evaluation/ there is a GPQA sample),
+    but its phase 2 passes run_eval the same arguments as 31e1a8d's eval.sh, whose
+    config/size/zeroing files are identical. So: midterm naming regexes (note: a
+    `Final` label fails their week rule), bare uv sync + CUDA-12 torch check,
+    decompress with HF/transformers/uv offline flags inside `unshare -rn` when
+    available, 31e1a8d eval.sh with DATASET=vendored hmmt_feb_50, LIMIT=50 (LIMIT=0
+    selects zero problems in 31e1a8d), gpu util 0.35 / 128 seqs / 30 in flight;
+    optional 8 seeds on the 50. Target: Week08 20% S02 (official 38).
+
+### 2026-11-08 - Final phase P0.2 results (base on the HMMT pool, 8 seeds) + E1
+
+`results/fin_p02_base_hmmt.{json,md}`, traces on HF `final_p02/fint_base_hmmt.json`
+(1224 records = 564 reused from Week07 + 660 new).
+
+  * Base, 153 problems x 8: accuracy 0.466, parse 0.534, accuracy given parsed
+    0.872, truncation 0.502, mean 25.7K tokens. By year: Feb 2023 0.512, Feb 2024
+    0.354, Feb 2025 0.487, Feb 2026 0.436, Nov 2025 0.542. Holdout (35) 0.382 vs
+    trained-on 0.490: the random holdout happens to be harder, so holdout results
+    must always be read paired against base on the same problems, never raw.
+  * Graders' midterm metric on hmmt_mid50: seed 42 = 40.0 (graders' own run: 43.5),
+    mean over 8 seeds 43.0, SD 3.38 (binomial SD from the pass rates: 2.83). Per seed
+    40/48/44/40/46/40/40/46. Only 11 of the 50 have a pass rate strictly between 0
+    and 1 (16 always, 23 never), so the leaderboard number turns on ~11 problems.
+    Probability that base scores <= 38 in one run: 0.076 -> our 20% midterm 38 was
+    probably a real (small) loss, not just bad luck.
+  * Whole pool, per seed: mean 46.6, SD 2.72; SE of a k-seed mean 2.72 / 1.93 / 1.36
+    / 0.96 for k = 1 / 2 / 4 / 8 (unpaired; paired differences are smaller). 59 of
+    153 problems are informative (pass rate in (0,1)).
+  * **E1 - truncation headroom.** By pass-rate class: never-solved (52 problems):
+    93.8% of samples truncated, 6.2% finished wrong, mean 31.5K tokens; mixed (59):
+    47.5% truncated, 5.3% finished wrong; always-solved (42): 0.3% truncated, 15.3K
+    tokens. Failures are almost all truncation; a finished answer is right ~87-90%
+    of the time. Upper-style bound if every truncated sample finished at accuracy
+    given parsed: 0.904. 101 problems solved at least once; only 43 have a correct
+    solution <= 16K tokens and 12 <= 8K; median correct length 19.2K, shortest
+    correct per problem median 17.2K. -> M-A methods have large headroom, but
+    concise HMMT-style SFT data from HMMT itself is thin; M-A1 data must come mostly
+    from the other pools.
+
+### 2026-11-08 - Final phase P0.7 (training harness) and the E4 notebook
+
+  * `training/train.py`: LoRA (own implementation, no peft; fp32 A/B, B = 0 at init)
+    or full fine-tuning (decoder layers; fp32 master weights under bf16 autocast by
+    default), on the mlp / attn / gdn linear families; losses SFT, top-K KL to a
+    `proxy_kl.py base` cache (its exact KL formula and positions), or both;
+    `--close_window/--close_weight` up-weights the tokens up to `</think>` (M-A5);
+    `--qat_bits` = straight-through fake quantisation with our affine int RTN rule.
+    The 248K-row head is applied in chunks under activation checkpointing (memory
+    flat in length). Steps = whole sequences filling --tokens_per_step. Resumable:
+    atomic checkpoint every --save_every steps, pushed to a private HF repo,
+    --resume from local or hub, data order a pure function of (seed, epoch),
+    --stop_after / --time_limit_min end a session without changing the schedule.
+    `--bench_len L` = E4 benchmark on synthetic length-L sequences.
+  * `training/merge.py`: copies the base checkpoint and rewrites only trained
+    tensors (W + (alpha/r) B A in fp32 -> base dtype, or the full tensors); vision
+    tower and mtp head untouched, same shards and index -> a drop-in --model for
+    compress.py / proxy / vLLM.
+  * `training/build_sft.py`: shortest-correct (or all-correct) finished traces per
+    problem under a length cap, holdout excluded by qid and normalised text
+    (`--holdout_only` builds an eval set), output in the proxy's seqs format.
+    `proxy_kl.tokenize_trace` factored out and shared.
+    Local dry run on the six Week07 base files: 979 traces / 979 problems, 9.13M
+    completion tokens, median 9.5K (holdout eval set: 12 traces); P0.2 adds more.
+  * `tests/test_training.py` (tiny Qwen3.5, CPU): LoRA identity at init; chunked
+    loss = full log-softmax in value and gradient for chunk 3/7/all; KL on a proxy
+    cache = proxy cand_pass KL (rel 5e-5); fake quant = Final affine_int rule;
+    SFT lowers CE for LoRA / full / full+QAT; eval CE logged at step 0 and falls;
+    stop + resume == uninterrupted run bit for bit; resume refuses changed args;
+    merge exact and the merged model matches the in-memory LoRA model; build_sft
+    selection rules. ALL PASS.
+  * `notebooks/final_e4_training_molab.py`: training venv (graders' torch /
+    transformers + flash-linear-attention with a GPU smoke test, uninstalled if it
+    fails); benchmark grid (LoRA r16 8/16/32K, r64, MLP-only, SFT+KL, full
+    8/16/32K, full bf16-master, full + QAT int3, no-checkpointing); pilot M-A1 LoRA
+    r32 SFT 60 steps x 131K tokens with holdout eval CE; merge; graders' vLLM serves
+    the merged model; holdout 35 x 2 seeds paired with base's P0.2 samples.

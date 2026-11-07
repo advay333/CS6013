@@ -48,7 +48,7 @@ _ROOT = Path(__file__).resolve().parents[1]
 # The submission under test. Week01-Week06 are frozen and already submitted;
 # the suite follows the tree being developed. The w4g64_mixed recipe the
 # size and recipe tests pin against lives in tests/fixtures.
-_SUB = _ROOT / "Week08" / "Compression_20" / "Submission01"
+_SUB = _ROOT / "Final" / "Compression_20" / "Submission01"
 sys.path.insert(0, str(_SUB))
 
 import torch  # noqa: E402

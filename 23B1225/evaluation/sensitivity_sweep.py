@@ -9,7 +9,7 @@ cache (teacher-forced KL on base traces of held-out dev problems), and restores
 the weights bit-exactly before the next configuration.
 
     python evaluation/sensitivity_sweep.py --cache artifacts/w07r1_proxy_base.pt \\
-        --code Week08/Compression_20/Submission01 --traces 24 \\
+        --code Final/Compression_20/Submission01 --traces 24 \\
         --out results/w07s_sweep.json [--shard 0/2] [--resume]
 
 A UNIT is one weight family in one depth band (e.g. mlp.down_proj, layers

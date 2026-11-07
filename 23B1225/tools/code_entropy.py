@@ -2,7 +2,7 @@
 """How much would lossless entropy coding of the integer codes save? (Track 1)
 
     python tools/code_entropy.py --checkpoint artifacts/<run>/compressed \\
-        --code Week08/Compression_20/Submission01 --out results/<name>_entropy.json
+        --code Final/Compression_20/Submission01 --out results/<name>_entropy.json
 
 Reads a compressed checkpoint (affine_int / affine_int_awq / affine_int_rows
 entries), unpacks every tensor's codes and zero points with the REAL decoder's

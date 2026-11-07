@@ -44,7 +44,7 @@ def fake_meta(size_frac: float) -> dict:
 def test_templates():
     fr = load()
     for target, frac in (("20", 0.19371), ("10", 0.09871)):
-        path = _ROOT / "Week08" / f"Compression_{target}" / "Submission01" / "README.md"
+        path = _ROOT / "Final" / f"Compression_{target}" / "Submission01" / "README.md"
         # The shipped READMEs are filled after their build; the template is what
         # templatize() recovers (the same text the build filled).
         template = load().templatize(path.read_text(encoding="utf-8"))

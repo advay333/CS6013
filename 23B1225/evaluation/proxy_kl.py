@@ -65,6 +65,23 @@ WINDOW = 256                 # positions before </think> for the stop-propensity
 
 
 # ------------------------------------------------------------------ prepare
+def tokenize_trace(tok, prompt: str, completion: str) -> tuple[list[int], int]:
+    """Token ids of prompt + completion as calibration renders them, and the index
+    of the first completion token. Shared with training/build_sft.py."""
+    sys.path.insert(0, str(ROOT / "tools"))
+    from make_calibration import render
+
+    head = tok.apply_chat_template([{"role": "user", "content": prompt}], tokenize=False,
+                                   add_generation_prompt=True, enable_thinking=True)
+    ids = tok(render(tok, prompt, completion), add_special_tokens=False)["input_ids"]
+    head_ids = tok(head, add_special_tokens=False)["input_ids"]
+    # The completion starts where the prompt's tokens stop matching; a BPE merge
+    # across the boundary must not shift it silently.
+    start = next((i for i, (x, y) in enumerate(zip(ids, head_ids)) if x != y),
+                 min(len(ids), len(head_ids)))
+    return ids, start
+
+
 def prepare(results: list[str], pools: list[str], tokenizer_dir: str, per_problem: int,
             token_budget: int, max_len: int) -> dict:
     """Select base traces and tokenise them exactly as calibration renders them."""
@@ -104,17 +121,7 @@ def prepare(results: list[str], pools: list[str], tokenizer_dir: str, per_proble
             if rnd >= len(by_q[qid]):
                 continue
             r = by_q[qid][rnd]
-            head = tok.apply_chat_template([{"role": "user", "content":
-                                             grader_prompt(problems[qid], instruction)}],
-                                           tokenize=False, add_generation_prompt=True,
-                                           enable_thinking=True)
-            full = render(tok, grader_prompt(problems[qid], instruction), r["text"])
-            ids = tok(full, add_special_tokens=False)["input_ids"]
-            head_ids = tok(head, add_special_tokens=False)["input_ids"]
-            # The completion starts where the prompt's tokens stop matching; a
-            # BPE merge across the boundary must not shift it silently.
-            start = next((i for i, (x, y) in enumerate(zip(ids, head_ids)) if x != y),
-                         min(len(ids), len(head_ids)))
+            ids, start = tokenize_trace(tok, grader_prompt(problems[qid], instruction), r["text"])
             if len(ids) > max_len or total + len(ids) - start > token_budget:
                 continue
             seqs.append({"key": f"{qid}#{r['sample']}", "qid": qid, "ids": ids, "start": start})
