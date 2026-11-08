@@ -1,0 +1,25 @@
+{
+ "target": "23B1225/Week08/Compression_20/Submission02",
+ "hf_repo": "advay333/23B1225-Week08-Compression20-Submission02",
+ "official_score": 38,
+ "naming_ok": true,
+ "uv_sync_rc": 0,
+ "torch_cuda": "12.9",
+ "cuda12": true,
+ "offline_decompress_rc": 0,
+ "offline_decompress_min": 3.98,
+ "network_namespace": false,
+ "hf_sha": "c290e1c5e085f82b5041502ea0bf190ea071b28a",
+ "evalsh_status": "ok",
+ "evalsh_error": "",
+ "evalsh_size_frac": "0.191997",
+ "evalsh_minutes": 29.77,
+ "evalsh_score_seed42": 38.0,
+ "examples_loaded": "Dataset size: 50",
+ "mid50_seeds": {
+  "seed42": 32.0,
+  "mean": 36.25,
+  "sd_across_seeds": 2.7124,
+  "graders_baseline": "43.5 +/- 4.12"
+ }
+}

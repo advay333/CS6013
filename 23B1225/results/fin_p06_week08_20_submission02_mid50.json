@@ -1,0 +1,172 @@
+{
+ "problems": 50,
+ "pool_problems": 153,
+ "samples": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7
+ ],
+ "records": 400,
+ "unknown_qids": [],
+ "overall": {
+  "n": 400,
+  "accuracy": 0.3625,
+  "parse_rate": 0.42,
+  "accuracy_given_parsed": 0.8631,
+  "truncation_rate": 0.605,
+  "mean_tokens": 26824
+ },
+ "by_source": {
+  "hmmt_feb_2023": {
+   "n": 136,
+   "accuracy": 0.4338,
+   "parse_rate": 0.4853,
+   "accuracy_given_parsed": 0.8939,
+   "truncation_rate": 0.5441,
+   "mean_tokens": 25486
+  },
+  "hmmt_feb_2024": {
+   "n": 136,
+   "accuracy": 0.3235,
+   "parse_rate": 0.3971,
+   "accuracy_given_parsed": 0.8148,
+   "truncation_rate": 0.625,
+   "mean_tokens": 27418
+  },
+  "hmmt_feb_2025": {
+   "n": 0,
+   "accuracy": 0.0,
+   "parse_rate": 0.0,
+   "accuracy_given_parsed": null,
+   "truncation_rate": 0.0,
+   "mean_tokens": 0
+  },
+  "hmmt_feb_2026": {
+   "n": 128,
+   "accuracy": 0.3281,
+   "parse_rate": 0.375,
+   "accuracy_given_parsed": 0.875,
+   "truncation_rate": 0.6484,
+   "mean_tokens": 27614
+  },
+  "hmmt_nov_2025": {
+   "n": 0,
+   "accuracy": 0.0,
+   "parse_rate": 0.0,
+   "accuracy_given_parsed": null,
+   "truncation_rate": 0.0,
+   "mean_tokens": 0
+  }
+ },
+ "holdout": {
+  "n": 72,
+  "accuracy": 0.2083,
+  "parse_rate": 0.2222,
+  "accuracy_given_parsed": 0.9375,
+  "truncation_rate": 0.7778,
+  "mean_tokens": 30118
+ },
+ "trained_on": {
+  "n": 328,
+  "accuracy": 0.3963,
+  "parse_rate": 0.4634,
+  "accuracy_given_parsed": 0.8553,
+  "truncation_rate": 0.5671,
+  "mean_tokens": 26101
+ },
+ "mid50_score_per_seed": {
+  "0": 32.0,
+  "1": 40.0,
+  "2": 38.0,
+  "3": 38.0,
+  "4": 36.0,
+  "5": 34.0,
+  "6": 38.0,
+  "7": 34.0
+ },
+ "mid50_score": {
+  "seed42": 32.0,
+  "mean": 36.25,
+  "sd_across_seeds": 2.7124,
+  "graders_baseline": "43.5 +/- 4.12"
+ },
+ "pool_score_per_seed": {},
+ "pool_score": {
+  "mean": null,
+  "sd_across_seeds": null,
+  "se_of_k_seed_mean": null
+ },
+ "headroom": {
+  "accuracy": 0.3625,
+  "if_truncated_finished_at_acc_given_parsed": 0.8847,
+  "problems_with_any_correct": 24,
+  "problems_with_correct_under_16k": 14,
+  "problems_with_correct_under_8k": 3,
+  "median_tokens_correct": 18619,
+  "median_tokens_wrong_finished": 25664,
+  "shortest_correct_per_problem_median": 15615.5
+ },
+ "pass_rate_per_problem": {
+  "hmmt_feb_2023/1": 1.0,
+  "hmmt_feb_2023/10": 0.0,
+  "hmmt_feb_2023/11": 0.375,
+  "hmmt_feb_2023/17": 0.0,
+  "hmmt_feb_2023/19": 0.0,
+  "hmmt_feb_2023/20": 0.0,
+  "hmmt_feb_2023/21": 0.875,
+  "hmmt_feb_2023/22": 1.0,
+  "hmmt_feb_2023/23": 1.0,
+  "hmmt_feb_2023/25": 0.25,
+  "hmmt_feb_2023/26": 0.375,
+  "hmmt_feb_2023/27": 0.0,
+  "hmmt_feb_2023/30": 0.25,
+  "hmmt_feb_2023/4": 1.0,
+  "hmmt_feb_2023/6": 1.0,
+  "hmmt_feb_2023/7": 0.0,
+  "hmmt_feb_2023/8": 0.25,
+  "hmmt_feb_2024/1": 1.0,
+  "hmmt_feb_2024/10": 0.0,
+  "hmmt_feb_2024/11": 0.0,
+  "hmmt_feb_2024/17": 0.0,
+  "hmmt_feb_2024/19": 0.0,
+  "hmmt_feb_2024/20": 0.0,
+  "hmmt_feb_2024/21": 0.0,
+  "hmmt_feb_2024/22": 1.0,
+  "hmmt_feb_2024/23": 0.75,
+  "hmmt_feb_2024/25": 1.0,
+  "hmmt_feb_2024/26": 0.25,
+  "hmmt_feb_2024/27": 0.5,
+  "hmmt_feb_2024/30": 0.0,
+  "hmmt_feb_2024/4": 1.0,
+  "hmmt_feb_2024/6": 0.0,
+  "hmmt_feb_2024/7": 0.0,
+  "hmmt_feb_2024/8": 0.0,
+  "hmmt_feb_2026/10": 0.0,
+  "hmmt_feb_2026/11": 1.0,
+  "hmmt_feb_2026/17": 0.0,
+  "hmmt_feb_2026/19": 0.0,
+  "hmmt_feb_2026/20": 0.0,
+  "hmmt_feb_2026/21": 1.0,
+  "hmmt_feb_2026/23": 1.0,
+  "hmmt_feb_2026/24": 1.0,
+  "hmmt_feb_2026/25": 0.0,
+  "hmmt_feb_2026/28": 0.0,
+  "hmmt_feb_2026/29": 0.0,
+  "hmmt_feb_2026/30": 0.0,
+  "hmmt_feb_2026/33": 0.0,
+  "hmmt_feb_2026/6": 0.625,
+  "hmmt_feb_2026/7": 0.0,
+  "hmmt_feb_2026/8": 0.625
+ },
+ "pass_rate_histogram": {
+  "1": 13,
+  "0": 26,
+  "(0,0.5)": 6,
+  "[0.5,1)": 5
+ }
+}
