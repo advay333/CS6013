@@ -2407,3 +2407,101 @@ selection only; the final build folds it back in and must pass a fold-in gate.
     8/16/32K, full bf16-master, full + QAT int3, no-checkpointing); pilot M-A1 LoRA
     r32 SFT 60 steps x 131K tokens with holdout eval CE; merge; graders' vLLM serves
     the merged model; holdout 35 x 2 seeds paired with base's P0.2 samples.
+
+### 2026-11-08 - Final phase P0.4: termination screen (from existing traces, no GPU)
+
+`tools/termination_screen.py` -> `results/fin_p04_termination_screen.{json,md}`.
+9 models with known dev generation (Run 3C/3G/4: base, C1, W06 S01/S02 20% and 40%,
+Week08 S01/S02 20%, T1 twin), 123 dev problems x seeds 42/43. Validation is
+cross-seed: each screen computed on one seed vs 32K truncation on the other seed
+(both directions averaged), so a screen cannot win by sharing samples with its
+target. Ceiling = seed-42 truncation vs seed-43 truncation: Spearman 0.715
+(concordance 0.778) - model differences in truncation (0.42-0.57) are close to
+one seed's noise.
+
+  | screen | Spearman vs trunc | vs accuracy | cost (of a full run) |
+  |---|---|---|---|
+  | cap_8k (not finished by 8K) | 0.808 | 0.787 | 0.32 |
+  | proxy kl_last256 | 0.767 | 0.933 | ~5 min, no generation |
+  | proxy -lq(</think>) at base's close | 0.763 | 0.567 | ~5 min |
+  | cap_16k | 0.758 | 0.917 | 0.60 |
+  | proxy kl | 0.729 | 0.917 | ~5 min |
+  | wait/10K in first 8K | 0.669 | 0.850 | 0.32 |
+  | 32K truncation on a 30-problem subset | 0.469 | 0.967 | 0.20 |
+
+  * With 9 models, differences between the top screens are not significant; what
+    is clear: several cheap screens rank models at least as well as a second full
+    32K seed does; 30-problem subsets are too noisy (0.47) and "Wait" rates are
+    weaker (0.56-0.70).
+  * lq(</think>) failed per PROBLEM in Week07 but works per MODEL (0.76).
+  * Base on HMMT (P0.2), noise of a 2-seed run over 4 disjoint seed pairs: cap_16k
+    0.835 +/- 0.011 (cost 0.58), cap_12k 0.896 +/- 0.005, cap_8k 0.964 +/- 0.003
+    (nearly saturated on HMMT: 96% of base samples run past 8K), 32K truncation
+    0.503 +/- 0.014, 30-problem subset 0.53 +/- 0.06.
+  * **Decision.** (1) Changes that only alter the quantiser / codes / embedding
+    (M-B, M-C, M-D before training): the proxy (kl, kl_last256, lq) is the
+    termination screen - it ranks known models as well as a second 32K seed.
+    (2) Anything that deliberately changes behaviour (M-A training, M-E, a
+    hesitation penalty): the proxy is invalid BY DESIGN (a concise model moves
+    away from base, so its KL to base rises while truncation falls). Screen these
+    with a capped generation: hmmt_eval x 2 seeds at max 16K tokens (~0.6 of a
+    full run), reporting the fraction finished by 16K and accuracy within 16K;
+    cap 8K is cheaper but saturates on HMMT for base-like models. Decisions stay on
+    full 32K runs (P0.3 tiers). Capped runs are a prefix of full runs only in
+    distribution (vLLM batching is not bit-reproducible), which is all the screen
+    needs.
+
+### 2026-11-08 — P0.6 midterm-script rehearsal (W08 S02 20%)
+
+`notebooks/final_p06_midsem_rehearsal_molab.py`, `results/fin_p06_week08_20_submission02.json`.
+
+  * Pipeline: naming ok; bare `uv sync` ok; submission torch is the CUDA 12.9 build;
+    offline decompress (HF/transformers/uv offline flags) rc 0 in 3.98 min. The
+    network-namespace sandbox is unavailable on MoLab for the uv-managed python
+    (Permission denied in the user namespace), so the check fell back to the offline
+    env vars, which matches the graders (eval.sh uses no namespace).
+  * 31e1a8d eval.sh on the graders' hmmt_feb_50: status ok, size_frac 0.191997,
+    29.8 min, **score 38.0 = the official 38**. The harness reproduces the midterm.
+  * The same restored model x 8 seeds on the midterm 50 (our generate_traces, graders'
+    request): mean 36.25, SD 2.71; that server's seed 42 = 32 (not 38: vLLM batching
+    is not bit-reproducible across servers, so "seed 42" only fixes the sampler).
+    Base on the same 50 (P0.2): mean 43.0, SD 3.38. The graders quote 43.5 +/- 4.12.
+  * Reading: our 20% model is ~6.75 points below base on the midterm 50; the official
+    38 was not bad luck (it is ~0.6 SD above this model's own mean). The gap to close is
+    real, and single-run scores carry ~+/-3 points of noise.
+
+### 2026-11-08 — E4 training benchmark + LoRA pilot (P0.7 real-model check)
+
+`notebooks/final_e4_training_molab.py`; report reconstructed from the printed cell-10
+output (MoLab disk was wiped; `results/fin_e4*.json` lost; adapter on HF
+`advay333/23B1225-cs6013-train` `e4_pilot/final`).
+
+  * **fla = false in every run**: the gated-delta-rule ran on the torch fallback (the
+    cell-3 fla GPU smoke failed or fla was unavailable). All speeds below are without fla.
+  * Throughput / peak memory (RTX PRO 6000, 96 GB, grad checkpointing):
+
+  | config | 8K tok/s | 16K tok/s | 32K tok/s | peak GiB (16K) |
+  |---|---|---|---|---|
+  | LoRA r16 (all families) | 750 | 445 | 265 | 21.8 (32K: 34.8) |
+  | LoRA r64 / r32 mlp-only / r32 SFT+KL | | 451 / 453 / 449 | | 22.9 / 21.7 / 22.2 |
+  | full, fp32 master | 828 | 520 | 324 | 66.0 (32K: 77.1) |
+  | full, bf16 master | | 450 | | 39.3 |
+  | full + QAT int3 | | 518 | | 66.0 |
+  | LoRA r16 8K, no checkpointing | OOM | | | |
+
+    Rank, family choice, KL and QAT cost almost nothing; length dominates (attention
+    + DeltaNet fallback). Full FT fits up to 32K and is slightly faster than LoRA.
+    One epoch of the 9.3M-token SFT set at 16K ~ 5.3-6.2 h. Checkpointing is mandatory.
+  * Pilot: LoRA r32 all families, lr 1e-4, 60 steps x 131K tokens (~0.85 epoch of
+    994 shortest-correct traces, 9.29M tokens; HMMT 36 of them, holdout excluded);
+    two sessions (resume from step 39 worked). Train CE ~0.37 -> ~0.35; holdout eval
+    CE 0.3877 (step 40) -> 0.3871 (step 60). Merged delta ||dW||/||W|| 0.4-0.7%.
+    CE is low from the start: these are the model's own samples.
+  * Holdout smoke (35 holdout x seeds 42,43, paired with base): accuracy 0.371 vs 0.371
+    (9 pilot-only, 9 base-only correct); truncation 0.529 vs 0.614; mean tokens 26,909
+    vs 27,861. Noise ~+/-0.08, so not significant, but the direction is the intended one
+    (shorter, fewer truncations, accuracy unchanged).
+  * Reading: the harness works end to end on the real model (train, resume across
+    sessions, merge, serve, generate). Self-SFT on shortest-correct traces is safe at
+    this strength and nudges length down; whether it helps needs a real screen
+    (hmmt_eval x 2 at 16K cap, P0.4) and probably a stronger setting.

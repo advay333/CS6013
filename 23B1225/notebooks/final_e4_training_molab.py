@@ -123,7 +123,10 @@ if not Path(TPY).exists():
        "transformers==5.16.1 accelerate==1.14.0 safetensors==0.8.0 huggingface-hub==1.29.0 "
        "tokenizers==0.23.1 numpy==2.2.6 pyyaml einops", check=True, quiet=True)
     # --no-deps: fla must not replace the pinned torch / transformers.
-    sh(f"{UV_ENV} uv pip install --python {TPY} --no-deps flash-linear-attention", quiet=True)
+    # Since fla 0.3 the `fla` module lives in `fla-core`; --no-deps alone skipped it, so
+    # E4 (2026-11-08) ran without fla. Install both explicitly (triton comes with torch).
+    sh(f"{UV_ENV} uv pip install --python {TPY} --no-deps fla-core flash-linear-attention",
+       quiet=True)
 sh(f"{TPY} -c \"import torch, transformers; print(torch.__version__, torch.version.cuda, "
    f"transformers.__version__, torch.cuda.get_device_name(0))\"", check=True)
 # fla smoke: forward + backward of the chunked gated delta rule on the GPU.
@@ -140,8 +143,9 @@ _fla = sh(f"{TPY} - <<'EOF'\n"
           "EOF")
 FLA_OK = "FLA_OK" in _fla
 if not FLA_OK:
+    print("fla smoke output (why it failed):\n", "\n".join(_fla.splitlines()[-15:]))
     print("flash-linear-attention unusable here -> uninstalling it; training uses the torch path")
-    sh(f"{UV_ENV} uv pip uninstall --python {TPY} flash-linear-attention")
+    sh(f"{UV_ENV} uv pip uninstall --python {TPY} flash-linear-attention fla-core")
 sh(f"{TPY} -c \"import importlib.metadata as m; print('fla', m.version('flash-linear-attention'))\"")
 
 # ---------------------------------------------------------------- cell 4: base model + graders' venv

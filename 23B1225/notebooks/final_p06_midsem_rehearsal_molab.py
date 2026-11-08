@@ -164,7 +164,12 @@ _cuda = sh(f"{SPY} -c \"import torch; print(torch.version.cuda)\"", quiet=True).
 RESULT.update(uv_sync_rc=_r["rc"], torch_cuda=_cuda, cuda12=_cuda.startswith("12"))
 print("submission torch CUDA build:", _cuda, "(must be 12.x)")
 
-_NETNS = "unshare -rn " if subprocess.run("unshare -rn true", shell=True).returncode == 0 else ""
+# Probe with the SAME interpreter: on MoLab `unshare -rn true` works but the venv
+# python (a symlink into ~/.local/share/uv/python) is "Permission denied" inside the
+# user namespace. The graders' eval.sh uses no namespace, so falling back to the
+# offline env vars alone is still a faithful rehearsal.
+_NETNS = "unshare -rn " if subprocess.run(f"unshare -rn {SPY} -c pass", shell=True,
+                                          capture_output=True).returncode == 0 else ""
 print("network namespace for decompress:", "YES (no network at all)" if _NETNS else
       "not available - offline env vars only")
 _off = "HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 UV_OFFLINE=1"
