@@ -1,0 +1,28 @@
+Loading weights:   0%|          | 0/723 [00:00<?, ?it/s]Loading weights:   0%|          | 1/723 [00:00<01:26,  8.37it/s]Loading weights:   6%|▋         | 46/723 [00:00<00:02, 247.37it/s]Loading weights:  13%|█▎        | 93/723 [00:00<00:01, 335.53it/s]Loading weights:  20%|█▉        | 141/723 [00:00<00:01, 385.47it/s]Loading weights:  26%|██▌       | 185/723 [00:00<00:01, 392.21it/s]Loading weights:  33%|███▎      | 235/723 [00:00<00:01, 424.22it/s]Loading weights:  38%|███▊      | 278/723 [00:00<00:01, 415.11it/s]Loading weights:  45%|████▌     | 327/723 [00:00<00:00, 436.91it/s]Loading weights:  51%|█████▏    | 371/723 [00:00<00:00, 429.76it/s]Loading weights:  58%|█████▊    | 416/723 [00:01<00:00, 431.44it/s]Loading weights:  88%|████████▊ | 636/723 [00:01<00:00, 954.64it/s]Loading weights: 100%|██████████| 723/723 [00:01<00:00, 602.30it/s]
+Traceback (most recent call last):
+  File "/home/marimo/CS6013/23B1225/evaluation/embed_tiers.py", line 207, in main
+    Wp.copy_(Wn)
+RuntimeError: a leaf Variable that requires grad is being used in an in-place operation.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/marimo/CS6013/23B1225/evaluation/embed_tiers.py", line 245, in <module>
+    main()
+  File "/home/marimo/CS6013/23B1225/evaluation/embed_tiers.py", line 213, in main
+    Wp.copy_(W0)
+RuntimeError: a leaf Variable that requires grad is being used in an in-place operation.
+Loading weights:   0%|          | 0/723 [00:00<?, ?it/s]Loading weights:   0%|          | 1/723 [00:00<01:17,  9.37it/s]Loading weights:   6%|▋         | 46/723 [00:00<00:02, 256.51it/s]Loading weights:  13%|█▎        | 93/723 [00:00<00:01, 346.90it/s]Loading weights:  20%|█▉        | 142/723 [00:00<00:01, 396.01it/s]Loading weights:  26%|██▌       | 186/723 [00:00<00:01, 405.13it/s]Loading weights:  32%|███▏      | 234/723 [00:00<00:01, 421.86it/s]Loading weights:  39%|███▊      | 279/723 [00:00<00:01, 425.30it/s]Loading weights:  45%|████▌     | 327/723 [00:00<00:00, 440.94it/s]Loading weights:  51%|█████▏    | 372/723 [00:00<00:00, 431.84it/s]Loading weights:  58%|█████▊    | 417/723 [00:01<00:00, 432.23it/s]Loading weights:  89%|████████▉ | 644/723 [00:01<00:00, 973.95it/s]Loading weights: 100%|██████████| 723/723 [00:01<00:00, 610.48it/s]
+Traceback (most recent call last):
+  File "/home/marimo/CS6013/23B1225/evaluation/embed_tiers.py", line 207, in main
+    Wp.copy_(Wn)
+RuntimeError: a leaf Variable that requires grad is being used in an in-place operation.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/marimo/CS6013/23B1225/evaluation/embed_tiers.py", line 245, in <module>
+    main()
+  File "/home/marimo/CS6013/23B1225/evaluation/embed_tiers.py", line 213, in main
+    Wp.copy_(W0)
+RuntimeError: a leaf Variable that requires grad is being used in an in-place operation.
