@@ -174,6 +174,9 @@ def main() -> None:
     ap.add_argument("--device", default="cuda")
     a = ap.parse_args()
 
+    # Everything here is inference; in-place edits of the head (a leaf parameter
+    # that requires grad) are refused under autograd - that was the E6 crash.
+    torch.set_grad_enabled(False)
     rtn_qdq = load_rtn_qdq(Path(a.code).resolve())
     out = Path(a.out)
     res = {"meta": {}, "layouts": {}}

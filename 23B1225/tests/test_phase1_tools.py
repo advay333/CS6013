@@ -227,6 +227,35 @@ def test_rd_runner(ck: Path):
           f"summary ranks codes at 3.0 bpw ({[c for c, _ in ranked]})")
 
 
+def test_embed_main(ck: Path, d: Path):
+    """The whole E6 tool on the tiny model (the MoLab crash was in main's in-place head edit)."""
+    model = P.load_model(str(ck), "cpu")
+    prep = tiny_prep(seed=1)
+    cache = P.base_pass(model, prep, "cpu", k=16)
+    cache["seqs"] = prep
+    torch.save(cache, d / "cache6.pt")
+    W0 = model.lm_head.weight.detach().clone()
+    V = W0.shape[0]
+    (d / "keep.json").write_text(json.dumps({"ids": list(range(0, V, 2))}))
+    out = d / "e6.json"
+    orig = E6.token_counts
+    E6.token_counts = lambda tok, res: Counter({i: V - i for i in range(V)})   # no tokenizer in tiny ck
+    try:
+        sys.argv = ["embed_tiers", "--model", str(ck), "--cache", str(d / "cache6.pt"),
+                    "--code", str(ROOT / "Final/Compression_20/Submission01"), "--keep_ids", str(d / "keep.json"),
+                    "--rank_from", "unused", "--traces", "0", "--device", "cpu", "--out", str(out),
+                    "--only", "none,current,tier_0k_hi4_lo1,lrfill_r32,lr_r128_res2"]
+        E6.main()
+    finally:
+        E6.token_counts = orig
+        torch.set_grad_enabled(True)
+    r = json.loads(out.read_text())["layouts"]
+    check(set(r) == {"none", "current", "tier_0k_hi4_lo1", "lrfill_r32", "lr_r128_res2"},
+          f"E6 main ran {len(r)} layouts on the tiny model")
+    check(r["none"]["summary"]["kl"] < 1e-6 < r["current"]["summary"]["kl"],
+          f"bf16 head KL ~0 ({r['none']['summary']['kl']:.2e}); current layout > 0")
+
+
 def test_all():
     test_think_budget()
     test_embed_tiers()
@@ -234,6 +263,7 @@ def test_all():
     with tempfile.TemporaryDirectory() as d:
         d = Path(d)
         ck = build_tiny_checkpoint(d / "tiny", seed=0)
+        test_embed_main(ck, d)
         test_fisher_tool(ck, d)
         test_rd_runner(ck)
 

@@ -2505,3 +2505,90 @@ output (MoLab disk was wiped; `results/fin_e4*.json` lost; adapter on HF
     sessions, merge, serve, generate). Self-SFT on shortest-correct traces is safe at
     this strength and nudges length down; whether it helps needs a real screen
     (hmmt_eval x 2 at 16K cap, P0.4) and probably a stronger setting.
+
+### 2026-11-08 — Phase 1 batch (notebooks/final_p1_batch_molab.py): E8, E5, E7, E3
+
+Stages on HF `advay333/23B1225-cs6013-traces` `final_p1/<stage>/` (reports also in
+`results/fin_e*`). E6 crashed (in-place edit of the head under autograd; fixed with
+`torch.set_grad_enabled(False)` + a tiny-model test of `embed_tiers.main`), to rerun.
+
+**E8 thinking budget** (`results/fin_e8_think_budget.md`; base, P0.2 samples 0-3 = 612,
+cut at C thinking tokens + Qwen's budget phrase + `</think>`, continuation <= 4K tokens;
+110 min). Original 32K: acc 0.479, truncation 0.492.
+
+  | cap | acc | delta vs 32K [95% CI] | better/worse problems | forced | acc forced |
+  |---|---|---|---|---|---|
+  | 4K | 0.188 | -0.291 [-0.346, -0.237] | 0/75 | 1.00 | 0.184 |
+  | 8K | 0.304 | -0.175 [-0.219, -0.132] | 3/60 | 0.94 | 0.262 |
+  | 12K | 0.382 | -0.096 [-0.132, -0.064] | 5/42 | 0.88 | 0.302 |
+  | 16K | 0.453 | -0.026 [-0.056, +0.002] | 15/22 | 0.80 | 0.325 |
+  | 24K | **0.556** | **+0.077 [+0.051, +0.106]** | **35/3** | 0.64 | 0.326 |
+
+  * Forcing an answer at 24K BEATS letting base run to 32K by 7.7 points (35 problems
+    better, 3 worse): a sample still thinking at 24K is usually going to be truncated at
+    32K (score 0), while a forced answer from its 24K of reasoning is right ~1/3 of the
+    time. 16K costs only 2.6 points (CI touches 0); below 12K accuracy collapses.
+  * Natural finishes stay ~96-100% correct at every cap; forced-answer parse rate is
+    only 0.24-0.59 (forced answers often do not box an answer).
+  * Caveat: the continuation's presence_penalty sees only its own tokens.
+  * Reading: the M-A target is "stop by ~16-24K and answer", not "think 4-8K". A model
+    that does that at 32K decoding would gain ~+8 points over base on HMMT.
+
+**E5 W08 S02 20% on hmmt_eval x 2 seeds, paired with base seeds 42-43** (91 min;
+`results/fin_e5_w08s02_vs_base.md`, `fin_e5_w08s02_hmmt.md`).
+
+  | model | acc | parse | acc given parsed | trunc | mean tok |
+  |---|---|---|---|---|---|
+  | base | 0.477 | 0.559 | 0.854 | 0.487 | 25,866 |
+  | W08 S02 | 0.395 | 0.435 | 0.910 | 0.582 | 27,100 |
+
+  * delta -0.082 [-0.134, -0.029], p 0.003, 12/32 problems better/worse; loss split
+    **termination +0.113, reasoning -0.031** (the compressed model is no worse at
+    reasoning once it finishes); longer on 78 problems, shorter on 24 (p < 0.001).
+  * Midterm-50: seed 42 = 34, seeds 42-43 mean 35.0 (P0.6, 8 seeds: 36.25). Holdout 0.257.
+  * Reading: on HMMT ALL of the 20% model's loss is termination (on the AIME-heavy dev
+    set it was 0.059 + 0.006). Termination methods (M-A) come first; better codes (M-B)
+    matter through what they do to termination.
+
+**E7 bit allocation** (6 min; `results/fin_e7_fisher_alloc.md`). RTN g128 on 200 decoder
+linear tensors, embedding bf16, all at a20_sweep's own bytes (1.483 GiB); 24 proxy
+traces; Fisher from 32 x 4K-token traces disjoint from the scored ones.
+
+  | allocation | KL | kl_last256 | better than sweep (traces) |
+  |---|---|---|---|
+  | sweep_band (ours) | 0.0873 | 0.0588 | - |
+  | fisher_band b34 / b234 | 0.0918 / 0.0874 | 0.0600 / 0.0594 | 0 / 10 of 24 |
+  | fisher_tensor b34 / b234 | 0.0793 / 0.0793 | 0.0579 / 0.0499 | 24 / 24 |
+  | fisher_tile b34 / b234 | **0.0700 / 0.0674** | **0.0439 / 0.0402** | 24 / 24 |
+  | flat int3 (cheaper) | 0.3225 | 0.1964 | 0 |
+
+  * At band granularity Fisher = our KL sweep (the signal is as good, not better); the gain
+    is GRANULARITY: per-tensor -9%, per-256-row tile -20% KL (-23% with int2 allowed),
+    kl_last256 -25 to -32%, every trace better. Fisher-predicted loss orders the
+    allocations as the measured KL does (except band b34).
+  * Caveat: RTN, not GPTQ; GPTQ narrows gaps. Tile-level bits need a codec (affine_int
+    with per-row-range bits) - M-B8.
+
+**E3 rate-distortion** (11 min; `results/fin_e3_rate_distortion.md`). 16 tensors (GDN
+qkv/out, MLP gate/down at layers 4/16/28; attention q/o at 3/27), Hessians from 130K
+tokens of base HMMT traces, GPTQ feedback for every code, all side bits counted.
+Error ratios vs our code (GPTQ uniform, entropy-coded) at 3.0 / 3.5 bpw, entropy-coded:
+
+  | family | best code | its error vs ours at 3.0 bpw | at 3.5 bpw |
+  |---|---|---|---|
+  | GDN in_proj_qkv | had_ecsq | 0.69x | 0.71x |
+  | GDN out_proj | had_ecsq | 0.30x | 0.30x |
+  | mlp.gate_proj | had_ecsq | 0.70x | 0.72x |
+  | mlp.down_proj | had_ecsq | 0.55x | 0.56x |
+  | attn q_proj | had_ecsq | 0.66x | 0.68x |
+  | attn o_proj | had_ecsq | 0.43x | 0.43x |
+
+  * Winner everywhere at entropy-coded rates: **Hadamard rotation + entropy-coded
+    scalar quantisation with a per-row step (had_ecsq)**. Rate-aware rounding adds ~4%
+    (had_ecsq_rd). Rotation alone helps GPTQ int 1.0-2.5x, most on the tensors fed by
+    outlier channels (out_proj, down_proj, o_proj); ECSQ alone helps the others.
+  * VQ (2-8 dims, residual VQ) wins only at FIXED-length rates; once entropy coding is
+    counted, scalar ECSQ beats it by 1.3-1.4x. Trellis (QTIP) is not worth building.
+  * Reading: build M-B2 (rotation) + M-B1 (ECSQ per-row step, rate-aware rounding) on
+    our rANS back end. Roughly 0.4-0.5 bpw saved at equal error. Still to confirm with
+    whole-model proxy builds (tensor-local error is not KL).
