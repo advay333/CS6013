@@ -2592,3 +2592,64 @@ Error ratios vs our code (GPTQ uniform, entropy-coded) at 3.0 / 3.5 bpw, entropy
   * Reading: build M-B2 (rotation) + M-B1 (ECSQ per-row step, rate-aware rounding) on
     our rANS back end. Roughly 0.4-0.5 bpw saved at equal error. Still to confirm with
     whole-model proxy builds (tensor-local error is not KL).
+
+### 2026-11-09 — E6 embedding layouts (rerun after the autograd fix)
+
+`results/fin_e6_embedding.md` (HF `final_p1/e6_embedding/`). Head-only change, rest bf16,
+24 HMMT proxy traces; "pts" = percentage points of the graders' 8.0585 GiB. fla kernels
+were active in this session (the fla-core fix works).
+
+  | layout | MiB | pts vs current | KL | kl_last256 | lq(</think>) |
+  |---|---|---|---|---|---|
+  | current (62,334 rows int4 g64 + fill) | 82.3 | 0 | 0.00466 | 0.00216 | -1.045 |
+  | lrfill_r32 / r128 | 88.5 / 106.0 | +0.08 / +0.29 | 0.00470 / 0.00444 | 0.00215 | -1.046 |
+  | tier_62k_hi4_lo1 | 146.6 | +0.78 | 0.00456 | 0.00215 | -1.046 |
+  | tier_62k_hi6_lo1 | 185.2 | +1.25 | **0.00094** | 0.00017 | -0.939 |
+  | tier_62k_hi8_lo1 | 223.9 | +1.72 | 0.00070 | 0.00007 | -0.921 |
+  | tier_17k_hi8_lo2 | 194.6 | +1.36 | 0.00037 | 0.00039 | -0.866 |
+  | tier_25k_hi8_lo2 | 209.9 | +1.55 | 0.00023 | 0.00027 | -0.841 |
+  | drop_17k / 25k / 50k | 22-66 | -0.73 to -0.20 | 0.031 / 0.017 / 0.010 | 0.084 / 0.085 / 0.076 | -2.0 to -2.4 |
+  | any tier with N < 62K and lo = 1 | | | | 0.068-0.079 | -2.2 to -2.4 |
+  | lr_r128/256_res1 (every row's residual at 1 bit) | | | 6.2-6.8 | | broken |
+
+  * The dropped rows are not where the head's error is: filling them with a rank-32/128
+    approximation (lrfill) or storing them at 1-2 bits (tier_62k_hi4_lo1/lo2) leaves KL
+    unchanged. The error is the int4 of the KEPT rows: int6 cuts head KL 5x
+    (0.0047 -> 0.0009), int8 6.7x. Inferred, not measured: "keep 62K at int6 + fill" costs
+    ~+0.47 pts (62,334 x 2560 x 2 bits) for ~0.0009 KL.
+  * The head is a large share of W08 S02's total proxy KL (0.0047 head-only vs 0.0129
+    whole model on the old dev set; different trace sets, so only indicative).
+  * Shrinking the kept set below 62K wrecks the END of traces (kl_last256 0.0002 -> ~0.08,
+    lq(</think>) -1.0 -> -2.2) whether the rest is dropped or at 1 bit; at 2 bits it is fine.
+    Suspected cause (not checked): the ranking counts tokens in trace TEXT, so tokens that
+    never appear there (e.g. <|im_end|>, count 0) rank last in the keep set and fall out of
+    the top N. Any smaller top tier must pin special / end-of-answer tokens.
+  * Full low rank + 1-bit residual of every row is broken (common rows at 1 bit).
+  * Reading (M-C1): raise the kept rows to int6 (or tiers 17-25K at int8 + rest int2 if
+    the bytes are there); price against what the same bytes buy in the decoder (E7/E3).
+
+### 2026-11-09 — E2 design: which tokens does base hesitate with? (local, CPU)
+
+400 random P0.2 base samples (169 correct, 209 truncated, 22 wrong-but-finished;
+10.3M tokens), Qwen3.5 tokenizer. Occurrences per 10K completion tokens:
+
+  | token (id) | correct | truncated | wrong, finished |
+  |---|---|---|---|
+  | "Wait" (13784) | 18.1 | 24.7 | 18.3 |
+  | " Wait" (13428) | 6.3 | 14.3 | 10.9 |
+  | " wait" (3655) | 1.0 | 1.6 | 1.1 |
+  | "Actually" (50821) / " Actually" (32645) | 2.1 / 0.5 | 3.8 / 1.5 | 3.3 / 0.8 |
+  | "Maybe" (20734) | 1.7 | 3.6 | 7.2 |
+  | "But" (3850) | 3.8 | 6.8 | 7.2 |
+  | "Let" (9764) | 21.7 | 22.2 | 20.5 |
+  | "Hmm", " Hmm", "Alternatively", "Hold", "Oh" | ~0 | ~0 | ~0 |
+
+  * The wait family is 1.6x denser in truncated samples; "Wait" opens 798 paragraphs
+    (after "\n\n"), second only to "Let" (2,327). "Hmm" / "Alternatively" - the usual
+    targets in the literature - are essentially unused by this model.
+  * "But" is denser in failures too but is ordinary prose; not penalised.
+  * E2 configs chosen from this: wait set -2 / -5, wait set + Actually + Maybe -3, and
+    +3 on </think> (E8: stopping earlier is the lever). Notebook
+    `notebooks/final_e2_hesitation_molab.py`; mechanism tool `tools/head_bias.py`
+    (tests/test_head_bias.py: untied build reproduces the tied logits exactly; a row edit
+    shifts only that token's logit by b (h.u)).

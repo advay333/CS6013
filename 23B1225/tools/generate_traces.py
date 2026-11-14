@@ -127,7 +127,9 @@ def skip_record(ex, k: int, exc: Exception) -> dict:
 
 def generate(examples, client, grader, cfg: dict, *, model: str, samples: int,
              max_new_tokens: int, concurrency: int, partial: Path,
-             timeout: float = 7200.0) -> list[dict]:
+             timeout: float = 7200.0, logit_bias: dict | None = None) -> list[dict]:
+    """logit_bias (E2 only, NOT the graders' request): {token id: additive bias},
+    sent as the OpenAI `logit_bias` parameter. None = the graders' request exactly."""
     """examples: [(qid, problem, gold, meta)]. Returns every record, old and new."""
     done = read_partial(partial)
     jobs = [(ex, k) for ex in examples for k in range(samples) if (ex[0], k) not in done]
@@ -142,7 +144,8 @@ def generate(examples, client, grader, cfg: dict, *, model: str, samples: int,
         prompt = grader.build_math_prompt(problem, cfg["math_instruction"])
         t0 = time.time()
         resp = client.chat.completions.create(
-            **request_kwargs(cfg, model, prompt, GRADER_SEED + k, max_new_tokens), timeout=timeout)
+            **request_kwargs(cfg, model, prompt, GRADER_SEED + k, max_new_tokens),
+            **({"logit_bias": logit_bias} if logit_bias else {}), timeout=timeout)
         choice = resp.choices[0]
         usage = getattr(resp, "usage", None)
         return {
@@ -259,6 +262,7 @@ def summarise(records: list[dict], dataset: str, cfg: dict, args, n_problems: in
         "mean_completion_tokens": sum(r["completion_tokens"] for r in records) / n,
         "model": args.model,
         "max_new_tokens": args.max_new_tokens,
+        "logit_bias": getattr(args, "logit_bias", None),
         "sampling": {k: cfg.get(k) for k in ("temperature", "top_p", "top_k", "min_p",
                                               "presence_penalty", "repetition_penalty",
                                               "enable_thinking")},
@@ -282,6 +286,8 @@ def main() -> None:
     ap.add_argument("--tiers", default=None, help="pool files only: e.g. 1 or 1,2")
     ap.add_argument("--shard", default=None, help="i/n: this run's disjoint share of the problems")
     ap.add_argument("--label", default=None, help="model label recorded in the summary")
+    ap.add_argument("--logit_bias", default=None, type=json.loads,
+                    help='E2 only: JSON {"token id": bias}; NOT the graders\' request')
     args = ap.parse_args()
 
     from openai import OpenAI
@@ -304,7 +310,7 @@ def main() -> None:
     partial = out.with_suffix(".partial.jsonl")
     records = generate(examples, client, grader, cfg, model=args.model, samples=args.samples,
                        max_new_tokens=args.max_new_tokens, concurrency=args.concurrency,
-                       partial=partial)
+                       partial=partial, logit_bias=args.logit_bias)
     summary = summarise(records, args.dataset, cfg, args, len(examples))
     out.parent.mkdir(parents=True, exist_ok=True)
     # Compact: 1000+ completions of up to 32K tokens make an indented file
