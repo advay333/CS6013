@@ -1,0 +1,131 @@
+{
+ "files": {
+  "base": [
+   "results/fint_base_hmmt.json"
+  ],
+  "base_req_hes_m3": [
+   "results/fint_e2_hes_m3.json"
+  ],
+  "base_hes_m3": [
+   "results/fint_a3_base_hes_m3.json"
+  ]
+ },
+ "sizes": {},
+ "ref": "base",
+ "samples": "0,1",
+ "metrics": {
+  "base": {
+   "records": 306,
+   "problems": 153,
+   "samples_per_problem": 2.0,
+   "accuracy": 0.477124183006536,
+   "parse_rate": 0.5588235294117647,
+   "accuracy_given_parsed": 0.8538011695906432,
+   "truncation_rate": 0.4869281045751634,
+   "mean_tokens": 25865.813725490196,
+   "median_tokens": 31571.5,
+   "pass_at_k_any": 0.5751633986928104,
+   "accuracy_by_source": {
+    "hmmt_feb_2023": 0.5666666666666667,
+    "hmmt_feb_2024": 0.36666666666666664,
+    "hmmt_feb_2025": 0.5,
+    "hmmt_feb_2026": 0.4393939393939394,
+    "hmmt_nov_2025": 0.5166666666666667
+   },
+   "ci95": [
+    0.40522875816993464,
+    0.5490196078431373
+   ],
+   "per10k_Wait": 34.83918195705614
+  },
+  "base_req_hes_m3": {
+   "records": 306,
+   "problems": 153,
+   "samples_per_problem": 2.0,
+   "accuracy": 0.5359477124183006,
+   "parse_rate": 0.673202614379085,
+   "accuracy_given_parsed": 0.7961165048543689,
+   "truncation_rate": 0.34967320261437906,
+   "mean_tokens": 23400.813725490196,
+   "median_tokens": 25060.5,
+   "pass_at_k_any": 0.6143790849673203,
+   "accuracy_by_source": {
+    "hmmt_feb_2023": 0.5166666666666667,
+    "hmmt_feb_2024": 0.4166666666666667,
+    "hmmt_feb_2025": 0.6666666666666666,
+    "hmmt_feb_2026": 0.48484848484848486,
+    "hmmt_nov_2025": 0.6
+   },
+   "ci95": [
+    0.46405228758169936,
+    0.6078431372549019
+   ],
+   "per10k_Wait": 3.080726341983806
+  },
+  "base_hes_m3": {
+   "records": 306,
+   "problems": 153,
+   "samples_per_problem": 2.0,
+   "accuracy": 0.5424836601307189,
+   "parse_rate": 0.6797385620915033,
+   "accuracy_given_parsed": 0.7980769230769231,
+   "truncation_rate": 0.369281045751634,
+   "mean_tokens": 23506.218954248365,
+   "median_tokens": 25464.0,
+   "pass_at_k_any": 0.6209150326797386,
+   "accuracy_by_source": {
+    "hmmt_feb_2023": 0.55,
+    "hmmt_feb_2024": 0.45,
+    "hmmt_feb_2025": 0.5833333333333334,
+    "hmmt_feb_2026": 0.5,
+    "hmmt_nov_2025": 0.6333333333333333
+   },
+   "ci95": [
+    0.47058823529411764,
+    0.6143790849673203
+   ],
+   "per10k_Wait": 3.0974976306506568
+  }
+ },
+ "paired": {
+  "base_req_hes_m3": {
+   "common_problems": 153,
+   "delta_accuracy": 0.058823529411764705,
+   "delta_ci95": [
+    0.006535947712418301,
+    0.1111111111111111
+   ],
+   "p_sign_flip": 0.0367963203679632,
+   "problems_better": 29,
+   "problems_worse": 17,
+   "loss_termination": -0.09105907735262392,
+   "loss_reasoning": 0.03223554794085918,
+   "delta_parse_rate": 0.1143790849673203,
+   "delta_truncation": -0.13725490196078433,
+   "length_longer": 25,
+   "length_shorter": 93,
+   "length_median_delta": -1702.5,
+   "p_length_sign": 2.1273555960954932e-10
+  },
+  "base_hes_m3": {
+   "common_problems": 153,
+   "delta_accuracy": 0.06535947712418301,
+   "delta_ci95": [
+    0.02287581699346405,
+    0.1111111111111111
+   ],
+   "p_sign_flip": 0.007699230076992301,
+   "problems_better": 25,
+   "problems_worse": 10,
+   "loss_termination": -0.09649949723479137,
+   "loss_reasoning": 0.03114002011060829,
+   "delta_parse_rate": 0.12091503267973858,
+   "delta_truncation": -0.11764705882352938,
+   "length_longer": 18,
+   "length_shorter": 100,
+   "length_median_delta": -1550.0,
+   "p_length_sign": 5.7250612446912814e-15
+  }
+ },
+ "plots": []
+}
