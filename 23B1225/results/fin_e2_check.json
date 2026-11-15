@@ -1,0 +1,15 @@
+{
+ "plain_head": "Thinking Process:\n\n1.  **Analyze the Request:** The user is asking whether the number 91 is prime. They want a brief answer (\"Think briefly\").\n\n2.  **Determine Primality of 91:**\n    *   Definition of",
+ "forced_tokens": [
+  "Wait",
+  "Wait",
+  "Wait",
+  "Wait",
+  "Wait",
+  "Wait",
+  "Wait",
+  "Wait"
+ ],
+ "forced_ok": true,
+ "banned_has_wait": false
+}

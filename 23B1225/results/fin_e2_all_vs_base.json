@@ -1,0 +1,223 @@
+{
+ "files": {
+  "base": [
+   "results/fint_base_hmmt.json"
+  ],
+  "wait_m2": [
+   "results/fint_e2_wait_m2.json"
+  ],
+  "end_p3": [
+   "results/fint_e2_end_p3.json"
+  ],
+  "wait_m5": [
+   "results/fint_e2_wait_m5.json"
+  ],
+  "hes_m3": [
+   "results/fint_e2_hes_m3.json"
+  ]
+ },
+ "sizes": {},
+ "ref": "base",
+ "samples": "0,1",
+ "metrics": {
+  "base": {
+   "records": 306,
+   "problems": 153,
+   "samples_per_problem": 2.0,
+   "accuracy": 0.477124183006536,
+   "parse_rate": 0.5588235294117647,
+   "accuracy_given_parsed": 0.8538011695906432,
+   "truncation_rate": 0.4869281045751634,
+   "mean_tokens": 25865.813725490196,
+   "median_tokens": 31571.5,
+   "pass_at_k_any": 0.5751633986928104,
+   "accuracy_by_source": {
+    "hmmt_feb_2023": 0.5666666666666667,
+    "hmmt_feb_2024": 0.36666666666666664,
+    "hmmt_feb_2025": 0.5,
+    "hmmt_feb_2026": 0.4393939393939394,
+    "hmmt_nov_2025": 0.5166666666666667
+   },
+   "ci95": [
+    0.40522875816993464,
+    0.5490196078431373
+   ],
+   "per10k_Wait": 34.83918195705614
+  },
+  "wait_m2": {
+   "records": 306,
+   "problems": 153,
+   "samples_per_problem": 2.0,
+   "accuracy": 0.5228758169934641,
+   "parse_rate": 0.6666666666666666,
+   "accuracy_given_parsed": 0.7843137254901961,
+   "truncation_rate": 0.3562091503267974,
+   "mean_tokens": 23741.660130718956,
+   "median_tokens": 26352.5,
+   "pass_at_k_any": 0.6143790849673203,
+   "accuracy_by_source": {
+    "hmmt_feb_2023": 0.5666666666666667,
+    "hmmt_feb_2024": 0.43333333333333335,
+    "hmmt_feb_2025": 0.5666666666666667,
+    "hmmt_feb_2026": 0.4696969696969697,
+    "hmmt_nov_2025": 0.5833333333333334
+   },
+   "ci95": [
+    0.45098039215686275,
+    0.5915032679738562
+   ],
+   "per10k_Wait": 6.7364556497857935
+  },
+  "end_p3": {
+   "records": 306,
+   "problems": 153,
+   "samples_per_problem": 2.0,
+   "accuracy": 0.4477124183006536,
+   "parse_rate": 0.5490196078431373,
+   "accuracy_given_parsed": 0.8154761904761905,
+   "truncation_rate": 0.5032679738562091,
+   "mean_tokens": 25746.143790849674,
+   "median_tokens": 32000.0,
+   "pass_at_k_any": 0.5294117647058824,
+   "accuracy_by_source": {
+    "hmmt_feb_2023": 0.5,
+    "hmmt_feb_2024": 0.36666666666666664,
+    "hmmt_feb_2025": 0.43333333333333335,
+    "hmmt_feb_2026": 0.4090909090909091,
+    "hmmt_nov_2025": 0.5333333333333333
+   },
+   "ci95": [
+    0.3758169934640523,
+    0.5196078431372549
+   ],
+   "per10k_Wait": 33.02861523776643
+  },
+  "wait_m5": {
+   "records": 306,
+   "problems": 153,
+   "samples_per_problem": 2.0,
+   "accuracy": 0.5294117647058824,
+   "parse_rate": 0.6797385620915033,
+   "accuracy_given_parsed": 0.7788461538461539,
+   "truncation_rate": 0.34967320261437906,
+   "mean_tokens": 23361.86274509804,
+   "median_tokens": 24836.0,
+   "pass_at_k_any": 0.6209150326797386,
+   "accuracy_by_source": {
+    "hmmt_feb_2023": 0.55,
+    "hmmt_feb_2024": 0.43333333333333335,
+    "hmmt_feb_2025": 0.6333333333333333,
+    "hmmt_feb_2026": 0.4696969696969697,
+    "hmmt_nov_2025": 0.5666666666666667
+   },
+   "ci95": [
+    0.45751633986928103,
+    0.5980392156862745
+   ],
+   "per10k_Wait": 0.6140950910161665
+  },
+  "hes_m3": {
+   "records": 306,
+   "problems": 153,
+   "samples_per_problem": 2.0,
+   "accuracy": 0.5359477124183006,
+   "parse_rate": 0.673202614379085,
+   "accuracy_given_parsed": 0.7961165048543689,
+   "truncation_rate": 0.34967320261437906,
+   "mean_tokens": 23400.813725490196,
+   "median_tokens": 25060.5,
+   "pass_at_k_any": 0.6143790849673203,
+   "accuracy_by_source": {
+    "hmmt_feb_2023": 0.5166666666666667,
+    "hmmt_feb_2024": 0.4166666666666667,
+    "hmmt_feb_2025": 0.6666666666666666,
+    "hmmt_feb_2026": 0.48484848484848486,
+    "hmmt_nov_2025": 0.6
+   },
+   "ci95": [
+    0.46405228758169936,
+    0.6078431372549019
+   ],
+   "per10k_Wait": 3.080726341983806
+  }
+ },
+ "paired": {
+  "wait_m2": {
+   "common_problems": 153,
+   "delta_accuracy": 0.0457516339869281,
+   "delta_ci95": [
+    -0.0032679738562091504,
+    0.09803921568627451
+   ],
+   "p_sign_flip": 0.100989901009899,
+   "problems_better": 28,
+   "problems_worse": 18,
+   "loss_termination": -0.08458285274894267,
+   "loss_reasoning": 0.03883121876201459,
+   "delta_parse_rate": 0.10784313725490191,
+   "delta_truncation": -0.130718954248366,
+   "length_longer": 28,
+   "length_shorter": 91,
+   "length_median_delta": -990.5,
+   "p_length_sign": 5.8019739897429865e-09
+  },
+  "end_p3": {
+   "common_problems": 153,
+   "delta_accuracy": -0.029411764705882353,
+   "delta_ci95": [
+    -0.08169934640522876,
+    0.02287581699346405
+   ],
+   "p_sign_flip": 0.32126787321267875,
+   "problems_better": 18,
+   "problems_worse": 23,
+   "loss_termination": 0.007994864612511643,
+   "loss_reasoning": 0.02141690009337066,
+   "delta_parse_rate": -0.009803921568627416,
+   "delta_truncation": 0.01633986928104575,
+   "length_longer": 52,
+   "length_shorter": 54,
+   "length_median_delta": 0.0,
+   "p_length_sign": 0.9226851594412759
+  },
+  "wait_m5": {
+   "common_problems": 153,
+   "delta_accuracy": 0.05228758169934641,
+   "delta_ci95": [
+    0.0032679738562091504,
+    0.10130718954248366
+   ],
+   "p_sign_flip": 0.043695630436956304,
+   "problems_better": 29,
+   "problems_worse": 14,
+   "loss_termination": -0.09417420814479639,
+   "loss_reasoning": 0.041886626445449944,
+   "delta_parse_rate": 0.12091503267973858,
+   "delta_truncation": -0.13725490196078433,
+   "length_longer": 23,
+   "length_shorter": 96,
+   "length_median_delta": -1307.0,
+   "p_length_sign": 8.53534417884671e-12
+  },
+  "hes_m3": {
+   "common_problems": 153,
+   "delta_accuracy": 0.058823529411764705,
+   "delta_ci95": [
+    0.006535947712418301,
+    0.1111111111111111
+   ],
+   "p_sign_flip": 0.0367963203679632,
+   "problems_better": 29,
+   "problems_worse": 17,
+   "loss_termination": -0.09105907735262392,
+   "loss_reasoning": 0.03223554794085918,
+   "delta_parse_rate": 0.1143790849673203,
+   "delta_truncation": -0.13725490196078433,
+   "length_longer": 25,
+   "length_shorter": 93,
+   "length_median_delta": -1702.5,
+   "p_length_sign": 2.1273555960954932e-10
+  }
+ },
+ "plots": []
+}
