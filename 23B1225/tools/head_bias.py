@@ -134,6 +134,8 @@ def build(src: Path, out: Path, bias: dict[int, float], u: torch.Tensor | None, 
     head = head.to(E.dtype)
     cfg = json.loads((src / "config.json").read_text(encoding="utf-8"))
     if mode == "untied":
+        if "lm_head.weight" in wm:          # a second copy would make the loaded head ambiguous
+            raise ValueError("source already stores lm_head.weight; untie it by hand")
         save_file({"lm_head.weight": head.contiguous()}, str(out / "lm_head.safetensors"),
                   metadata={"format": "pt"})
         wm = {**wm, "lm_head.weight": "lm_head.safetensors"}

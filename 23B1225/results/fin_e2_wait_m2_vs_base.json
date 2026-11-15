@@ -1,0 +1,85 @@
+{
+ "files": {
+  "base": [
+   "results/fint_base_hmmt.json"
+  ],
+  "wait_m2": [
+   "results/fint_e2_wait_m2.json"
+  ]
+ },
+ "sizes": {},
+ "ref": "base",
+ "samples": "0,1",
+ "metrics": {
+  "base": {
+   "records": 306,
+   "problems": 153,
+   "samples_per_problem": 2.0,
+   "accuracy": 0.477124183006536,
+   "parse_rate": 0.5588235294117647,
+   "accuracy_given_parsed": 0.8538011695906432,
+   "truncation_rate": 0.4869281045751634,
+   "mean_tokens": 25865.813725490196,
+   "median_tokens": 31571.5,
+   "pass_at_k_any": 0.5751633986928104,
+   "accuracy_by_source": {
+    "hmmt_feb_2023": 0.5666666666666667,
+    "hmmt_feb_2024": 0.36666666666666664,
+    "hmmt_feb_2025": 0.5,
+    "hmmt_feb_2026": 0.4393939393939394,
+    "hmmt_nov_2025": 0.5166666666666667
+   },
+   "ci95": [
+    0.40522875816993464,
+    0.5490196078431373
+   ],
+   "per10k_Wait": 34.83918195705614
+  },
+  "wait_m2": {
+   "records": 306,
+   "problems": 153,
+   "samples_per_problem": 2.0,
+   "accuracy": 0.5228758169934641,
+   "parse_rate": 0.6666666666666666,
+   "accuracy_given_parsed": 0.7843137254901961,
+   "truncation_rate": 0.3562091503267974,
+   "mean_tokens": 23741.660130718956,
+   "median_tokens": 26352.5,
+   "pass_at_k_any": 0.6143790849673203,
+   "accuracy_by_source": {
+    "hmmt_feb_2023": 0.5666666666666667,
+    "hmmt_feb_2024": 0.43333333333333335,
+    "hmmt_feb_2025": 0.5666666666666667,
+    "hmmt_feb_2026": 0.4696969696969697,
+    "hmmt_nov_2025": 0.5833333333333334
+   },
+   "ci95": [
+    0.45098039215686275,
+    0.5915032679738562
+   ],
+   "per10k_Wait": 6.7364556497857935
+  }
+ },
+ "paired": {
+  "wait_m2": {
+   "common_problems": 153,
+   "delta_accuracy": 0.0457516339869281,
+   "delta_ci95": [
+    -0.0032679738562091504,
+    0.09803921568627451
+   ],
+   "p_sign_flip": 0.100989901009899,
+   "problems_better": 28,
+   "problems_worse": 18,
+   "loss_termination": -0.08458285274894267,
+   "loss_reasoning": 0.03883121876201459,
+   "delta_parse_rate": 0.10784313725490191,
+   "delta_truncation": -0.130718954248366,
+   "length_longer": 28,
+   "length_shorter": 91,
+   "length_median_delta": -990.5,
+   "p_length_sign": 5.8019739897429865e-09
+  }
+ },
+ "plots": []
+}

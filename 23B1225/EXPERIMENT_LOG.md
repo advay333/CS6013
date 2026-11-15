@@ -2653,3 +2653,49 @@ were active in this session (the fla-core fix works).
     `notebooks/final_e2_hesitation_molab.py`; mechanism tool `tools/head_bias.py`
     (tests/test_head_bias.py: untied build reproduces the tied logits exactly; a row edit
     shifts only that token's logit by b (h.u)).
+
+### 2026-11-15 — E2 hesitation / stop penalties on the base model (+ mechanism)
+
+`notebooks/final_e2_hesitation_molab.py`; HF `final_e2/<stage>/`; reports
+`results/fin_e2_*`. Base, hmmt_eval x seeds 42-43 at 32K, graders' request + a
+request-side logit_bias, paired with base's P0.2 samples 0-1. `e2_check`: +100 on "Wait"
+forces it, -100 removes it (the bias reaches vLLM 0.22's sampler).
+
+  | config | acc | delta [95% CI] | p | better/worse | trunc | acc|parsed | mean tok | Wait/10K | mid-50 (s42, s43) |
+  |---|---|---|---|---|---|---|---|---|---|
+  | base | 0.477 | - | - | - | 0.487 | 0.854 | 25,866 | 34.8 | (P0.2 8-seed mean 43.0) |
+  | wait_m2 (wait set -2) | 0.523 | +0.046 [-0.003, +0.098] | 0.101 | 28/18 | 0.356 | 0.784 | 23,742 | 6.7 | 44, 36 |
+  | wait_m5 (wait set -5) | 0.529 | +0.052 [+0.003, +0.101] | 0.044 | 29/14 | 0.350 | 0.779 | 23,362 | 0.6 | 46, 46 |
+  | hes_m3 (wait + Actually + Maybe, -3) | **0.536** | **+0.059 [+0.007, +0.111]** | 0.037 | 29/17 | 0.350 | 0.796 | 23,401 | 3.1 | 46, 44 |
+  | end_p3 (</think> +3) | 0.448 | -0.029 [-0.082, +0.023] | 0.321 | 18/23 | 0.503 | 0.815 | 25,746 | 33.0 | 36, 36 |
+
+  * All three hesitation penalties help, by a consistent +4.6 to +5.9 points: truncation
+    0.487 -> 0.35, ~2.4K fewer tokens, shorter on ~92 of 153 problems (p < 0.001). The
+    split: termination gain 0.085-0.094, reasoning cost 0.032-0.042 (acc|parsed 0.85 ->
+    0.78-0.80: the extra finishes are the harder problems). Holdout 0.47-0.50.
+  * Caveats: 2 seeds; best of 4 configs picked after the fact (p not corrected); the
+    consistency across the three wait configs is the stronger evidence. wait_m5's two
+    seeds both scoring 81/153 is a coincidence (28 problems differ in correctness; no
+    identical texts).
+  * +3 on </think> does nothing for length or truncation (and costs 2.9 n.s.): </think>
+    is inside base's top-20 at only 0.9% of positions, so a x20 boost rarely makes it
+    sampleable. Stopping is not "slightly below threshold"; removing the urge to re-check
+    works, pushing the stop token does not.
+  * Mechanism (bias in the weights, tools/head_bias.py): u fitted on 189,486 hidden
+    states gives h.u = 0.999 +/- 0.029 (p05-p95 0.953-1.044), the same at positions
+    where each target token is a sampler candidate: a head-row edit b*u reproduces a
+    constant logit bias within ~+/-5%. The graders' vLLM 0.22 LOADS an untied Qwen3.5
+    (config tie_word_embeddings=false + a separate lm_head.weight). Greedy fidelity
+    (4 prompts x 256 tokens, MECH_BIAS = end_p3): untied+edit vs base+logit_bias agreed
+    fully on 3/4 (first divergence 207 on the 4th); BUT untied-without-edit vs base
+    also diverged (154, 25), with logprob gaps up to 0.11 before divergence - run-to-run
+    vLLM nondeterminism at greedy near-ties, so this test cannot resolve small effects,
+    and end_p3 barely acts within 256 tokens anyway. Tied editing moves the token's
+    INPUT embedding by 0.22-0.25 x its norm per unit bias (x0.7-1.25 at b = -3 / -5):
+    a large change to how "Wait" is read, so untied is the clean way.
+  * Reading: a hesitation penalty is worth ~+5 points on BASE at the graders' decoding.
+    For our compressed models (whose loss is all termination, E5) it may be worth more.
+    Next: apply hes_m3 / wait_m5 THROUGH THE WEIGHTS (untied head edit) to base and to
+    W08 S02 under the plain graders' request - the shippable form - and get the TA
+    answer (MIDTERM.md section 7 Q4) before relying on it.
+

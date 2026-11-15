@@ -14,6 +14,7 @@ Checks:
 
 from __future__ import annotations
 
+import shutil
 import sys
 import tempfile
 from pathlib import Path
@@ -85,6 +86,19 @@ def test_all():
         e3 = P.text_model(m3).embed_tokens.weight[v].float()
         check((e3 - e0 - b * uu).abs().max() < 0.02 * (b * uu).abs().max() + 1e-3,
               "tied build: the input embedding row moves by b u (the side effect)")
+
+        # A SHARDED source with an index (the real base and restored models).
+        m0.save_pretrained(d / "sharded", max_shard_size="200KB")
+        for f in ck.iterdir():
+            if f.suffix != ".safetensors" and not (d / "sharded" / f.name).exists():
+                shutil.copy2(f, d / "sharded" / f.name)
+        check((d / "sharded" / "model.safetensors.index.json").exists(), "sharded fixture has an index")
+        HB.build(d / "sharded", d / "sharded_b", {v: b}, uu, "untied")
+        L4, h4, _ = logits_and_hidden(d / "sharded_b", ids)
+        L5, _, _ = logits_and_hidden(d / "sharded", ids)
+        check(torch.equal(L5, L0) and torch.equal(L4[:, others], L5[:, others])
+              and (L4[:, v] - L5[:, v] - b * (h4 @ uu.to(torch.bfloat16).float())).abs().max() < tol,
+              "sharded source: untied build shifts only token v, by b (h.u)")
 
         rep = HB.direction_report(h0, m0.lm_head.weight, uu, [v, 5])
         sh = rep["tokens"][str(v)]["candidate_share"]
