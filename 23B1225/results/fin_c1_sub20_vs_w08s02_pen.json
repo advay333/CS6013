@@ -1,0 +1,227 @@
+{
+ "files": {
+  "w08s02_pen": [
+   "results/fint_a3_w08s02_hes_m3.json"
+  ],
+  "base": [
+   "results/fint_base_hmmt.json"
+  ],
+  "w08s02": [
+   "results/fint_e5_w08s02_hmmt.json"
+  ],
+  "base_pen": [
+   "results/fint_a3_base_hes_m3.json"
+  ],
+  "sub20": [
+   "results/fint_c1_sub20.json"
+  ]
+ },
+ "sizes": {
+  "sub20": 0.1918,
+  "w08s02_pen": 0.192,
+  "w08s02": 0.192
+ },
+ "ref": "w08s02_pen",
+ "samples": "0,1",
+ "metrics": {
+  "w08s02_pen": {
+   "records": 306,
+   "problems": 153,
+   "samples_per_problem": 2.0,
+   "accuracy": 0.4934640522875817,
+   "parse_rate": 0.5686274509803921,
+   "accuracy_given_parsed": 0.867816091954023,
+   "truncation_rate": 0.4673202614379085,
+   "mean_tokens": 25220.99019607843,
+   "median_tokens": 29748.0,
+   "pass_at_k_any": 0.5686274509803921,
+   "accuracy_by_source": {
+    "hmmt_feb_2023": 0.5166666666666667,
+    "hmmt_feb_2024": 0.38333333333333336,
+    "hmmt_feb_2025": 0.4666666666666667,
+    "hmmt_feb_2026": 0.4696969696969697,
+    "hmmt_nov_2025": 0.6333333333333333
+   },
+   "ci95": [
+    0.4215686274509804,
+    0.5686274509803921
+   ],
+   "per10k_Wait": 3.1784397864472003
+  },
+  "base": {
+   "records": 306,
+   "problems": 153,
+   "samples_per_problem": 2.0,
+   "accuracy": 0.477124183006536,
+   "parse_rate": 0.5588235294117647,
+   "accuracy_given_parsed": 0.8538011695906432,
+   "truncation_rate": 0.4869281045751634,
+   "mean_tokens": 25865.813725490196,
+   "median_tokens": 31571.5,
+   "pass_at_k_any": 0.5751633986928104,
+   "accuracy_by_source": {
+    "hmmt_feb_2023": 0.5666666666666667,
+    "hmmt_feb_2024": 0.36666666666666664,
+    "hmmt_feb_2025": 0.5,
+    "hmmt_feb_2026": 0.4393939393939394,
+    "hmmt_nov_2025": 0.5166666666666667
+   },
+   "ci95": [
+    0.40522875816993464,
+    0.5490196078431373
+   ],
+   "per10k_Wait": 34.83918195705614
+  },
+  "w08s02": {
+   "records": 306,
+   "problems": 153,
+   "samples_per_problem": 2.0,
+   "accuracy": 0.3954248366013072,
+   "parse_rate": 0.434640522875817,
+   "accuracy_given_parsed": 0.9097744360902256,
+   "truncation_rate": 0.5816993464052288,
+   "mean_tokens": 27100.441176470587,
+   "median_tokens": 32000.0,
+   "pass_at_k_any": 0.46405228758169936,
+   "accuracy_by_source": {
+    "hmmt_feb_2023": 0.4166666666666667,
+    "hmmt_feb_2024": 0.2833333333333333,
+    "hmmt_feb_2025": 0.43333333333333335,
+    "hmmt_feb_2026": 0.3484848484848485,
+    "hmmt_nov_2025": 0.5
+   },
+   "ci95": [
+    0.3235294117647059,
+    0.4673202614379085
+   ],
+   "per10k_Wait": 36.771945564400646
+  },
+  "base_pen": {
+   "records": 306,
+   "problems": 153,
+   "samples_per_problem": 2.0,
+   "accuracy": 0.5424836601307189,
+   "parse_rate": 0.6797385620915033,
+   "accuracy_given_parsed": 0.7980769230769231,
+   "truncation_rate": 0.369281045751634,
+   "mean_tokens": 23506.218954248365,
+   "median_tokens": 25464.0,
+   "pass_at_k_any": 0.6209150326797386,
+   "accuracy_by_source": {
+    "hmmt_feb_2023": 0.55,
+    "hmmt_feb_2024": 0.45,
+    "hmmt_feb_2025": 0.5833333333333334,
+    "hmmt_feb_2026": 0.5,
+    "hmmt_nov_2025": 0.6333333333333333
+   },
+   "ci95": [
+    0.47058823529411764,
+    0.6143790849673203
+   ],
+   "per10k_Wait": 3.0974976306506568
+  },
+  "sub20": {
+   "records": 306,
+   "problems": 153,
+   "samples_per_problem": 2.0,
+   "accuracy": 0.47058823529411764,
+   "parse_rate": 0.5947712418300654,
+   "accuracy_given_parsed": 0.7912087912087912,
+   "truncation_rate": 0.45098039215686275,
+   "mean_tokens": 24942.787581699347,
+   "median_tokens": 29724.0,
+   "pass_at_k_any": 0.5686274509803921,
+   "accuracy_by_source": {
+    "hmmt_feb_2023": 0.4666666666666667,
+    "hmmt_feb_2024": 0.4166666666666667,
+    "hmmt_feb_2025": 0.4666666666666667,
+    "hmmt_feb_2026": 0.4696969696969697,
+    "hmmt_nov_2025": 0.5333333333333333
+   },
+   "ci95": [
+    0.39869281045751637,
+    0.5424836601307189
+   ],
+   "per10k_Wait": 3.0592887540152347
+  }
+ },
+ "paired": {
+  "base": {
+   "common_problems": 153,
+   "delta_accuracy": -0.016339869281045753,
+   "delta_ci95": [
+    -0.06535947712418301,
+    0.029411764705882353
+   ],
+   "p_sign_flip": 0.5903409659034097,
+   "problems_better": 21,
+   "problems_worse": 22,
+   "loss_termination": 0.008370599701869022,
+   "loss_reasoning": 0.007969269579176723,
+   "delta_parse_rate": -0.009803921568627416,
+   "delta_truncation": 0.019607843137254888,
+   "length_longer": 62,
+   "length_shorter": 50,
+   "length_median_delta": 0.0,
+   "p_length_sign": 0.29859285283284615
+  },
+  "w08s02": {
+   "common_problems": 153,
+   "delta_accuracy": -0.09803921568627451,
+   "delta_ci95": [
+    -0.14705882352941177,
+    -0.049019607843137254
+   ],
+   "p_sign_flip": 0.00019998000199980003,
+   "problems_better": 9,
+   "problems_worse": 34,
+   "loss_termination": 0.12189788195980143,
+   "loss_reasoning": -0.02385866627352696,
+   "delta_parse_rate": -0.13398692810457513,
+   "delta_truncation": 0.1143790849673203,
+   "length_longer": 81,
+   "length_shorter": 17,
+   "length_median_delta": 1094.0,
+   "p_length_sign": 3.6232467291175146e-11
+  },
+  "base_pen": {
+   "common_problems": 153,
+   "delta_accuracy": 0.049019607843137254,
+   "delta_ci95": [
+    -0.0032679738562091504,
+    0.10457516339869281
+   ],
+   "p_sign_flip": 0.09829017098290171,
+   "problems_better": 26,
+   "problems_worse": 17,
+   "loss_termination": -0.08867521367521372,
+   "loss_reasoning": 0.039655605832076384,
+   "delta_parse_rate": 0.11111111111111116,
+   "delta_truncation": -0.0980392156862745,
+   "length_longer": 32,
+   "length_shorter": 87,
+   "length_median_delta": -602.5,
+   "p_length_sign": 4.693404946065792e-07
+  },
+  "sub20": {
+   "common_problems": 153,
+   "delta_accuracy": -0.02287581699346405,
+   "delta_ci95": [
+    -0.07516339869281045,
+    0.029411764705882353
+   ],
+   "p_sign_flip": 0.458054194580542,
+   "problems_better": 17,
+   "problems_worse": 22,
+   "loss_termination": -0.020685197155785404,
+   "loss_reasoning": 0.04356101414924946,
+   "delta_parse_rate": 0.02614379084967322,
+   "delta_truncation": -0.01633986928104575,
+   "length_longer": 50,
+   "length_shorter": 65,
+   "length_median_delta": 0.0,
+   "p_length_sign": 0.19149593512028196
+  }
+ },
+ "plots": []
+}
