@@ -2754,3 +2754,68 @@ forces it, -100 removes it (the bias reaches vLLM 0.22's sampler).
   technique on CUDA (local GPU) passes the same checks. Notebook: compress/decompress in the
   submission's BARE uv venv (no fla), as W08 S02 was built; the artifact is uploaded right
   after compress and reused on rerun; calibration/alpha/tokens asserted equal to W08 S02's.
+
+### 2026-11-16 - Phase 2 step 2 result (B2): rot_ecsq vs W08 S02 at equal bytes, P1 proxy
+Notebook `notebooks/final_pb2_ecsq_molab.py` (marimo App format from now on), HF `final_b2/`;
+files pulled back to results/fin_b2_* and logs/fin_b2_*; artifact in the private train repo
+`b2_artifacts/ecsq_eq`. Same calibration (64 seq, 1.06M tokens), alpha, percdamp, blocksize
+as W08 S02; only the code of the 200 decoder linears differs (and no AWQ on them).
+* Size: 19.181% vs W08 S02 19.200% (text 1,659,669,270 vs 1,661,303,440 bytes; -1.6 MB).
+  Rate control: all 200 tensors hit target in 1 pass, bpw - target in [-0.008, +0.008]
+  (mean -0.004); no warnings, no exceptions; referee chose gptqv2 for 200/200 (v2 < rtn on
+  every tensor). Compress 19.5 min, decompress 3.34 min, proxy 1.1 min.
+* P1 proxy (32 traces, 697K tokens), paired per trace, ecsq - W08 S02 (+/- se):
+
+  | metric | W08 S02 | ecsq_eq | delta | ecsq better |
+  |---|---|---|---|---|
+  | kl | 0.01382 | 0.01041 | -0.00341 +/- 0.00023 | 32/32 |
+  | kl_last256 | 0.00751 | 0.00565 | -0.00186 +/- 0.00030 | 30/32 |
+  | nll | 0.40666 | 0.40312 | -0.00354 +/- 0.00041 | 30/32 |
+  | lq </think> | -1.1869 | -1.1134 | +0.074 +/- 0.081 (n.s.) | 20/32 |
+  | lq <\|im_end\|> | -0.1842 | -0.1470 | +0.037 +/- 0.010 | 24/32 |
+
+  Token-weighted: kl 0.01411 -> 0.01064 (-24.6%), nll gap to base 0.01565 -> 0.01183 (-24%),
+  top-1 agreement 0.9618 -> 0.9658.
+* Reading: at the same bytes the new code removes ~1/4 of the proxy KL, every trace improves,
+  and the end-of-trace KL (kl_last256, the P0.4 best predictor of HMMT) drops 25%. Smaller
+  than E3's 0.3-0.7x tensor error, as expected (E3 was vs plain GPTQ; W08 S02 has GPTQv2+AWQ).
+  Not yet an HMMT number. Open: (a) spend the gain as quality (ship at these bytes) or as
+  bytes (lower bpw for W08 S02's KL, then int6 head rows / per-tile bits); (b) HMMT eval.
+
+### 2026-11-16 - C1 build: submission-ready 20% = rot_ecsq + hesitation penalty, shipped by compress.py
+* Final/Compression_20/Submission01 DEFAULTS now build exactly what ships (no flags):
+  default_config.json = ecsq_eq_config.json (recipe a20_ecsq_eq, AWQ off = the B2 build), and
+  compress.py turns on `compression/head_penalty.json` (hes_m3: 13784, 13428, 3655, 50821,
+  32645, 20734 at -3; `--no_head_penalty` to switch off).
+* Pipeline step 6b (`compression/pipeline_helpers/head_penalty.py`): after validation, every
+  entry's DECODED weight is written into the live model (= what decompress restores), u is
+  fitted (ridge LS, H u = 1, as tools/head_bias.py) on completion positions of the pinned
+  calibration traces (24 traces, last 8192 tokens, ~195K positions; completion start = after the
+  last `<|im_start|>assistant\n`, checked on the real tokenizer), refused if h.u mean/std off
+  by > 0.1. Stored: `__head_penalty__::u` fp32 [2560] (10 KB, text bytes) + metadata block
+  "head_penalty" {key, tokens, bias, fit stats}.
+* Restorer step 4b: if the block exists, after the tie: lm_head = embedding (decoded) + b*u on
+  the penalised rows, config tie_word_embeddings=false (top + text_config); _verify_output
+  checks lm_head.weight is on disk, bf16, untied, and differs from the embedding at EXACTLY the
+  penalised rows. No block -> restores exactly as before. Mirrored to Compression_10 (its
+  defaults and compress.py unchanged: no penalty there yet).
+* tests/test_head_penalty_pipeline.py ALL PASS (tiny Qwen3.5, real pipeline + Restorer +
+  transformers): logits unchanged at every other token, shift at penalised ids = b*(h.u)
+  (max err 0.008 of 3.8), input embedding untouched, every other tensor identical, a fit with
+  h.u not ~constant refused before writing. test_rans / test_gptqv2_technique updated to the new
+  shipped defaults; pipeline_tiny, contracts, validation, grader_zeroing_compat,
+  size_check_matches_grader, codecs_roundtrip, rot_ecsq, head_bias, predict_budget ALL PASS.
+* tools/head_bias.py direction: `--u <.pt | artifact dir>` reports on a given u; candidacy now
+  measured against the input embedding (unedited rows).
+* Notebook `notebooks/final_pc1_sub20_molab.py` (marimo; HF final_c1/): c1_build = default
+  compress (artifact -> private c1_artifacts/sub20 at once), bytes vs B2 build = +10,240 (u),
+  offline decompress (untied head asserted), GATE h.u of the stored u on the P1 HMMT proxy
+  traces (|mean-1|, std < 0.1), proxy KL; c1_hmmt = graders' vLLM (gate: server up on the untied
+  single-file head), hmmt_eval x SAMPLES (2), paired vs W08 S02+pen, base, W08 S02, base+pen;
+  midterm-50 from hmmt_report.
+* Added after review: the penalty test also runs the SHIPPED path (TinyGPTQv2 + rot_ecsq recipe,
+  then the fit's whole-model forward right after the sequential pass) on CPU and CUDA, and the
+  graders' vision zeroing on a penalised artifact (u and the head intact) - ALL PASS. In the
+  notebook only the untied-head check and the h.u gate can stop c1_build (proxy KL and the
+  bytes-vs-B2 check only warn); Wait/10k in the comparison tables shows the served head is the
+  penalised one.

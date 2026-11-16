@@ -9,6 +9,9 @@
                                lossless, checked against the decompression decoder
       5  _assemble()           technique entries + vision entries
       6  _validate()           coverage, vision, dtypes, codecs, decode, error
+      6b _head_penalty()       (head_penalty_path set) fit u on the DECODED live model;
+                               stored as one small tensor + a metadata block that
+                               the restorer turns into an untied, penalised head
       7  _size_check()         graders' rule; raises before anything is written
       8  _save()               weights, metadata, config and tokenizer assets
       9  _post_save_checks()   re-measure from disk, directory contents
@@ -28,7 +31,7 @@ from pathlib import Path
 import torch
 
 from .codecs import RANS_OF, raw
-from .pipeline_helpers import artifact, loading, validation
+from .pipeline_helpers import artifact, head_penalty, loading, validation
 from .pipeline_helpers import vision as vision_helper
 from .techniques import TECHNIQUES
 from .utils import size_check
@@ -65,6 +68,7 @@ class Pipeline:
               f"margin {c.size_margin_pct}  device {c.device}")
 
         tech_config, fallback_config = self._validate_config()
+        hp_config = self._head_penalty_config()
         loaded = self._load()
         prep = self._prepare(loaded)
 
@@ -89,8 +93,14 @@ class Pipeline:
             encoded = self._entropy_code(encoded)
         entries, tensors = self._assemble(loaded, prep, encoded)
         report = self._validate(loaded, prep, encoded, entries, tensors)
+        hp_meta = None
+        if hp_config is not None:
+            hp_tensors, hp_meta = self._head_penalty(hp_config, loaded, entries)
+            tensors.update(hp_tensors)
         size = self._size_check(tensors)
         metadata = self._metadata(loaded, prep, encoded, fallback_used, entries, size, report)
+        if hp_meta is not None:
+            metadata["head_penalty"] = hp_meta
         self._save(loaded, tensors, metadata)
 
         del tensors, entries, encoded, loaded, prep
@@ -112,6 +122,32 @@ class Pipeline:
             fallback_config.validate()
         print(f"[pipeline] configs valid: {type(tech_config).__name__}")
         return tech_config, fallback_config
+
+    def _head_penalty_config(self):
+        if not self.config.head_penalty_path:
+            return None
+        cfg = head_penalty.HeadPenaltyConfig.from_json(self.config.head_penalty_path)
+        cfg.validate()
+        print(f"[pipeline] head penalty: {len(cfg.tokens)} tokens "
+              f"{sorted(set(cfg.tokens.values()))}")
+        return cfg
+
+    def _head_penalty_sequences(self, cfg, loaded: Loaded):
+        """Tokenised calibration traces for the fit (a test hook overrides this)."""
+        from transformers import AutoTokenizer
+
+        from .techniques.gptqv2.calibration import load_traces, resolve_calibration
+
+        tok = AutoTokenizer.from_pretrained(loading.source_dir(loaded.source))
+        texts = load_traces(resolve_calibration(cfg.calibration))
+        return head_penalty.sequences(tok, texts, cfg.n_seqs, cfg.seq_len, cfg.seed)
+
+    def _head_penalty(self, cfg, loaded: Loaded, entries):
+        t0 = time.time()
+        seqs = self._head_penalty_sequences(cfg, loaded)
+        tensors, meta = head_penalty.build(loaded.model, entries, cfg, seqs, self.config.device)
+        meta["minutes"] = round((time.time() - t0) / 60, 2)
+        return tensors, meta
 
     def _load(self) -> Loaded:
         c = self.config

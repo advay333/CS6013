@@ -169,6 +169,9 @@ def main() -> None:
     d.add_argument("--seq_len", type=int, default=8192)
     d.add_argument("--out", required=True, help="writes <out>.pt (u) and <out>.json")
     d.add_argument("--device", default="cuda")
+    d.add_argument("--u", default=None,
+                   help="report on THIS u (a .pt, or a compressed artifact dir holding "
+                        "__head_penalty__::u) instead of fitting one")
     b = sub.add_parser("build")
     b.add_argument("--src", required=True)
     b.add_argument("--out", required=True)
@@ -186,9 +189,21 @@ def main() -> None:
             prep = prep["seqs"]
         model = P.load_model(a.model, a.device)
         H = hidden_states(model, prep, a.n_seqs, a.seq_len, a.device)
-        u = fit_direction(H)
-        rep = direction_report(H, model.lm_head.weight, u, [int(t) for t in a.tokens.split(",")])
+        if a.u:
+            up = Path(a.u)
+            if up.is_dir():
+                from safetensors import safe_open
+                with safe_open(str(up / "model.safetensors"), "pt") as f:
+                    u = f.get_tensor("__head_penalty__::u").float()
+            else:
+                u = torch.load(up, weights_only=False).float()
+            u = u.to(H.device)
+        else:
+            u = fit_direction(H)
+        # candidacy against the UNEDITED rows (= lm_head when tied)
+        rep = direction_report(H, model.get_input_embeddings().weight, u, [int(t) for t in a.tokens.split(",")])
         rep["positions"] = int(H.shape[0])
+        rep["u_source"] = a.u or "fitted here"
         torch.save(u.cpu(), Path(a.out).with_suffix(".pt"))
         Path(a.out).with_suffix(".json").write_text(json.dumps(rep, indent=1) + "\n", encoding="utf-8")
         print(json.dumps(rep, indent=1))

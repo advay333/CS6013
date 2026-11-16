@@ -42,3 +42,9 @@ class ArtifactReader:
         if missing:
             raise KeyError(f"artifact has no stored {missing} for {name}")
         return {f: self._handle.get_tensor(f"{name}::{f}") for f in fields}
+
+    def raw(self, key: str) -> torch.Tensor:
+        """One stored tensor by its full key (e.g. the head penalty's u)."""
+        if key not in self.keys:
+            raise KeyError(f"artifact has no stored tensor {key}")
+        return self._handle.get_tensor(key)

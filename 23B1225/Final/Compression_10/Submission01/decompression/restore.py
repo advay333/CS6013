@@ -5,6 +5,8 @@
       2  _skeleton()         empty model from the SHIPPED config and recorded class
       3  _fill()             decode every entry into the skeleton; strict key coverage
       4  _apply_dtype_rule() bf16 everywhere, A_log swapped back to fp32
+      4b _head_penalty()     (artifact has a "head_penalty" block) untie the head:
+                             lm_head = embedding + b_v * u on the penalised rows
       5  _save()             save_pretrained, then pin config dtype to bfloat16
       6  _copy_sidecars()    tokenizer, processor, chat template, generation config
       7  _verify_output()    read the saved headers: the dtype rule holds exactly
@@ -61,6 +63,9 @@ class Restorer:
         model, class_name = self._skeleton(reader)
         self._fill(model, reader)
         self._apply_dtype_rule(model, reader)
+        self.penalty = reader.metadata.get("head_penalty")
+        if self.penalty:
+            self._head_penalty(model, reader, self.penalty)
         self._save(model)
         del model, reader
         gc.collect()
@@ -135,6 +140,33 @@ class Restorer:
             swapped += 1
         print(f"[restore] dtype rule: {swapped} tensors set to fp32, the rest bf16")
 
+    @torch.no_grad()
+    def _head_penalty(self, model, reader: ArtifactReader, hp: dict) -> None:
+        """A logit bias in the weights (the graders send their own request): row v
+        of an UNTIED head = embedding row v + b_v * u, where u was fitted at
+        compression time so that h . u ~ 1 on this model's hidden states.
+        Done after the tie, so the input embedding is untouched."""
+        u = reader.raw(hp["key"]).to(torch.float32)
+        emb = model.get_input_embeddings().weight
+        tokens, bias = [int(t) for t in hp["tokens"]], [float(b) for b in hp["bias"]]
+        if len(tokens) != len(bias) or u.shape != (emb.shape[1],):
+            raise RuntimeError(f"head_penalty: {len(tokens)} tokens / {len(bias)} biases, "
+                               f"u {tuple(u.shape)} for hidden {emb.shape[1]}")
+        if not torch.isfinite(u).all():
+            raise RuntimeError("head_penalty: non-finite u; do NOT serve")
+        head = emb.detach().to(torch.float32).clone()
+        for t, b in zip(tokens, bias):
+            head[t] += b * u
+        model.get_output_embeddings().weight = torch.nn.Parameter(head.to(emb.dtype), requires_grad=False)
+        for cfg in (model.config, getattr(model.config, "text_config", None)):
+            if cfg is not None:
+                cfg.tie_word_embeddings = False
+        out_w = model.get_output_embeddings().weight
+        if out_w.untyped_storage().data_ptr() == emb.untyped_storage().data_ptr():
+            raise RuntimeError("head_penalty: head still shares storage with the embedding")
+        print(f"[restore] head penalty: untied lm_head, {len(tokens)} rows moved by b*u "
+              f"(b {sorted(set(bias))}, |u| {float(u.norm()):.4f})")
+
     def _save(self, model) -> None:
         self.out.mkdir(parents=True, exist_ok=True)
         model.save_pretrained(self.out)
@@ -163,6 +195,37 @@ class Restorer:
         if not (self.out / "tokenizer_config.json").exists():
             raise RuntimeError("no tokenizer_config.json in the compressed checkpoint")
 
+    def _verify_penalty(self, files, cfg) -> list[str]:
+        """The penalised head really is on disk, untied, and differs from the
+        embedding at exactly the penalised rows."""
+        from safetensors import safe_open
+
+        problems = []
+        ties = {cfg.get("tie_word_embeddings"), (cfg.get("text_config") or {}).get("tie_word_embeddings", False)}
+        if ties != {False}:
+            problems.append(f"config tie_word_embeddings {ties}, expected False (untied head)")
+        head = emb = None
+        for fname in files:
+            with safe_open(str(self.out / fname), framework="pt", device="cpu") as h:
+                for key in h.keys():
+                    if key.endswith("lm_head.weight"):
+                        head = h.get_tensor(key)
+                    elif key.endswith("embed_tokens.weight") and "visual" not in key and "mtp" not in key:
+                        emb = h.get_tensor(key)
+        if head is None or emb is None:
+            return problems + ["no lm_head.weight saved: the penalised head was dropped as tied"]
+        if head.dtype != torch.bfloat16:
+            problems.append(f"lm_head.weight is {head.dtype}, expected bfloat16")
+        changed = set((head != emb).any(dim=1).nonzero().flatten().tolist())
+        want = {int(t) for t in self.penalty["tokens"]}
+        if changed != want:
+            problems.append(f"head differs from the embedding at rows {sorted(changed)[:10]} "
+                            f"(expected exactly {sorted(want)})")
+        else:
+            print(f"[restore] verified untied head: differs from the embedding at exactly "
+                  f"the {len(want)} penalised rows")
+        return problems
+
     def _verify_output(self) -> None:
         from safetensors import safe_open
 
@@ -187,6 +250,8 @@ class Restorer:
         dtypes = {cfg.get("dtype"), (cfg.get("text_config") or {}).get("dtype", "bfloat16")}
         if dtypes != {"bfloat16"}:
             problems.append(f"config dtype {dtypes}, expected bfloat16")
+        if getattr(self, "penalty", None):
+            problems += self._verify_penalty(files, cfg)
         if problems:
             raise RuntimeError("restored checkpoint breaks the dtype rule:\n  - "
                                + "\n  - ".join(problems[:20]))

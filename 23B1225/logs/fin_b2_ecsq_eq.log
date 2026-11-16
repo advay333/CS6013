@@ -1,0 +1,13 @@
+[restore] checkpoint /home/marimo/CS6013/23B1225/artifacts/b2_ecsq_eq/compressed
+[restore] model_name 'Qwen-3.5-4B' (logged only; nothing is fetched)
+[restore] format cs6013-q-v3  technique gptqv2  entries 723  aliases 1
+[loading] skeleton Qwen3_5ForConditionalGeneration via _from_config(dtype) (recorded:Qwen3_5ForConditionalGeneration)
+[restore] filled 723 tensors, 1 aliases
+[restore] dtype rule: 24 tensors set to fp32, the rest bf16
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:04<00:00,  4.63s/it]Writing model shards: 100%|██████████| 1/1 [00:04<00:00,  4.63s/it]
+[restore] copied sidecars: ['chat_template.jinja', 'generation_config.json', 'merges.txt', 'preprocessor_config.json', 'tokenizer.json', 'tokenizer_config.json', 'video_preprocessor_config.json', 'vocab.json']
+[restore] verified 723 floating tensors against the dtype rule
+[restore] wrote /home/marimo/CS6013/23B1225/artifacts/b2_ecsq_eq/restored
+Loading weights:   0%|          | 0/723 [00:00<?, ?it/s]Loading weights:   0%|          | 1/723 [00:00<01:19,  9.09it/s]Loading weights:   6%|▋         | 46/723 [00:00<00:02, 245.63it/s]Loading weights:  13%|█▎        | 94/723 [00:00<00:01, 346.44it/s]Loading weights:  20%|█▉        | 141/723 [00:00<00:01, 383.47it/s]Loading weights:  26%|██▌       | 186/723 [00:00<00:01, 403.74it/s]Loading weights:  32%|███▏      | 234/723 [00:00<00:01, 423.57it/s]Loading weights:  38%|███▊      | 278/723 [00:00<00:01, 424.42it/s]Loading weights:  45%|████▌     | 326/723 [00:00<00:00, 439.36it/s]Loading weights:  51%|█████▏    | 371/723 [00:00<00:00, 427.60it/s]Loading weights:  58%|█████▊    | 416/723 [00:01<00:00, 429.76it/s]Loading weights:  83%|████████▎ | 602/723 [00:01<00:00, 852.39it/s]Loading weights: 100%|██████████| 723/723 [00:01<00:00, 599.51it/s]
+[proxy] ecsq_eq: {"traces": 32, "tokens": 697199, "kl": 0.010635316197679871, "nll": 0.4118269360567689, "base_nll": 0.3999989527181218, "agree": 0.9658132019319025, "nll_gap": 0.011827983338647097, "kl_last256": 0.005647727790346835, "lq_think_end": -1.1133702270744834, "lp_think_end": -0.8540793925931212, "lq_im_end": -0.14704297064236016, "lp_im_end": -0.12041362774471054, "q_think_end_window": 5.3910946279212e-05, "p_think_end_window": 9.339412754344467e-05}
+[proxy] -> results/fin_b2_proxy_ecsq_eq.json

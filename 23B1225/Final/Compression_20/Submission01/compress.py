@@ -30,6 +30,9 @@ TARGET_PCT = 20.0
 # Track 1 submission: the integer codes are rANS entropy-coded after the
 # technique (compression/codecs/rans.py). Part of what shipped, so on by default.
 ENTROPY_CODE = True
+# Hesitation penalty in the head weights (pipeline step 6b; TAs allow head edits
+# for it, 2026-11-15). Part of what ships, so on by default.
+HEAD_PENALTY = _HERE / "compression" / "head_penalty.json"
 
 
 def default_config_path(technique: str) -> Path:
@@ -57,6 +60,10 @@ def main() -> None:
     ap.add_argument("--fallback_technique", default="rtn")
     ap.add_argument("--no_entropy_code", action="store_true",
                     help="skip rANS entropy coding of the integer codes (on by default)")
+    ap.add_argument("--head_penalty", default=str(HEAD_PENALTY),
+                    help="head penalty config JSON (default: compression/head_penalty.json)")
+    ap.add_argument("--no_head_penalty", action="store_true",
+                    help="ship the head tied and unedited (penalty on by default)")
     args = ap.parse_args()
 
     import torch
@@ -75,6 +82,7 @@ def main() -> None:
         fallback_technique=args.fallback_technique,
         fallback_config_path=str(default_config_path(args.fallback_technique)),
         entropy_code=ENTROPY_CODE and not args.no_entropy_code,
+        head_penalty_path=None if args.no_head_penalty else args.head_penalty,
     )
     Pipeline(config).flow()
 

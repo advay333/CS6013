@@ -81,6 +81,8 @@ class CompressConfig:
     error_ceilings: dict = field(default_factory=lambda: dict(DEFAULT_ERROR_CEILINGS))
     # Track 1: rANS-code the integer codes after the technique (pipeline step 4b).
     entropy_code: bool = False
+    # Hesitation penalty in the head (pipeline step 6b): a HeadPenaltyConfig JSON, or None.
+    head_penalty_path: str | None = None
 
     def validate(self, known_techniques) -> None:
         problems = []
@@ -97,6 +99,8 @@ class CompressConfig:
             problems.append(f"target_pct must be in (0, 100], got {self.target_pct}")
         if self.size_margin_pct < 0:
             problems.append(f"size_margin_pct must be >= 0, got {self.size_margin_pct}")
+        if self.head_penalty_path and not Path(self.head_penalty_path).is_file():
+            problems.append(f"head penalty config not found: {self.head_penalty_path}")
         if self.allow_fallback:
             if self.fallback_technique not in known_techniques:
                 problems.append(f"unknown fallback technique '{self.fallback_technique}'")

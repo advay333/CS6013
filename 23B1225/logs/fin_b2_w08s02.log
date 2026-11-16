@@ -1,0 +1,13 @@
+[restore] checkpoint /home/marimo/CS6013/23B1225/artifacts/b2_w08s02/compressed
+[restore] model_name 'Qwen-3.5-4B' (logged only; nothing is fetched)
+[restore] format cs6013-q-v3  technique gptqv2  entries 723  aliases 1
+[loading] skeleton Qwen3_5ForConditionalGeneration via _from_config(dtype) (recorded:Qwen3_5ForConditionalGeneration)
+[restore] filled 723 tensors, 1 aliases
+[restore] dtype rule: 24 tensors set to fp32, the rest bf16
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:05<00:00,  5.41s/it]Writing model shards: 100%|██████████| 1/1 [00:05<00:00,  5.41s/it]
+[restore] copied sidecars: ['chat_template.jinja', 'generation_config.json', 'merges.txt', 'preprocessor_config.json', 'tokenizer.json', 'tokenizer_config.json', 'video_preprocessor_config.json', 'vocab.json']
+[restore] verified 723 floating tensors against the dtype rule
+[restore] wrote /home/marimo/CS6013/23B1225/artifacts/b2_w08s02/restored
+Loading weights:   0%|          | 0/723 [00:00<?, ?it/s]Loading weights:   0%|          | 1/723 [00:00<01:17,  9.26it/s]Loading weights:   6%|▌         | 41/723 [00:00<00:02, 229.77it/s]Loading weights:  12%|█▏        | 88/723 [00:00<00:01, 334.90it/s]Loading weights:  18%|█▊        | 132/723 [00:00<00:01, 371.19it/s]Loading weights:  24%|██▍       | 172/723 [00:00<00:01, 366.25it/s]Loading weights:  29%|██▉       | 212/723 [00:00<00:01, 375.70it/s]Loading weights:  35%|███▌      | 254/723 [00:00<00:01, 383.23it/s]Loading weights:  41%|████      | 293/723 [00:00<00:01, 381.47it/s]Loading weights:  46%|████▌     | 332/723 [00:00<00:01, 380.16it/s]Loading weights:  51%|█████▏    | 371/723 [00:01<00:00, 379.59it/s]Loading weights:  57%|█████▋    | 412/723 [00:01<00:00, 381.27it/s]Loading weights:  78%|███████▊  | 562/723 [00:01<00:00, 709.23it/s]Loading weights: 100%|██████████| 723/723 [00:01<00:00, 543.15it/s]
+[proxy] w08s02: {"traces": 32, "tokens": 697199, "kl": 0.014108393230233279, "nll": 0.4156515261685988, "base_nll": 0.3999989527181218, "agree": 0.9617526653130477, "nll_gap": 0.015652573450476992, "kl_last256": 0.007507744059694232, "lq_think_end": -1.1868844933633227, "lp_think_end": -0.8540793925931212, "lq_im_end": -0.18420709458587226, "lp_im_end": -0.12041362774471054, "q_think_end_window": 5.389303020153502e-05, "p_think_end_window": 9.339412754344467e-05}
+[proxy] -> results/fin_b2_proxy_w08s02.json

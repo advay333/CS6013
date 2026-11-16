@@ -345,14 +345,16 @@ def test_defaults() -> None:
     src = (_SUB / "compress.py").read_text(encoding="utf-8")
     check(mod.ENTROPY_CODE is True and "entropy_code=ENTROPY_CODE and not args.no_entropy_code"
           in src, "Submission02 entropy-codes by default (it is what ships)")
-    d1 = json.loads((_SUB.parent / "Submission01" / "compression" / "techniques" / "gptqv2"
-                     / "default_config.json").read_text(encoding="utf-8"))
+    # Final 20% (2026-11-16): the defaults ARE the B2 build's config (rot_ecsq at W08 S02's
+    # per-tensor bytes, no AWQ), so a default compress.py reproduces what was evaluated.
+    d1 = json.loads((_SUB / "compression" / "techniques" / "gptqv2"
+                     / "ecsq_eq_config.json").read_text(encoding="utf-8"))
     d2 = json.loads((_SUB / "compression" / "techniques" / "gptqv2"
                      / "default_config.json").read_text(encoding="utf-8"))
-    check(d2["recipe"] == "recipes/a20t1_rans.json"
-          and {k: v for k, v in d2.items() if k != "recipe"}
-          == {k: v for k, v in d1.items() if k != "recipe"},
-          "Submission02 defaults = Submission01's (calibration, AWQ, ...) except the Track 1 recipe")
+    check(d2 == d1 and d2["recipe"] == "recipes/a20_ecsq_eq.json" and d2["use_awq"] is False,
+          "defaults = ecsq_eq_config.json (rot_ecsq recipe, AWQ off)")
+    check(mod.HEAD_PENALTY.is_file() and "head_penalty_path=None if args.no_head_penalty" in src,
+          "the head penalty is on by default (compression/head_penalty.json)")
     check(CompressConfig(model_name="m", checkpoint_path=None, output_path="o",
                          technique="rtn", technique_config_path="c").entropy_code is False,
           "CompressConfig defaults to off: only compress.py turns it on")

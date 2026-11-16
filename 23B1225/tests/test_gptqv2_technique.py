@@ -400,10 +400,9 @@ def test_config(work: Path) -> None:
     check(shipped.calibration_source == (raw_source if raw_source.startswith("hf://")
                                          else shipped.calibration),
           f"shipped calibration source recorded as named: {raw_source}")
-    # Submission02 ships AWQ on, and compare_v1 off: the v2-vs-v1 question was
-    # settled on the real model (194/194 improved) and dropping it pays for the
-    # extra AWQ kernel run.
-    check(shipped.name == "gptqv2" and shipped.alpha == 0.25 and shipped.use_awq is True
+    # The final 20% ships rot_ecsq codes (B2, 2026-11-16): AWQ off (it does not run on
+    # ecsq tensors), compare_v1 off (settled on the real model, 194/194 improved).
+    check(shipped.name == "gptqv2" and shipped.alpha == 0.25 and shipped.use_awq is False
           and shipped.compare_v1 is False,
           f"shipped default_config.json parses: alpha {shipped.alpha}, "
           f"use_awq {shipped.use_awq}, compare_v1 {shipped.compare_v1}")
