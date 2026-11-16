@@ -58,6 +58,8 @@ DEFAULT_ERROR_CEILINGS = {
     # Gaussian is ~0.5, all-zeros scores 1.00), so the same tripwire.
     "tern": 1.20,
     "int3": 0.80,
+    # rot_ecsq (any rate): E3 put it at <= int3 error from ~2.5 bpw up; same tripwire.
+    "ecsq": 0.80,
     "int4": 0.50,
     "int8": 0.15,
 }

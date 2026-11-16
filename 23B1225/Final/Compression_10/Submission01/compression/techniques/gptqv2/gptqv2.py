@@ -295,3 +295,98 @@ def gptqv2_quantize(weight: torch.Tensor, H: torch.Tensor, dXXT: torch.Tensor | 
         return ternary.encode_codes(codes, scales, shape=orig_shape, group_size=gs, pad=0)
     return affine_int.encode_codes(codes, scales, zeros, shape=orig_shape, bits=bits,
                                    group_size=gs, pad=0)
+
+
+# ECSQ (codecs/rot_ecsq.py): E3 used percdamp 0.05 for every code it compared.
+ECSQ_PERCDAMP = 0.05
+
+
+@torch.no_grad()
+def gptqv2_ecsq(Wr: torch.Tensor, Hr: torch.Tensor, Dr: torch.Tensor | None, mult: float,
+                alpha: float = DEFAULT_ALPHA, percdamp: float = ECSQ_PERCDAMP,
+                blocksize: int = 128, max_code: int = 127, lam: float = 0.0,
+                rate: dict | None = None) -> tuple[torch.Tensor, torch.Tensor]:
+    """GPTQv2 with the rot_ecsq grid, on an ALREADY ROTATED weight and Hessians
+    (Wr = W Q^T, Hr = Q H Q^T, Dr = Q dXXT Q^T; see rot_ecsq.Rotation).
+
+    One uniform step per row, mult x std(row) rounded to fp16, taken once from
+    the weight before any error feedback (as in tools/rd_codes.ECSQ); codes are
+    round(w / step) clamped to +/- max_code - the clamp is inside the loop, so the
+    feedback sees it. With `rate` ({code: bits}, e.g. -log2 p from a first pass)
+    and lam > 0 each weight takes floor or ceil minimising
+        (x - c)^2 + lam * bits(c),    x = w / step,
+    which is rd_codes' rate-aware cost with the common factor step^2 / U_ii^2
+    divided out. Same column loop, damping, dead-column handling and asymmetry
+    term P as `gptqv2_quantize`; Dr=None (or alpha=0) is plain GPTQ.
+
+    Returns (codes [rows, cols] float, steps [rows, 1] float32).
+    """
+    from ...codecs import rot_ecsq
+
+    W = Wr.to(torch.float32).clone()
+    rows, cols = W.shape
+    H = Hr.to(device=W.device, dtype=torch.float32).clone()
+    use_asym = Dr is not None and alpha != 0.0
+    D = Dr.to(device=W.device, dtype=torch.float32).clone() if use_asym else None
+
+    dead = torch.diag(H) == 0
+    H[dead, dead] = 1.0
+    W[:, dead] = 0.0
+    if use_asym:
+        D[:, dead] = 0.0
+    steps = rot_ecsq.steps_for(W, mult)                       # [rows, 1]
+    step = steps[:, 0]
+
+    Hinv = _hessian_inverse(H, cols, percdamp)
+    P = alpha * ((D @ Hinv.t()).triu(diagonal=1)) @ Hinv if use_asym else None
+    del D
+
+    tab = None
+    if lam > 0 and rate:
+        lo_c, hi_c = min(rate), max(rate)
+        worst = max(rate.values()) + 2.0
+        tab = torch.full((hi_c - lo_c + 1,), worst, device=W.device)
+        for k, v in rate.items():
+            tab[k - lo_c] = v
+
+        def bits_of(c):
+            i = (c - lo_c).long()
+            ok = (i >= 0) & (i < tab.numel())
+            return torch.where(ok, tab[i.clamp(0, tab.numel() - 1)], torch.full_like(c, worst))
+
+    codes = torch.zeros((rows, cols), dtype=torch.float32, device=W.device)
+    for i1 in range(0, cols, blocksize):
+        i2 = min(i1 + blocksize, cols)
+        W1 = W[:, i1:i2].clone()
+        Err1 = torch.zeros_like(W1)
+        Hinv1 = Hinv[i1:i2, i1:i2]
+        P1 = P[i1:i2, i1:i2] if use_asym else None
+
+        for i in range(i2 - i1):
+            w = W1[:, i]
+            x = w / step
+            if tab is None:
+                c = torch.round(x)
+            else:
+                c0 = torch.floor(x)
+                c1 = c0 + 1
+                cost0 = (x - c0) ** 2 + lam * bits_of(c0)
+                cost1 = (x - c1) ** 2 + lam * bits_of(c1)
+                c = torch.where(cost1 < cost0, c1, c0)
+            c = c.clamp(-max_code, max_code)
+            codes[:, i1 + i] = c
+            q = c * step
+            err = (w - q) / Hinv1[i, i]
+            update = err.unsqueeze(1) @ Hinv1[i, i:].unsqueeze(0)
+            if use_asym:
+                update = update - w.unsqueeze(1) @ P1[i, i:].unsqueeze(0)
+            W1[:, i:] -= update
+            Err1[:, i] = err
+
+        W[:, i1:i2] = W1
+        if i2 < cols:
+            tail = Err1 @ Hinv[i1:i2, i2:]
+            if use_asym:
+                tail = tail - W1 @ P[i1:i2, i2:]
+            W[:, i2:] -= tail
+    return codes, steps

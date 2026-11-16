@@ -20,6 +20,7 @@ from pathlib import Path
 KEEP = "keep"
 INT = "int"
 TERNARY = "ternary"      # codecs/ternary.py: {-s, 0, +s} per group
+ECSQ = "ecsq"            # codecs/rot_ecsq.py: rotated, per-row step, rANS; GPTQv2 targets only
 
 
 def load_recipe(path: str | Path) -> dict:
@@ -61,19 +62,24 @@ class Scheme:
     group_size: int = 128
     keep_rows: str | None = None     # JSON {"ids": [...]}: store only these rows (affine_int_rows)
     fill: str = "mean_dropped"       # what every other row decodes to
+    bpw: float = 0.0                 # ecsq: target bits per weight, all side data included
+    lam: float = 0.0                 # ecsq: rate-aware rounding weight (0 = off)
 
     def label(self) -> str:
         if self.kind == KEEP:
             return "fp16"
         if self.kind == TERNARY:
             return f"tern_g{self.group_size}"
+        if self.kind == ECSQ:
+            return f"ecsq{self.bpw:g}"
         return f"int{self.bits}_g{self.group_size}" + ("_rows" if self.keep_rows else "")
 
 
 def _to_scheme(d: dict) -> Scheme:
     return Scheme(kind=d.get("kind", INT), bits=int(d.get("bits", 4)),
                   group_size=int(d.get("group_size", 128)), keep_rows=d.get("keep_rows"),
-                  fill=d.get("fill", "mean_dropped"))
+                  fill=d.get("fill", "mean_dropped"), bpw=float(d.get("bpw", 0.0)),
+                  lam=float(d.get("lam", 0.0)))
 
 
 def assign(name: str, shape, config: dict) -> Scheme:
@@ -94,6 +100,10 @@ def assign(name: str, shape, config: dict) -> Scheme:
             break
     if scheme is None:
         scheme = _to_scheme(config["default"])
+
+    # rot_ecsq has no groups; it rotates and quantises 2-D weights only.
+    if scheme.kind == ECSQ:
+        return scheme if ndim == 2 else Scheme(kind=KEEP)
 
     # Grouping runs along the LAST dimension. A tensor whose last dim is
     # shorter than the group size (Gated-DeltaNet `conv1d.weight` is

@@ -28,6 +28,8 @@ def _label(entry) -> str:
         return "raw"
     if entry.codec == "ternary":
         return "tern"
+    if entry.codec == "rot_ecsq":
+        return "ecsq"
     return f"int{entry.params.get('bits')}"
 
 

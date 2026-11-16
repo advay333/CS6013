@@ -2699,3 +2699,58 @@ forces it, -100 removes it (the bias reaches vLLM 0.22's sampler).
     W08 S02 under the plain graders' request - the shippable form - and get the TA
     answer (MIDTERM.md section 7 Q4) before relying on it.
 
+
+### 2026-11-15 - Phase 2 step 1 (M-A3): hesitation penalty THROUGH THE WEIGHTS
+* Notebook `notebooks/final_pa3_head_penalty_molab.py`; HF `final_a3/{a3_base_hes_m3,a3_w08s02_hes_m3}`.
+  hes_m3 (13784,13428,3655,50821,32645,20734 at -3) as untied head rows + b*u (u refit per
+  model), PLAIN graders' request, hmmt_eval 153 x 2 seeds. (First attempt died: MoLab
+  session had no visible GPU; rerun clean.)
+* Direction: h.u = 0.999 +/- 0.029 (base) and 0.999 +/- 0.030 (W08 S02), same where the
+  targets are candidates; row change 0.23-0.25 x |w_v| per unit bias.
+* base + weights: acc 0.542 vs base 0.477, paired +0.065 [+0.023, +0.111] p 0.008 (25/10);
+  vs request-side hes_m3 +0.007 p 0.90 -> the weight edit reproduces the request penalty.
+  Trunc 0.369, Wait/10k 34.8 -> 3.1. Midterm-50: seed 42 = 48.0, mean 45.0.
+* W08 S02 (19.2%) + weights: acc 0.493 vs W08 S02 0.395, paired +0.098 [+0.049, +0.147]
+  p < 0.001 (34/9), termination loss -0.116, reasoning +0.018. vs BASE: +0.016 p 0.59
+  -> the 20% model now matches/exceeds the uncompressed base at graders' decoding.
+  Midterm-50: 44.0 both seeds (base baseline 43.5). Trunc still 0.467 (base+pen 0.369).
+* Reading: the penalty is shippable and worth ~+10 pts on the compressed model (more than on
+  base, as predicted by E5). Remaining gap to base+penalty (-0.05) is termination again.
+
+### 2026-11-16 - Phase 2 step 2: rot_ecsq codec built (local, CPU-tested); MoLab check pending
+* Codec `rot_ecsq` in Final/Compression_{20,10}/Submission01 (both registries): W' = W Q^T with
+  Q = blockdiag(Hadamard_b) diag(signs) (b = largest power of 2 dividing cols, <= 1024; signs
+  STORED as bits, no RNG at decode), per-row fp16 step = mult x std(row), codes clamped to
+  +/-127, rANS-coded natively (prob_bits 14; not via qweight/RANS_OF, so the pipeline's
+  entropy step passes it through). Decode = rANS -> codes x step -> W' Q.
+* Kernel `gptqv2.gptqv2_ecsq` (GPTQv2 column loop incl. asymmetry term P, on the rotated
+  W, H = Q H Q^T, dXXT = Q dXXT Q^T; clamp inside the loop; optional rate-aware rounding
+  (x - c)^2 + lam bits(c)). Driver `sequential.ecsq_candidates`: step from the RTN entropy
+  for the recipe's bpw (all side data counted), then up to 3 GPTQ passes correcting the step
+  by the entropy miss (tol 0.02 bits); candidates rtn/gptqv2 scored by asymmetric_score in
+  the ORIGINAL basis on the DECODED weight; the live model gets the decoder's output. No AWQ
+  on ecsq tensors. Recipe kind {"kind": "ecsq", "bpw": x, "lam": 0}; validation label
+  "ecsq" (ceiling 0.80). Non-target ecsq tensors: rotated RTN (encode_default).
+* tests/test_rot_ecsq.py ALL PASS: decode exact; compressor dequantize == decoder; kernel with
+  dXXT=None reproduces tools/rd_codes ECSQ (E3's code) on 100% of codes, plain and rate-aware;
+  rANS within 0.0-0.11% of order-0 entropy at 2-3.5 bits; tiny Qwen3.5 GPTQv2 technique: all
+  targets rot_ecsq, live weights == decoded, rate 4.00-4.12 bpw for target 4.0; pipeline ->
+  Restorer -> transformers load OK. Existing suites (codecs, contracts, validation, rans,
+  pipeline_tiny, gptqv2(+technique), rd_codes, awq, ternary, rows, grader compat, size,
+  predict_budget) still ALL PASS. Full-size tensor (2560x9216, CPU): step search 6 s
+  (bincount entropy; torch.unique took 184 s), encode 1.1 s, decode 1.1 s.
+* Recipe `a20_ecsq_eq.json` (tools/make_ecsq_recipe.py from W08 S02's own artifact header):
+  every one of the 200 decoder linears at exactly the bits W08 S02 stored for it (mean
+  3.523 bpw, 1497.5 MiB: int3 2.73, int4 3.78 incl. scales/zeros/AWQ/rANS side), embedding
+  and kept tensors as a20t1_rans -> an equal-bytes A/B of the code alone.
+* Notebook `notebooks/final_pb2_ecsq_molab.py` (HF final_b2/): W08 S02 proxy KL; compress with
+  ecsq_eq_config.json, decompress (timed), proxy KL, artifact -> private repo; paired
+  per-trace compare (kl, kl_last256, nll, lq </think>, lq <|im_end|>). Caveat to keep in mind:
+  E3's 0.3-0.7x was vs plain GPTQ; W08 S02 is GPTQv2 + AWQ.
+* Hardening after review: a failed ECSQ GPTQ pass keeps the RTN candidate (never loses a
+  tensor); warning if rate control misses after 3 passes; ecsq_eq_config.json has use_awq
+  false (none runs on ecsq tensors). Extra tests: the asymmetry term still helps under the
+  rotation (true error to the original model 0.80x / 0.74x at drift 0.15 / 0.30); the
+  technique on CUDA (local GPU) passes the same checks. Notebook: compress/decompress in the
+  submission's BARE uv venv (no fla), as W08 S02 was built; the artifact is uploaded right
+  after compress and reused on rerun; calibration/alpha/tokens asserted equal to W08 S02's.

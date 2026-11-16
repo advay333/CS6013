@@ -42,16 +42,17 @@ from __future__ import annotations
 import fnmatch
 import gc
 import time
+import zlib
 
 import torch
 import torch.nn as nn
 
-from ...codecs import ENCODERS, affine_int, affine_int_awq, ternary
+from ...codecs import ENCODERS, affine_int, affine_int_awq, rot_ecsq, ternary
 from ...utils.contracts import EncodedEntry
 from ...utils.config import DEFAULT_ERROR_CEILINGS
-from ..common.recipe import KEEP, TERNARY, assign
+from ..common.recipe import ECSQ, KEEP, TERNARY, assign
 from . import awq
-from .gptqv2 import AsymmetricHessian, asymmetric_score, gptqv2_quantize
+from .gptqv2 import AsymmetricHessian, asymmetric_score, gptqv2_ecsq, gptqv2_quantize
 
 _TYPE_ATTRS = ("layer_type", "block_type", "attention_type")
 
@@ -163,6 +164,66 @@ def _forward(layer, hidden, kwargs):
     return (out[0] if isinstance(out, tuple) else out).detach()
 
 
+ECSQ_BITS_TOL = 0.02      # stop correcting the step once the code entropy is this close
+ECSQ_MAX_PASSES = 3
+
+
+@torch.no_grad()
+def ecsq_candidates(key: str, W: torch.Tensor, H: torch.Tensor, dXXT, scheme, alpha: float,
+                    blocksize: int, consider, info: dict) -> None:
+    """rot_ecsq candidates for one target ("rtn" and "gptqv2"), handed to `consider`.
+
+    Rotate (W' = W Q^T, H' = Q H Q^T, dXXT' = Q dXXT Q^T), pick the step whose
+    RTN codes hit the recipe's bits per weight, run GPTQv2 on the rotated problem,
+    and correct the step by the code-entropy miss (GPTQ's codes are wider than
+    RTN's at the same step) until within ECSQ_BITS_TOL, at most ECSQ_MAX_PASSES
+    passes. scheme.lam > 0 adds one rate-aware pass at the final step, with the
+    code costs (-log2 p) of the previous pass; it lowers the rate below target.
+    Both candidates are scored by the caller in the ORIGINAL basis on the decoded
+    weight. No AWQ: the rotation is what handles the outlier channels here.
+    """
+    rows, cols = W.shape
+    rot = rot_ecsq.Rotation(cols, seed=zlib.crc32(key.encode()), device=W.device)
+    Wr, Hr = rot.weight(W), rot.square(H)
+    Dr = rot.square(dXXT) if dXXT is not None else None
+    mult, target = rot_ecsq.mult_for_bpw(Wr, scheme.bpw)
+    steps = rot_ecsq.steps_for(Wr, mult)
+    t, p = rot_ecsq.encode_codes(rot_ecsq.rtn_codes(Wr, steps), steps, rot, shape=W.shape)
+    consider("rtn", rot_ecsq.NAME, t, p, rot_ecsq.dequantize(t, p).to(W.device))
+    rec = {"target_code_bits": round(target, 4), "mult_rtn": round(mult, 5), "passes": []}
+
+    rec["bytes"] = rot_ecsq.stored_bytes(t)          # the RTN candidate's, until GPTQ succeeds
+    rec["bpw"] = round(8 * rec["bytes"] / W.numel(), 4)
+    info["ecsq"] = rec
+    try:
+        codes = None
+        for _ in range(ECSQ_MAX_PASSES):
+            codes, steps = gptqv2_ecsq(Wr, Hr, Dr, mult, alpha=alpha, blocksize=blocksize)
+            h = rot_ecsq.entropy_bits(codes)
+            rec["passes"].append([round(mult, 5), round(h, 4)])
+            if abs(h - target) <= ECSQ_BITS_TOL:
+                break
+            mult *= 2.0 ** (h - target)          # entropy ~ -log2(step) + const
+        else:
+            print(f"[gptqv2] WARNING {key}: code entropy {h:.4f} still off target "
+                  f"{target:.4f} after {ECSQ_MAX_PASSES} passes")
+        if scheme.lam > 0:
+            vals, counts = torch.unique(codes.reshape(-1).long(), return_counts=True)
+            pr = counts.double() / counts.sum()
+            rate = {int(v): float(-torch.log2(q)) for v, q in zip(vals.tolist(), pr)}
+            codes, steps = gptqv2_ecsq(Wr, Hr, Dr, mult, alpha=alpha, blocksize=blocksize,
+                                       lam=scheme.lam, rate=rate)
+            rec["passes"].append([round(mult, 5), round(rot_ecsq.entropy_bits(codes), 4), "rd"])
+        t, p = rot_ecsq.encode_codes(codes, steps, rot, shape=W.shape)
+    except Exception as exc:  # noqa: BLE001 - never lose a tensor: the RTN candidate stands
+        info["gptqv2_exception"] = f"{type(exc).__name__}: {exc}"
+        print(f"[gptqv2] WARNING {key}: ECSQ GPTQ failed ({info['gptqv2_exception']}); RTN kept")
+        return
+    rec["bytes"] = rot_ecsq.stored_bytes(t)
+    rec["bpw"] = round(8 * rec["bytes"] / W.numel(), 4)
+    consider("gptqv2", rot_ecsq.NAME, t, p, rot_ecsq.dequantize(t, p).to(W.device))
+
+
 @torch.no_grad()
 def quantize_sequential_v2(model, batches, targets: dict, device: str,
                            alpha: float, percdamp: float | None = None,
@@ -188,6 +249,7 @@ def quantize_sequential_v2(model, batches, targets: dict, device: str,
     entries: dict[str, EncodedEntry] = {}
     diag: dict[str, dict] = {}
     t_start = time.time()
+    ecsq_bytes = 0
 
     for idx, layer in enumerate(layers):
         t_layer = time.time()
@@ -280,62 +342,66 @@ def quantize_sequential_v2(model, batches, targets: dict, device: str,
                     info["scores"][label] = s_
                     cands[label] = (s_, codec, t, p)
 
-                # Plain RTN - the original referee.
-                if tern:
-                    _t, _p = ternary.encode_rtn(W, scheme.group_size)
+                awq_on = False
+                if scheme.kind == ECSQ:
+                    ecsq_candidates(key, W, H, dXXT, scheme, alpha, blocksize, consider, info)
                 else:
-                    _t, _p = affine_int.encode_rtn(W, scheme.bits, scheme.group_size)
-                consider("rtn", plain.NAME, _t, _p, plain.dequantize(_t, _p).to(device))
+                    # Plain RTN - the original referee.
+                    if tern:
+                        _t, _p = ternary.encode_rtn(W, scheme.group_size)
+                    else:
+                        _t, _p = affine_int.encode_rtn(W, scheme.bits, scheme.group_size)
+                    consider("rtn", plain.NAME, _t, _p, plain.dequantize(_t, _p).to(device))
 
-                # Plain GPTQv2 - with use_awq off, this is the whole technique;
-                # with it on, this is exactly what Submission01 would have
-                # chosen, so keeping it as a candidate means AWQ can never make
-                # a tensor worse on the objective than the no-AWQ answer.
-                try:
-                    _t, _p = gptqv2_quantize(W, H, dXXT, scheme.bits, scheme.group_size,
-                                             alpha=alpha, percdamp=percdamp,
-                                             blocksize=blocksize, grid=grid)
-                    consider("gptqv2", plain.NAME, _t, _p, plain.dequantize(_t, _p).to(device))
-                except Exception as exc:  # noqa: BLE001 - never lose a tensor to this
-                    info["gptqv2_exception"] = f"{type(exc).__name__}: {exc}"
-
-                if compare_v1:
-                    # Same Hessian, same stream, alpha off: an exact like-for-like
-                    # reading of what the asymmetry term is worth. Diagnostic only
-                    # - never eligible to be chosen.
+                    # Plain GPTQv2 - with use_awq off, this is the whole technique;
+                    # with it on, this is exactly what Submission01 would have
+                    # chosen, so keeping it as a candidate means AWQ can never make
+                    # a tensor worse on the objective than the no-AWQ answer.
                     try:
-                        _t, _p = gptqv2_quantize(W, H, None, scheme.bits, scheme.group_size,
-                                                 alpha=0.0, percdamp=percdamp,
+                        _t, _p = gptqv2_quantize(W, H, dXXT, scheme.bits, scheme.group_size,
+                                                 alpha=alpha, percdamp=percdamp,
                                                  blocksize=blocksize, grid=grid)
-                        info["gptq_score"] = score(plain.dequantize(_t, _p).to(device))
-                    except Exception as exc:  # noqa: BLE001 - diagnostic only
-                        info["gptq_v1_exception"] = f"{type(exc).__name__}: {exc}"
+                        consider("gptqv2", plain.NAME, _t, _p, plain.dequantize(_t, _p).to(device))
+                    except Exception as exc:  # noqa: BLE001 - never lose a tensor to this
+                        info["gptqv2_exception"] = f"{type(exc).__name__}: {exc}"
 
-                awq_on = (use_awq and not tern
-                          and not any(fnmatch.fnmatch(key, pat) for pat in awq_exclude))
-                if awq_on:
-                    found = awq.search(W, H, dXXT, acc.absmean, scheme.bits,
-                                       scheme.group_size, n_grid=awq_grid)
-                    info["awq_alpha"] = found["alpha"]
-                    s = found["s"]
-                    # alpha = 0 is s = 1 exactly: the plain candidates already
-                    # cover it, so only a genuinely non-trivial s adds any.
-                    if found["alpha"] > 0:
-                        _t, _p = affine_int_awq.encode_rtn(W, s, scheme.bits,
-                                                           scheme.group_size)
-                        consider("rtn+awq", affine_int_awq.NAME, _t, _p,
-                                 affine_int_awq.dequantize(_t, _p).to(device))
+                    if compare_v1:
+                        # Same Hessian, same stream, alpha off: an exact like-for-like
+                        # reading of what the asymmetry term is worth. Diagnostic only
+                        # - never eligible to be chosen.
                         try:
-                            Hs, Ds = awq.transform(H, dXXT, s)
-                            _t, _p = gptqv2_quantize(W * s[None, :], Hs, Ds, scheme.bits,
-                                                     scheme.group_size, alpha=alpha,
-                                                     percdamp=percdamp, blocksize=blocksize)
-                            del Hs, Ds
-                            _t, _p = affine_int_awq.wrap(_t, _p, s)
-                            consider("gptqv2+awq", affine_int_awq.NAME, _t, _p,
+                            _t, _p = gptqv2_quantize(W, H, None, scheme.bits, scheme.group_size,
+                                                     alpha=0.0, percdamp=percdamp,
+                                                     blocksize=blocksize, grid=grid)
+                            info["gptq_score"] = score(plain.dequantize(_t, _p).to(device))
+                        except Exception as exc:  # noqa: BLE001 - diagnostic only
+                            info["gptq_v1_exception"] = f"{type(exc).__name__}: {exc}"
+
+                    awq_on = (use_awq and not tern
+                              and not any(fnmatch.fnmatch(key, pat) for pat in awq_exclude))
+                    if awq_on:
+                        found = awq.search(W, H, dXXT, acc.absmean, scheme.bits,
+                                           scheme.group_size, n_grid=awq_grid)
+                        info["awq_alpha"] = found["alpha"]
+                        s = found["s"]
+                        # alpha = 0 is s = 1 exactly: the plain candidates already
+                        # cover it, so only a genuinely non-trivial s adds any.
+                        if found["alpha"] > 0:
+                            _t, _p = affine_int_awq.encode_rtn(W, s, scheme.bits,
+                                                               scheme.group_size)
+                            consider("rtn+awq", affine_int_awq.NAME, _t, _p,
                                      affine_int_awq.dequantize(_t, _p).to(device))
-                        except Exception as exc:  # noqa: BLE001 - never lose a tensor
-                            info["gptqv2_awq_exception"] = f"{type(exc).__name__}: {exc}"
+                            try:
+                                Hs, Ds = awq.transform(H, dXXT, s)
+                                _t, _p = gptqv2_quantize(W * s[None, :], Hs, Ds, scheme.bits,
+                                                         scheme.group_size, alpha=alpha,
+                                                         percdamp=percdamp, blocksize=blocksize)
+                                del Hs, Ds
+                                _t, _p = affine_int_awq.wrap(_t, _p, s)
+                                consider("gptqv2+awq", affine_int_awq.NAME, _t, _p,
+                                         affine_int_awq.dequantize(_t, _p).to(device))
+                            except Exception as exc:  # noqa: BLE001 - never lose a tensor
+                                info["gptqv2_awq_exception"] = f"{type(exc).__name__}: {exc}"
 
                 produced_by = min(cands, key=lambda k: cands[k][0])
                 _, codec, t, p = cands[produced_by]
@@ -366,6 +432,11 @@ def quantize_sequential_v2(model, batches, targets: dict, device: str,
                         parts.append(f"awq-plain={best_awq - sc['gptqv2']:+.4f}")
                 if info.get("gptq_score") is not None and "gptqv2" in sc:
                     parts.append(f"v2-v1={sc['gptqv2'] - info['gptq_score']:+.4f}")
+                if "ecsq" in info:
+                    ecsq_bytes += info["ecsq"]["bytes"]
+                    parts.append(f"bpw={info['ecsq']['bpw']:.3f} (target {scheme.bpw:g}, "
+                                 f"passes {len(info['ecsq']['passes'])})  "
+                                 f"ecsq total {ecsq_bytes / 2 ** 20:.1f} MiB")
                 parts.append(f"asym={info['asymmetry']:.4f}")
                 print(f"[gptqv2] layer {idx:>2} {mname:<28} " + "  ".join(parts))
             del accs
