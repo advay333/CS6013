@@ -2901,3 +2901,18 @@ as W08 S02; only the code of the 200 decoder linears differs (and no AWQ on them
   bf16 gate on the 103 clean problems; every comparison reported on clean (103) and all (153).
   test_a1_support.py ALL PASS (new pool, exclusion list, build_sft keeps exactly the midterm-50
   traces); marimo check --strict clean.
+
+### 2026-11-17 - A1 generation too slow: diagnosis and the REST pass
+* First pass, shards 0-1 of 8 (a1_gen_H, samples 1-2, cap 24,576): 156 / 164 min each (estimated
+  ~60). 782 + 780 completions, accuracy 0.42 / 0.38, truncation 0.48 / 0.54, mean 19.7K / 20.3K tokens.
+* vLLM sustains only ~1,650 tok/s at these lengths: per-sequence decode 11.8 tok/s in the first
+  quarter of a shard, 8.4-9.0 after, with 192 running (C1 at 96 also averaged ~1,550). 192 concurrent
+  requests bought nothing; it is not a tail effect. 63% of generated tokens went to runs that hit the cap.
+* Yield: of 781 problems, 215 already had a usable (correct, finished, <= 24K) Week07 trace, and new
+  samples shortened their chosen trace by only 3% (median 0.97x). On the other 566, 1 new sample made
+  20% usable, 2 samples 26%. Usable now: 969 problems (Week07 + shards 0-1) + 21 midterm-50.
+* Change: the remaining 6 first-pass shards (~16 h) are replaced by a REST pass: 1 sample (seed 43) on
+  the 1,731 problems with no usable trace (`tools/build_a1_pools.py --rest` -> a1_gen_H_rest.jsonl:
+  omni d5 696, d6 211, d7 285, d8 181, d9 100, AIME 6-15 194, CMIMC 24, SMT 22, AIME 2024 11, BRUMO 7),
+  3 shards, ~5.8 h for ~350 more usable problems (expected ~1,340 total). GEN_REST = False trains on
+  the ~990 that exist. Data/training chain renamed (H24kr1) so nothing mixes with the old plan.

@@ -24,7 +24,8 @@ def _(mo):
 
     | stage | what | time (est.) |
     |---|---|---|
-    | `a1_genH24k_<i>of8` | base model (graders' vLLM + request) on `data/pools/final/a1_gen_H.jsonl`: 3,121 HMMT-LEVEL problems (AIME 6-15, omni_math difficulty >= 5, CMIMC, SMT, BRUMO, AIME 2024; no hmmt_eval / midterm-50 problem), samples 1-2 (seed 42 = sample 0 exists from Week07 for about half), capped at 24,576 tokens (longer traces are never selected) | ~8 x 0.8-1.2 h |
+    | `a1_genH24k_0of8`, `_1of8` | **DONE** (first pass): base model (graders' vLLM + request) on `data/pools/final/a1_gen_H.jsonl` (3,121 HMMT-LEVEL problems: AIME 6-15, omni_math difficulty >= 5, CMIMC, SMT, BRUMO, AIME 2024; no hmmt_eval / midterm-50 problem), shards 0-1 of 8, samples 1-2, capped at 24,576 tokens | 2 x 2.7 h |
+    | `a1_genH24k_rest_<i>of3` | 1 sample (seed 43) on the 1,731 problems with NO usable trace yet (`a1_gen_H_rest.jsonl`; vLLM sustains only ~1.65K tok/s at these lengths, and new samples on already-covered problems shortened the chosen trace by just 3%) | 3 x ~1.9 h |
     | `a1_data_<tag>` | shortest correct finished trace per problem, <= 24,000 tokens (`training/build_sft.py`), HMMT-level problems + **midterm-50** (base's 8 seeds); the other 103 hmmt_eval problems are never trained on | ~10 min |
     | `a1_train_<RUN>` | LoRA r32 SFT, `MAX_STEPS` = 160 x 131K tokens (~21M, ~1,500 traces), sequences up to 25K, `</think>` window up-weighted (M-A5); checkpoint to HF every 4 steps, snapshot every `CHUNK_STEPS` | ~8-17 h |
     | `a1_bf16_<RUN>_<adapter>` | merge, serve, hmmt_eval x 2 vs base / base+pen. **Gate (on the 103 clean problems):** truncation down >= 2 pts, accuracy not below base by > 3 pts | ~1.3 h |
@@ -68,8 +69,15 @@ def _():
 
     FORCE = set()                     # stage names to redo even if DONE on HF
     GEN_POOL = "data/pools/final/a1_gen_H.jsonl"   # 3,121 HMMT-level problems (tools/build_a1_pools.py)
-    GEN_SHARDS = 8                    # each shard is a stage of ~1 h
-    GEN_SAMPLES, GEN_FIRST, GEN_CAP = 2, 1, 24576   # samples 1-2 (seeds 43-44); sample 0 = Week07
+    GEN_CAP = 24576
+    # First pass (FINISHED 2026-11-17: shards 0-1 of 8, samples 1-2, 2.6-2.7 h each at ~1.65K tok/s).
+    # Never regenerated; its 6 remaining shards are replaced by the REST pass below.
+    FIRST_PASS = ["a1_genH24k_0of8", "a1_genH24k_1of8"]
+    # REST pass: 1 sample (seed 43) on the 1,731 problems with no usable trace yet
+    # (data/pools/final/a1_gen_H_rest.jsonl): ~5.8 h for ~350 more usable problems.
+    GEN_REST = True                   # False: no more generation; train on what exists (~990 problems)
+    REST_POOL = "data/pools/final/a1_gen_H_rest.jsonl"
+    REST_SAMPLES, REST_FIRST, REST_SHARDS = 1, 1, 3
     GEN_SEQS = 192                    # vLLM max-num-seqs and client concurrency for generation
     MAX_COMPLETION, MAX_LEN = 24000, 25000   # selection cap / training length; E8: finish by ~16-24K
     INCLUDE_MID50 = True              # train on midterm-50 (allowed, 2026-11-17); clean eval = the other 103
@@ -79,7 +87,7 @@ def _():
     ADAPTER = "final"                 # or "snap_step<N>" (a snapshot on HF; the summary lists them)
     # Everything is keyed on the settings that produced it, so changing a knob starts NEW stages /
     # adapter / artifact instead of reusing old ones.
-    GEN_TAG = f"H{GEN_CAP // 1024}k"
+    GEN_TAG = f"H{GEN_CAP // 1024}k" + ("r1" if GEN_REST else "")
     DATA_TAG = f"{GEN_TAG}_c{MAX_COMPLETION // 1000}k" + ("_m50" if INCLUDE_MID50 else "")
     RUN = f"a1{DATA_TAG}_r{LORA_RANK}_lr{LR:g}_cw{CLOSE_WINDOW}x{CLOSE_WEIGHT:g}_s{MAX_STEPS}"
     KEY = f"{RUN}_{ADAPTER}"
@@ -137,15 +145,13 @@ def _():
         DATA_TAG,
         EXCLUDE_SFT,
         FINAL_SAMPLES,
+        FIRST_PASS,
         FORCE,
         GATE_OVERRIDE,
         GEN_CAP,
-        GEN_FIRST,
         GEN_POOL,
-        GEN_SAMPLES,
+        GEN_REST,
         GEN_SEQS,
-        GEN_SHARDS,
-        GEN_TAG,
         INCLUDE_MID50,
         KEY,
         LORA_RANK,
@@ -155,6 +161,10 @@ def _():
         MAX_STEPS,
         PEN_TOKENS,
         Path,
+        REST_FIRST,
+        REST_POOL,
+        REST_SAMPLES,
+        REST_SHARDS,
         RUN,
         SAVE_EVERY,
         TOKENS_PER_STEP,
@@ -187,6 +197,7 @@ def _(FORCE, HF_TOKEN, Path, json, os, sh, sys, time):
     for _f in (WORK / "tools/partial_sync.py", WORK / "tools/build_a1_pools.py",
                WORK / "data/pools/final/a1_gen_H.jsonl", WORK / "data/pools/final/a1_sft_exclude.jsonl",
                WORK / "tools/trained_projection.py", WORK / "tests/test_a1_support.py",
+               WORK / "data/pools/final/a1_gen_H_rest.jsonl",
                SUB / "compression/head_penalty.json"):
         assert _f.exists(), f"{_f} missing - push the A1 commit first"
     assert "--first_sample" in (WORK / "tools/generate_traces.py").read_text(), \
@@ -453,29 +464,33 @@ def _(
 @app.cell
 def _(
     BASE,
+    FIRST_PASS,
     GEN_CAP,
-    GEN_FIRST,
-    GEN_POOL,
-    GEN_SAMPLES,
+    GEN_REST,
     GEN_SEQS,
-    GEN_SHARDS,
-    GEN_TAG,
+    REST_FIRST,
+    REST_POOL,
+    REST_SAMPLES,
+    REST_SHARDS,
     gen_traces,
     json,
     stage_done,
     stage_push,
 ):
-    # stages a1_gen<tag>_<i>of<n>: base-model training traces on the HMMT-level pool (samples 1-2, capped)
-    GEN_STAGES = [f"a1_gen{GEN_TAG}_{i}of{GEN_SHARDS}" for i in range(GEN_SHARDS)]
-    for _i, _st in enumerate(GEN_STAGES):
+    # generation stages: the finished first pass + the REST pass (1 sample, uncovered problems only)
+    for _st in FIRST_PASS:
+        assert stage_done(_st), f"{_st} should be DONE on HF (first pass) - report this"
+    REST_STAGES = [f"a1_genH24k_rest_{i}of{REST_SHARDS}" for i in range(REST_SHARDS)] if GEN_REST else []
+    GEN_STAGES = FIRST_PASS + REST_STAGES
+    for _i, _st in enumerate(REST_STAGES):
         if stage_done(_st):
             print(f"{_st}: done on HF, skipped")
             continue
         _out = f"results/fint_{_st}.json"
         _log, _vlog = f"logs/fin_{_st}.log", "logs/fin_a1_vllm_base_gen.log"
-        _r = gen_traces(BASE, GEN_POOL, _out, _log, _vlog,
-                        samples=GEN_SAMPLES, first_sample=GEN_FIRST, cap=GEN_CAP, label="base",
-                        max_seqs=GEN_SEQS, extra=f"--shard {_i}/{GEN_SHARDS}")
+        _r = gen_traces(BASE, REST_POOL, _out, _log, _vlog,
+                        samples=REST_SAMPLES, first_sample=REST_FIRST, cap=GEN_CAP, label="base",
+                        max_seqs=GEN_SEQS, extra=f"--shard {_i}/{REST_SHARDS}")
         _s = json.loads(open(_out).read())["summary"]
         print(_st, {k: _s[k] for k in ("n", "accuracy", "truncation_rate", "mean_completion_tokens")})
         stage_push(_st, [_out, _log], {**_r, "summary": {k: v for k, v in _s.items() if k != "sampling"}})

@@ -159,6 +159,19 @@ def test_pools() -> None:
     check(len(ex) == 103 and not ({r["qid"] for r in ex} & mq) and sum(r["holdout"] for r in ex) == 26,
           "a1_sft_exclude = hmmt_eval minus midterm-50 (103, of which 26 holdout)")
 
+    # rest pool: drop finished-shard problems and problems with a usable trace (<= cap).
+    pool = [{"qid": q, "problem": q} for q in ("p1", "p2", "p3", "p4", "p5")]
+    have = [{"qid": "p2", "correct": True, "truncated": False, "completion_tokens": 9000},
+            {"qid": "p3", "correct": True, "truncated": False, "completion_tokens": 30000},   # over cap
+            {"qid": "p4", "correct": False, "truncated": True, "completion_tokens": 24576}]
+    rest = BP.rest_pool(pool, have, {"p1"}, 24000)
+    check([r["qid"] for r in rest] == ["p3", "p4", "p5"],
+          f"rest pool: finished shard and covered problems dropped {[r['qid'] for r in rest]}")
+    rp = BP.read(BP.OUT / "a1_gen_H_rest.jsonl")
+    hq = {r["qid"] for r in BP.read(BP.OUT / "a1_gen_H.jsonl")}
+    check(1000 < len(rp) < len(hq) and {r["qid"] for r in rp} <= hq,
+          f"committed a1_gen_H_rest.jsonl: {len(rp)} problems, a subset of a1_gen_H")
+
     # build_sft with the notebook's flags: midterm-50 traces kept (holdout ones too), every
     # other hmmt_eval problem dropped.
     sys.path.insert(0, str(ROOT / "training"))

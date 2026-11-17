@@ -81,6 +81,19 @@ def build(train: list[dict], evals: list[dict], thr: float) -> tuple[list[dict],
     return keep, dict(dropped)
 
 
+def usable(r: dict, cap: int) -> bool:
+    return bool(r.get("correct")) and not r.get("truncated") and not r.get("skipped") \
+        and int(r.get("completion_tokens", 0)) <= cap
+
+
+def rest_pool(pool: list[dict], have: list[dict], done: set[str], cap: int) -> list[dict]:
+    """Problems still worth generating on (2026-11-17, generation at ~1.65K tok/s): not in a
+    finished shard (`done`) and without a usable trace (correct, finished, <= cap) in `have`.
+    New samples on problems that already have one shortened the chosen trace by only 3%."""
+    covered = {r["qid"] for r in have if usable(r, cap)}
+    return [r for r in pool if r["qid"] not in done and r["qid"] not in covered]
+
+
 def sft_exclude(hmmt_eval: list[dict], mid50: list[dict]) -> list[dict]:
     mq = {r["qid"] for r in mid50}
     return [r for r in hmmt_eval if r["qid"] not in mq]
@@ -90,8 +103,28 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--jaccard", type=float, default=0.6)
     ap.add_argument("--out_dir", default=str(OUT))
+    ap.add_argument("--rest", nargs="*", default=None, metavar="RESULTS",
+                    help="write a1_gen_H_rest.jsonl instead: a1_gen_H minus the problems of the "
+                         "--done results and minus problems with a usable trace in RESULTS")
+    ap.add_argument("--done", nargs="*", default=[], help="finished generation shards (results JSON)")
+    ap.add_argument("--cap", type=int, default=24000)
     a = ap.parse_args()
     out = Path(a.out_dir)
+    if a.rest is not None:
+        recs = lambda ps: [r for p in ps for r in json.loads(Path(p).read_text(encoding="utf-8"))["records"]]
+        done = {r["qid"] for r in recs(a.done)}
+        pool = read(out / "a1_gen_H.jsonl")
+        rows = rest_pool(pool, recs(a.rest + a.done), done, a.cap)
+        (out / "a1_gen_H_rest.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows),
+                                                 encoding="utf-8", newline="\n")
+        man = json.loads((out / "a1_pools_manifest.json").read_text(encoding="utf-8"))
+        man["a1_gen_H_rest"] = {"problems": len(rows), "from": len(pool), "done_shards": [Path(p).name for p in a.done],
+                                "traces_checked": [Path(p).name for p in a.rest], "cap": a.cap,
+                                "by_bucket": dict(sorted(Counter(hmmt_level(r) for r in rows).items()))}
+        (out / "a1_pools_manifest.json").write_text(json.dumps(man, indent=1) + "\n", encoding="utf-8",
+                                                    newline="\n")
+        print(json.dumps(man["a1_gen_H_rest"], indent=1))
+        return
     hmmt, mid = read(HMMT_EVAL), read(MID50)
     rows, dropped = build(read(TRAIN), hmmt + mid, a.jaccard)
     excl = sft_exclude(hmmt, mid)

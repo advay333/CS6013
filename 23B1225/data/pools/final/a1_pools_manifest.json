@@ -26,5 +26,32 @@
   "problems": 103,
   "holdout": 26,
   "note": "hmmt_eval minus midterm-50: never trained on; the clean eval set"
+ },
+ "a1_gen_H_rest": {
+  "problems": 1731,
+  "from": 3121,
+  "done_shards": [
+   "fint_a1_genH24k_0of8.json",
+   "fint_a1_genH24k_1of8.json"
+  ],
+  "traces_checked": [
+   "w07t_base_train_t1_s0of2.json",
+   "w07t_base_train_t1_s1of2.json",
+   "w07t_base_train_t2_s0of4.json",
+   "w07t_base_train_t2_s1of4.json"
+  ],
+  "cap": 24000,
+  "by_bucket": {
+   "aime_2024": 11,
+   "aime_6_15": 194,
+   "brumo_2025": 7,
+   "cmimc_2025": 24,
+   "omni_d5": 696,
+   "omni_d6": 211,
+   "omni_d7": 285,
+   "omni_d8": 181,
+   "omni_d9": 100,
+   "smt_2025": 22
+  }
  }
 }
