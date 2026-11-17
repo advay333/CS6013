@@ -176,6 +176,28 @@ def test_generation(work: Path) -> None:
     fixed = next(r for r in regraded if (r["qid"], r["sample"]) == (wrong["qid"], wrong["sample"]))
     check(fixed["correct"] != wrong["correct"], "a resumed record with a stale grade is re-graded")
 
+    # A torn last line (killed mid-write / copied mid-append) is skipped and regenerated.
+    good = partial.read_text(encoding="utf-8").splitlines()
+    partial.write_text("\n".join(good[:-1]) + "\n" + good[-1][: len(good[-1]) // 2], encoding="utf-8")
+    torn_key = (json.loads(good[-1])["qid"], json.loads(good[-1])["sample"])
+    third = StubClient()
+    recs3 = gt.generate(examples, third, StubGrader, cfg, model="m", samples=4, max_new_tokens=32000,
+                        concurrency=4, partial=partial)
+    check(len(third.calls) == 1 and (third.calls[0][0], third.calls[0][1] - 42) == torn_key
+          and len(recs3) == 8, f"torn last line: skipped, only that request resent {third.calls}")
+
+    # --first_sample: extend a run with new seeds, never repeating earlier ones.
+    ext = work / "ext.partial.jsonl"
+    fourth = StubClient()
+    recs4 = gt.generate(examples, fourth, StubGrader, cfg, model="m", samples=3, max_new_tokens=32000,
+                        concurrency=4, partial=ext, first_sample=1)
+    check(sorted({s for _, s in fourth.calls}) == [43, 44, 45]
+          and sorted({r["sample"] for r in recs4}) == [1, 2, 3],
+          "first_sample=1, samples=3: samples 1..3, seeds 43..45 (seed 42 not resent)")
+    a4 = SimpleNamespace(samples=3, model="m", max_new_tokens=32000, first_sample=1)
+    s4 = gt.summarise(recs4, "pool", cfg, a4, len(examples))
+    check(s4["complete"] and s4["seeds"] == [43, 44, 45], "summary: complete, seeds 43..45")
+
     b44 = next(r for r in recs if r["qid"] == "b" and r["seed"] == 44)
     check(b44["truncated"] and b44["finish_reason"] == "length" and not b44["correct"],
           "a length-capped completion is recorded as truncated")

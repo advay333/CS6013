@@ -1,0 +1,30 @@
+{
+ "built_by": "tools/build_a1_pools.py",
+ "train_pool": "data/pools/train.jsonl",
+ "jaccard": 0.6,
+ "dropped": {
+  "below HMMT level / not used": 3038,
+  "eval text": 8,
+  "near-duplicate of an eval problem": 4
+ },
+ "a1_gen_H": {
+  "problems": 3121,
+  "by_bucket": {
+   "aime_2024": 23,
+   "aime_6_15": 620,
+   "brumo_2025": 30,
+   "cmimc_2025": 40,
+   "omni_d5": 1234,
+   "omni_d6": 325,
+   "omni_d7": 394,
+   "omni_d8": 252,
+   "omni_d9": 150,
+   "smt_2025": 53
+  }
+ },
+ "a1_sft_exclude": {
+  "problems": 103,
+  "holdout": 26,
+  "note": "hmmt_eval minus midterm-50: never trained on; the clean eval set"
+ }
+}

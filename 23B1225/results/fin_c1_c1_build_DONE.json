@@ -1,0 +1,38 @@
+{
+ "stage": "c1_build",
+ "finished": "2026-11-16 19:42:29",
+ "files": [
+  "fin_c1_sub20_meta.json",
+  "fin_c1_sub20_direction.json",
+  "fin_c1_sub20_proxy.json",
+  "fin_c1_sub20_compress.log",
+  "fin_c1_sub20_decompress.log"
+ ],
+ "missing": [],
+ "compress_min": 21.01,
+ "decompress_min": 3.38,
+ "proxy_min": 2.2,
+ "size": {
+  "text_bytes": 1659679510,
+  "vision_bytes": 667028480,
+  "text_gib": 1.5456969942897558,
+  "size_frac": 0.19180951719175476,
+  "denominator_gib": 8.0585
+ },
+ "head_penalty_fit": {
+  "n": 194886,
+  "mean": 0.99911,
+  "std": 0.02955,
+  "min": 0.7406,
+  "max": 1.20832
+ },
+ "h_dot_u_proxy": {
+  "n": 189486,
+  "mean": 0.9960722327232361,
+  "std": 0.0330328568816185,
+  "p05": 0.9425426125526428,
+  "p50": 0.9972253441810608,
+  "p95": 1.046557068824768
+ },
+ "artifact": "advay333/23B1225-cs6013-train/c1_artifacts/sub20"
+}

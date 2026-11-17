@@ -2819,3 +2819,85 @@ as W08 S02; only the code of the 200 decoder linears differs (and no AWQ on them
   notebook only the untied-head check and the h.u gate can stop c1_build (proxy KL and the
   bytes-vs-B2 check only warn); Wait/10k in the comparison tables shows the served head is the
   penalised one.
+
+### 2026-11-17 - C1 result: submission-ready 20% (rot_ecsq + penalty) on HMMT, 4 seeds (HF final_c1/)
+* Build: 19.181% (text 1,659,679,510 B = B2 build + 10,240 B for u, checked), compress 21.0 min, decompress 3.4 min. u fit on
+  194,886 positions h.u 0.9991 +/- 0.0296; on the P1 HMMT proxy traces 0.9961 +/- 0.0330
+  (p05 0.943, p95 1.047) - gate passed. Restorer: "verified untied head ... exactly the 6
+  penalised rows". Served head is the penalised one: Wait/10k 3.1 (W08 S02 36.8, base 34.8).
+  Proxy KL with the penalty 0.0171 (not comparable to B2's 0.0104: the penalty itself moves the
+  distribution at 6 tokens).
+* hmmt_eval x 4 seeds: acc 0.492, parse 0.610, trunc 0.428, mean tok 24,867. Per seed
+  0.471 / 0.471 / 0.523 / 0.503.
+* Paired vs base, same seeds 0-3: +0.013 [-0.018, +0.044], p 0.47, 27/21 problems.
+  Vs base's 8-seed per-problem means (0.466; computed after the run): +0.026 (problem-bootstrap
+  95% [-0.002, +0.053]). Base seeds 0-3 average 0.479 vs 0.453 for seeds 4-7. Holdout +0.054, trained-on +0.018; by year feb23 -0.013, feb24 +0.062, feb25 +0.013,
+  feb26 +0.042, nov25 +0.025.
+* Midterm-50 (graders' metric): 42.5 mean over 4 seeds (42/40/40/48) vs base 43.0 (8 seeds),
+  W08 S02+pen 44.0 (2 seeds), graders' baseline 43.5 +/- 4.12. Level with base, not above.
+* Vs W08 S02+pen on seeds 0-1: -0.023 [-0.075, +0.029], p 0.46. The B2 -25% proxy KL did NOT
+  show up on HMMT at this n: the two 20% builds are indistinguishable (both ~base + 1-3 pts).
+  sub20 finishes more (trunc 0.451 vs 0.467) but loses on reasoning (+0.044 loss share).
+* Vs base+pen (0.542 on seeds 0-1): -0.072, p 0.006. The 20% compression still costs ~5-7 pts
+  that the penalty only partly recovers.
+* Verdict: at or slightly above base on the pool (point estimate +1.3 to +2.6 pts), not
+  significant; on midterm-50 level with base. Not yet a confident "crosses base".
+
+### 2026-11-17 - M-A1 notebook built: concise self-distillation -> 20% build (HF final_a1/)
+* Design checks (local, before building):
+  - Shortest-of-k barely shortens on its own: on base hmmt_eval (8 seeds) the shortest correct
+    trace of k = 1/2/4/8 has median 19.0K/19.1K/18.0K/16.8K tokens; the length cut comes from the
+    SELECTION CAP (<= 16K: median ~10.7K). More samples mainly add coverage (problems with a usable
+    trace: 0.17 -> 0.29 at k = 1 -> 8 under 16K).
+  - Week07 base traces on the train pool (2,700, 1 sample, 32K): median 20.9K tokens, 62% > 16,384;
+    usable (correct, finished, <= 16K) per sample: AIME 0.46, AMC 0.64, olympiadbench 0.58,
+    omni_math 0.20, SMT 0.36. From them alone build_sft selects 933 traces (8.8M tokens,
+    median 9.5K) after excluding hmmt_eval + midterm-50.
+* Generation is capped at 16,384 tokens (a completion that finishes under the cap is distributed
+  exactly as without it; longer ones are never selected), samples 1-3 (seeds 43-45; sample 0 =
+  the Week07 trace), concurrency 192.
+* New: `tools/build_a1_pools.py` -> data/pools/final/a1_gen_A.jsonl (1,744: tier 1 + olympiadbench)
+  and a1_gen_B.jsonl (2,355 omni_math), with every hmmt_eval / midterm-50 problem removed (60 by
+  qid, 8 by text, 4 near-duplicates at shingle Jaccard >= 0.6), so the trained model is judged on
+  ALL of hmmt_eval. `tools/partial_sync.py`: mirrors a progress file to HF (whole lines only) and
+  restores it. generate_traces.py: `--first_sample`, and a torn partial line is skipped and
+  regenerated (was a crash). merge.py reads a checkpoint/snapshot dir (state.json).
+* tests: test_a1_support.py (sync, HF-restored resume, pools, no eval leak in the committed pools),
+  test_generate_traces.py (+ torn line, first_sample), test_training.py (+ merge from ckpt): ALL PASS.
+* Notebook `notebooks/final_pa1_concise_molab.py` (marimo check --strict clean): a1_gen_A0..A3 ->
+  a1_data -> a1_train (LoRA r32, lr 2e-4, 1 epoch, 131K tokens/step, </think> window 256 x2,
+  checkpoint every 6 steps, snapshot every 30) -> a1_bf16_<adapter> (hmmt_eval x 2; gate: truncation
+  down >= 2 pts, accuracy >= base - 3 pts) -> a1_build_<adapter> (Compression_20 defaults on the
+  merged model; every trained tensor must be an artifact entry; h.u gate) -> a1_hmmt_<adapter>
+  (x 4 vs sub20, base, base+pen, W08 S02+pen, the bf16 model). Restartable at every stage.
+* Added after review: (1) `tools/trained_projection.py` + a build gate: coef = <R-B, M-B>/||M-B||^2
+  must be >= 0.5 on 3 trained down_proj tensors (tiny-model chain test: artifact from the trained
+  weights 0.98-0.99, from base -0.01, with the delta (0.2%) below the quantisation error (0.4%), where
+  a distance test cannot tell them apart). compress.py does read --checkpoint_path (loading.
+  resolve_source), but silently falls back to the hub id if the path is missing - the gate covers it.
+  (2) Everything after generation is keyed on RUN = a1<groups>_r<rank>_lr<lr>_cw<win>x<w> (+ adapter):
+  stages, SFT file, merged dir, artifact path, progress files - a changed knob never reuses an old
+  adapter/artifact. (3) The summary lists the snapshots on HF; generation prints its HF upload count.
+
+### 2026-11-17 - M-A1 notebook rebuilt: HMMT-level pool, 24K cap, 2 new samples, midterm-50 trained on
+* Why (user review): the 16K cap kept only 35% of base's correct HMMT solutions (70% at 24K) and
+  selected a median of 9.5K tokens, below E8's "finish by 16-24K"; group A was half easy problems.
+  Difficulty by base's correct-solution median (Week07 traces): olympiadbench 7.8K, AMC 9.2K,
+  AIME 1-5 10.3K | AIME 6-10 14.6K, omni d5 15.2K, SMT/BRUMO ~15K | AIME 11-15 20.4K, omni d6-9
+  19-24K, CMIMC 22K; HMMT 19.0K. Usable per sample at 16K -> 24K: AIME 11-15 0.23 -> 0.45,
+  omni d6-9 0.04-0.11 -> 0.13-0.24, CMIMC 0.17 -> 0.30.
+* `tools/build_a1_pools.py` now writes ONE pool, a1_gen_H.jsonl (3,121: AIME 6-15 620, omni d5 1,234,
+  d6 325, d7 394, d8 252, d9 150, SMT 53, CMIMC 40, BRUMO 30, AIME 2024 23; no eval problem), and
+  a1_sft_exclude.jsonl = hmmt_eval minus midterm-50 (103, 26 of them holdout). a1_gen_A/B removed.
+* User decision 2026-11-17: training on midterm-50 is OK. Its traces come from base's 8 seeds on
+  hmmt_eval (21 of 50 problems have a correct solution <= 24K). Consequence: midterm-50 scores of
+  the trained model are no longer a measure of unseen problems; the CLEAN set is the other 103
+  (C1 on it: +0.022 vs base, p 0.30, 4 seeds - the bar to beat).
+* Local dry run of the new selection on existing traces only (Week07 + base HMMT): 845 traces,
+  12.3M tokens, median 14.4K (deciles 7.1K ... 22.1K), incl. 21 midterm-50.
+* Notebook: gen = samples 1-2, cap 24,576, 8 shards; data = --pools a1_gen_H + hmmt_eval (drops easy
+  Week07 traces), --include_holdout --exclude_pool a1_sft_exclude; eval CE set = holdout minus
+  midterm-50 (26); train --max_len 25000 --max_steps 160 (~21M tokens), checkpoint every 4 steps;
+  bf16 gate on the 103 clean problems; every comparison reported on clean (103) and all (153).
+  test_a1_support.py ALL PASS (new pool, exclusion list, build_sft keeps exactly the midterm-50
+  traces); marimo check --strict clean.

@@ -249,6 +249,15 @@ def test_training_runs(ck: Path, prep_path: Path) -> None:
         check(rel < 3e-2, f"merged model's hidden states == in-memory LoRA model (rel {rel:.1e}, "
               "bf16 rounding of W')")
 
+        # Merge from a checkpoint dir (state.json, no train_config.json): the notebook's
+        # intermediate snapshots. The resumed run's last ckpt is its final step.
+        man_c = M.merge(ck, d / "resumed" / "ckpt", d / "merged_ckpt")
+        mc_t = load_file(str(d / "merged_ckpt" / "model.safetensors"))
+        check(not (d / "resumed" / "ckpt" / "train_config.json").exists()
+              and man_c["keys_changed"] == man["keys_changed"]
+              and all(torch.equal(mc_t[k], mer_t[k]) for k in mer_t),
+              "merge reads a ckpt dir (state.json) == merge of final/")
+
         # Merge (full): trained tensors land in place.
         man = M.merge(ck, d / "full" / "final", d / "merged_full")
         F_ = load_file(str(d / "full" / "final" / "trainable.safetensors"))

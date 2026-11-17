@@ -97,12 +97,21 @@ def request_kwargs(cfg: dict, model: str, prompt: str, seed: int, max_new_tokens
 
 
 def read_partial(path: Path) -> dict[tuple[str, int], dict]:
-    done = {}
+    """Records already generated. A line that does not parse (a process killed
+    mid-write, or a copy taken while a line was being appended) is skipped with
+    a warning: that completion is simply generated again."""
+    done, bad = {}, 0
     if path.exists():
-        for line in path.read_text(encoding="utf-8").splitlines():
-            if line.strip():
+        for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+            if not line.strip():
+                continue
+            try:
                 r = json.loads(line)
                 done[(r["qid"], r["sample"])] = r
+            except (json.JSONDecodeError, KeyError, TypeError):
+                bad += 1
+    if bad:
+        print(f"[traces] {path.name}: skipped {bad} unreadable line(s) (torn write); regenerated")
     return done
 
 
@@ -127,12 +136,16 @@ def skip_record(ex, k: int, exc: Exception) -> dict:
 
 def generate(examples, client, grader, cfg: dict, *, model: str, samples: int,
              max_new_tokens: int, concurrency: int, partial: Path,
-             timeout: float = 7200.0, logit_bias: dict | None = None) -> list[dict]:
-    """logit_bias (E2 only, NOT the graders' request): {token id: additive bias},
-    sent as the OpenAI `logit_bias` parameter. None = the graders' request exactly."""
-    """examples: [(qid, problem, gold, meta)]. Returns every record, old and new."""
+             timeout: float = 7200.0, logit_bias: dict | None = None,
+             first_sample: int = 0) -> list[dict]:
+    """examples: [(qid, problem, gold, meta)]. Returns every record, old and new.
+    logit_bias (E2 only, NOT the graders' request): {token id: additive bias},
+    sent as the OpenAI `logit_bias` parameter. None = the graders' request exactly.
+    Sample indices are first_sample .. first_sample + samples - 1 (seed 42 + index),
+    so new samples can extend an earlier run without repeating its seeds."""
     done = read_partial(partial)
-    jobs = [(ex, k) for ex in examples for k in range(samples) if (ex[0], k) not in done]
+    ks = range(first_sample, first_sample + samples)
+    jobs = [(ex, k) for ex in examples for k in ks if (ex[0], k) not in done]
     print(f"[traces] {len(examples)} problems x {samples} samples: "
           f"{len(done)} already done, {len(jobs)} to generate")
 
@@ -255,6 +268,7 @@ def summarise(records: list[dict], dataset: str, cfg: dict, args, n_problems: in
         "skipped_requests": [[r["qid"], r["sample"], r["skipped"]] for r in skipped],
         "problems": n_problems,
         "samples_per_problem": args.samples,
+        "first_sample": getattr(args, "first_sample", 0),
         "complete": attempted == n_problems * args.samples,
         "accuracy": sum(r["correct"] for r in records) / n,
         "parse_rate": sum(r.get("pred") is not None for r in records) / n,
@@ -266,7 +280,7 @@ def summarise(records: list[dict], dataset: str, cfg: dict, args, n_problems: in
         "sampling": {k: cfg.get(k) for k in ("temperature", "top_p", "top_k", "min_p",
                                               "presence_penalty", "repetition_penalty",
                                               "enable_thinking")},
-        "seeds": [GRADER_SEED + k for k in range(args.samples)],
+        "seeds": [GRADER_SEED + getattr(args, "first_sample", 0) + k for k in range(args.samples)],
         "prompt": "graders' build_math_prompt + eval_config.yaml math_instruction (31e1a8d)",
         "grading": "graders' extract_boxed_answer + answers_match (math_verify)",
     }
@@ -276,6 +290,8 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--dataset", required=True, help="math500_hard | aime24 | aime25 | ...")
     ap.add_argument("--samples", type=int, default=4)
+    ap.add_argument("--first_sample", type=int, default=0,
+                    help="index of the first sample (seed 42 + index); extends an earlier run")
     ap.add_argument("--output", required=True)
     ap.add_argument("--port", type=int, default=8000)
     ap.add_argument("--model", default="qwen-3.5-4b", help="the server's --served-model-name")
@@ -310,7 +326,7 @@ def main() -> None:
     partial = out.with_suffix(".partial.jsonl")
     records = generate(examples, client, grader, cfg, model=args.model, samples=args.samples,
                        max_new_tokens=args.max_new_tokens, concurrency=args.concurrency,
-                       partial=partial, logit_bias=args.logit_bias)
+                       partial=partial, logit_bias=args.logit_bias, first_sample=args.first_sample)
     summary = summarise(records, args.dataset, cfg, args, len(examples))
     out.parent.mkdir(parents=True, exist_ok=True)
     # Compact: 1000+ completions of up to 32K tokens make an indented file

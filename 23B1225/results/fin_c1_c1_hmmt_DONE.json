@@ -1,0 +1,24 @@
+{
+ "stage": "c1_hmmt",
+ "finished": "2026-11-16 22:31:38",
+ "files": [
+  "fint_c1_sub20.json",
+  "fin_c1_sub20_hmmt.log",
+  "fin_c1_vllm_sub20.log",
+  "fin_c1_sub20_vs_w08s02_pen.json",
+  "fin_c1_sub20_vs_w08s02_pen.md",
+  "fin_c1_sub20_vs_base.json",
+  "fin_c1_sub20_vs_base.md",
+  "fin_c1_sub20_vs_w08s02.json",
+  "fin_c1_sub20_vs_w08s02.md",
+  "fin_c1_sub20_vs_base_pen.json",
+  "fin_c1_sub20_vs_base_pen.md",
+  "fin_c1_sub20_vs_base_all.json",
+  "fin_c1_sub20_vs_base_all.md",
+  "fin_c1_sub20_hmmt.json",
+  "fin_c1_sub20_hmmt.md"
+ ],
+ "missing": [],
+ "samples": 4,
+ "minutes": 163.69
+}

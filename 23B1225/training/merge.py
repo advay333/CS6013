@@ -29,8 +29,18 @@ from safetensors import safe_open
 from safetensors.torch import load_file, save_file
 
 
+def read_train_config(trained: Path) -> dict:
+    """`final/` has train_config.json; a checkpoint or snapshot (`ckpt/`) has it
+    inside state.json, so an intermediate step can be merged the same way."""
+    if (trained / "train_config.json").exists():
+        return json.loads((trained / "train_config.json").read_text())
+    if (trained / "state.json").exists():
+        return json.loads((trained / "state.json").read_text())["train_config"]
+    raise FileNotFoundError(f"{trained}: neither train_config.json nor state.json")
+
+
 def deltas(trained: Path) -> tuple[dict, dict]:
-    cfg = json.loads((trained / "train_config.json").read_text())
+    cfg = read_train_config(trained)
     t = load_file(str(trained / "trainable.safetensors"))
     if cfg["mode"] == "lora":
         scale = cfg["lora_alpha"] / cfg["lora_rank"]
