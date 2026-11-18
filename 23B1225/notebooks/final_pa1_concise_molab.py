@@ -1092,7 +1092,10 @@ def _(
         for _ref in ("base", "base_pen"):
             for _sfx, _what in (("_clean", "CLEAN problems (never trained on)"), ("", "all 153 problems")):
                 print(f"\n--- bf16 vs {_ref}, {_what} ---")
-                print(stage_fetch(BF16_STAGE, f"fin_{BF16_STAGE}_vs_{_ref}{_sfx}.md").read_text(encoding="utf-8"))
+                try:      # lost to the with_suffix bug in runs before 2026-11-18 (see its DONE "missing")
+                    print(stage_fetch(BF16_STAGE, f"fin_{BF16_STAGE}_vs_{_ref}{_sfx}.md").read_text(encoding="utf-8"))
+                except Exception as _e:
+                    print(f"(not on HF: {type(_e).__name__}; the HMMT stage's 'vs {BF16_TAG}' tables cover it)")
     if stage_done(BUILD_STAGE):
         _d = stage_info(BUILD_STAGE)
         print("\nbuild:", json.dumps({k: _d.get(k) for k in ("size", "head_penalty_fit", "h_dot_u_proxy",

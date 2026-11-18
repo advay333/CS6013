@@ -35,7 +35,7 @@ import argparse
 import json
 import statistics
 import sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -88,11 +88,30 @@ def select_traces(records: list[dict], problems: dict[str, str], policy: str, pe
             by_q[q].append(r)
     chosen = []
     for q in sorted(by_q):
-        # One record per (qid, sample): the same trace may come from two files.
-        uniq = {r["sample"]: r for r in by_q[q]}
-        rs = sorted(uniq.values(), key=lambda r: (r["completion_tokens"], r["sample"]))
+        # One record per distinct TRACE: the same trace may come from two files. Keyed on
+        # (sample, text), not the sample alone - different models' files share sample indices
+        # (base's sample 0 and A1's sample 0 of one problem are different traces; 2026-11-18).
+        uniq = {(r["sample"], r.get("text")): r for r in by_q[q]}
+        rs = sorted(uniq.values(), key=lambda r: (r["completion_tokens"], r["sample"], r.get("_file", "")))
         chosen += rs[:per_problem] if policy == "shortest" else rs
     return chosen, dict(drops)
+
+
+def pick_calibration(chosen: list[dict], n: int, min_completion: int, seed: int) -> list[dict]:
+    """GPTQ / head-penalty calibration from the SFT set itself: `n` traces drawn at random (seeded)
+    from those with at least `min_completion` completion tokens (the long, late-in-chain part
+    is what the quantiser must preserve). Fewer if fewer qualify."""
+    import random
+
+    pool = sorted((r for r in chosen if r["completion_tokens"] >= min_completion),
+                  key=lambda r: (r["qid"], r["sample"], r.get("_file", "")))
+    random.Random(seed).shuffle(pool)
+    return pool[:n]
+
+
+def sibling(out: str, suffix: str) -> Path:
+    """<out without .pt> + suffix (never with_suffix: names may hold dots)."""
+    return Path((out[:-3] if out.endswith(".pt") else out) + suffix)
 
 
 def main() -> None:
@@ -109,6 +128,12 @@ def main() -> None:
     ap.add_argument("--holdout_only", action="store_true",
                     help="keep only holdout problems (an --eval_seqs set)")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--calib_out", default=None,
+                    help="also write GPTQ calibration JSONL ({'text': rendered trace}) drawn from the "
+                         "chosen traces (tools/make_calibration.py rendering)")
+    ap.add_argument("--calib_n", type=int, default=128)
+    ap.add_argument("--calib_min_completion", type=int, default=12000)
+    ap.add_argument("--calib_seed", type=int, default=42)
     a = ap.parse_args()
 
     problems = {}
@@ -127,13 +152,15 @@ def main() -> None:
 
     records = []
     for path in a.results:
-        records += json.loads(Path(path).read_text(encoding="utf-8"))["records"]
+        for r in json.loads(Path(path).read_text(encoding="utf-8"))["records"]:
+            r["_file"] = Path(path).name
+            records.append(r)
     chosen, drops = select_traces(records, problems, a.policy, a.per_problem,
                                   a.max_completion, ex_q, ex_t)
 
     sys.path.insert(0, str(ROOT / "evaluation"))
     sys.path.insert(0, str(ROOT / "tools"))
-    from make_calibration import DEFAULT_GRADER_CONFIG, grader_prompt, load_grader_instruction
+    from make_calibration import DEFAULT_GRADER_CONFIG, grader_prompt, load_grader_instruction, render
     from proxy_kl import IM_END, THINK_END as TE, tokenize_trace
     from transformers import AutoTokenizer
 
@@ -165,10 +192,25 @@ def main() -> None:
                 "completion_len_deciles": [round(x) for x in q],
                 "completion_len_median": statistics.median(comp) if comp else None,
                 "by_source": dict(sorted(src.items())), "drops": drops,
-                "excluded_qids": len(ex_q)}
-    Path(a.out).with_suffix(".manifest.json").write_text(json.dumps(manifest, indent=1) + "\n",
-                                                         encoding="utf-8")
+                "excluded_qids": len(ex_q),
+                "by_file": dict(sorted(Counter(r.get("_file", "?") for r in chosen).items()))}
+    if a.calib_out:
+        cal = pick_calibration(chosen, a.calib_n, a.calib_min_completion, a.calib_seed)
+        with open(a.calib_out, "w", encoding="utf-8", newline="\n") as f:
+            for r in cal:
+                text = render(tok, grader_prompt(problems[r["qid"]], instruction), r["text"])
+                f.write(json.dumps({"text": text, "qid": r["qid"], "sample": r["sample"],
+                                    "file": r.get("_file"), "completion_tokens": r["completion_tokens"]},
+                                   ensure_ascii=False) + "\n")
+        manifest["calibration"] = {"out": Path(a.calib_out).name, "traces": len(cal), "n": a.calib_n,
+                                   "min_completion": a.calib_min_completion, "seed": a.calib_seed,
+                                   "eligible": sum(r["completion_tokens"] >= a.calib_min_completion
+                                                   for r in chosen)}
     print(json.dumps(manifest, indent=1))
+    # the chosen problems (after the print: long); the notebook derives the unseen set from it
+    manifest["qids"] = sorted({s["qid"] for s in seqs})
+    sibling(a.out, ".manifest.json").write_text(json.dumps(manifest, indent=1) + "\n", encoding="utf-8",
+                                                newline="\n")
 
 
 if __name__ == "__main__":

@@ -186,6 +186,37 @@ def test_pools() -> None:
     chosen, _ = BS.select_traces(recs, problems, "shortest", 1, 24000, exq, ext)
     check(sorted(r["qid"] for r in chosen) == sorted([pick["mid_hold"], pick["mid"]]),
           "build_sft --include_holdout --exclude_pool a1_sft_exclude: only midterm-50 traces kept")
+    test_sft_cross_file(BS, problems, pick["other"])
+
+
+def test_sft_cross_file(BS, problems: dict, q: str) -> None:
+    """A2 (2026-11-18) mixes base / A1 bf16 / A1 20% trace files whose sample indices overlap:
+    a later file's sample 0 must not hide an earlier file's shorter sample 0."""
+    print("\nbuild_sft across model files:")
+
+    def rec(f, s, n, text):
+        return {"qid": q, "sample": s, "correct": True, "truncated": False, "completion_tokens": n,
+                "text": text + " </think> \\boxed{1}", "_file": f}
+
+    recs = [rec("base.json", 0, 9000, "base short"), rec("a1bf16.json", 0, 15000, "a1 long"),
+            rec("a1sub20.json", 1, 12000, "a1 mid"), rec("copy.json", 0, 9000, "base short")]
+    chosen, _ = BS.select_traces(recs[:3], problems, "shortest", 1, 24000, set(), set())
+    check(len(chosen) == 1 and chosen[0]["completion_tokens"] == 9000,
+          "same sample index in two files: the shorter (earlier-file) trace still wins")
+    rev, _ = BS.select_traces(list(reversed(recs[:3])), problems, "shortest", 1, 24000, set(), set())
+    check(rev[0]["completion_tokens"] == 9000, "independent of file order")
+    allc, _ = BS.select_traces(recs, problems, "all_correct", 1, 24000, set(), set())
+    check(len(allc) == 3, f"identical text in two files counted once, distinct traces kept ({len(allc)})")
+    cal = [dict(r, qid=f"p{i}", completion_tokens=n) for i, (r, n) in
+           enumerate(zip(recs * 10, [5000, 13000, 20000, 12000] * 10))]
+    got = BS.pick_calibration(cal, 8, 12000, 42)
+    check(len(got) == 8 and all(r["completion_tokens"] >= 12000 for r in got),
+          "calibration: n traces, all >= min_completion")
+    check([r["qid"] for r in got] == [r["qid"] for r in BS.pick_calibration(list(reversed(cal)), 8, 12000, 42)],
+          "calibration pick is deterministic and independent of input order")
+    check(len(BS.pick_calibration(cal, 1000, 12000, 42)) == 30, "fewer when fewer qualify")
+    check(str(BS.sibling("results/x_lr0.0002.pt", ".manifest.json")) ==
+          str(Path("results/x_lr0.0002.manifest.json")), "manifest name keeps dots in the stem")
 
 
 def test_projection(work: Path) -> None:

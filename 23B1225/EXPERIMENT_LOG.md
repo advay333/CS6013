@@ -2930,3 +2930,36 @@ as W08 S02; only the code of the 200 decoder linears differs (and no AWQ on them
   "lr0.0002" (files went to ..._lr0.json). That also left the bf16 stage's comparison tables
   overwriting each other (listed as missing in its DONE.json; the gate came from the traces
   and is unaffected). Fix: both tools append .json/.md/.pt; test_analyze_runs covers a dotted --out.
+
+### 2026-11-18 - A1 result: hmmt_eval 4 seeds (a1H24kr1_c24k_m50_r32_lr0.0002_cw256x2_s160_final, 19.181%)
+* Build checks: projection coef 1.00, h.u on proxy 0.997 +- 0.038, all trained tensors in the artifact.
+* All 153: acc 0.518 (C1 sub20 0.492, base 0.479). vs base +0.039 [+0.002, +0.080] p 0.053;
+  vs C1 sub20 +0.026 p 0.16; vs base+penalty (bf16) -0.010 p 0.80. Midterm-50 mean 47.0 (seed 42: 52.0),
+  but midterm-50 was trained on.
+* Clean 103 (never trained on): 0.541 vs base 0.502: +0.039 [-0.005, +0.085] p 0.105; vs C1 sub20
+  +0.017 p 0.50; vs base+penalty -0.039 p 0.29 (2 seeds).
+* Shape: lowest truncation of any model (0.255 clean, base 0.466) and shortest (22.6K), but acc given
+  parsed fell to 0.690 (C1 sub20 0.821): termination gain -0.149, reasoning loss +0.110 vs base.
+  bf16 A1 -> A1 20% build (adds quantisation + head penalty): -0.024 clean (2 seeds, p 0.59); for base the
+  same step (base+pen -> C1 sub20) cost -0.087. A1 bf16 without the penalty (Wait/10k 27.7) already
+  matches base+penalty (+0.003 all, p 1.0).
+* Summary cell: bf16 vs-base tables were lost to the with_suffix bug; the cell now skips them.
+
+### 2026-11-18 - A2 notebook (fold HMMT into the SFT) and the 20% pick
+* Plan (user): keep A1; train A2 = A1's traces + every HMMT problem with a usable trace (correct,
+  finished, <= 24K) from base 8 seeds, A1 bf16 (2) or the A1 20% build (4): 92 HMMT problems
+  (21 now). Build A1 and A2 at b = -3 / -1.5 with GPTQ + head-penalty calibration drawn from the
+  SFT traces (128 traces >= 12K tokens, pinned on HF); keep the best; then rehearse decompress.
+* Unseen set = hmmt_eval problems with no trace in A2's SFT set (61, derived from the SFT manifest).
+  These are the hardest problems: base solves 3.3% of them (8 seeds), A1 bf16 13%, so the unseen
+  comparison has little power; it can only show a large loss. HOLD_SLICE (default 0) can keep a
+  seeded slice of coverable problems out of training to add normal-difficulty unseen problems.
+* Selection bias: the unseen set is defined by base/A1 failing on samples 0-7 / 0-3, so every
+  score on it uses FRESH samples (candidates 4-5, base 8-9). All candidates, including the existing
+  A1 artifact, are re-evaluated on samples 4-5.
+* Decision rule (fixed before the run): b per model by all-153 accuracy; ship A2 if its all-153
+  accuracy >= A1's AND A2 - A1 on the unseen set >= -0.02; flag A2 < A1 and either < base on unseen.
+* build_sft bug fixed: traces were de-duplicated by (qid, sample), so files from different models
+  sharing sample indices hid each other's traces (would have hit A2's HMMT traces). Now by trace
+  text; manifest records the chosen qids and per-file counts; --calib_out writes calibration.
+  Notebook: notebooks/final_pa2_fold_molab.py (HF final_a2/).
