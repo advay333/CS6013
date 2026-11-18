@@ -105,8 +105,30 @@ def test_loading() -> None:
         check(set(m["accuracy_by_source"]) == {"aime25", "hmmt_feb_2025"}, "per-source accuracy")
 
 
+def test_dotted_out() -> None:
+    """2026-11-18: run names hold dots (lr0.0002); --out must not be cut at them (with_suffix did)."""
+    import subprocess
+    print("\n--out with dots in the name")
+    with tempfile.TemporaryDirectory() as d:
+        runs = []
+        for i, seed in enumerate((1, 2)):
+            f = Path(d) / f"run{i}.json"
+            f.write_text(json.dumps({"summary": {"dataset": "x"}, "records": model([0.5] * 10, 2, seed)}),
+                         encoding="utf-8")
+            runs.append(f)
+        out = Path(d) / "res" / "fin_a1_bf16_r32_lr0.0002_cw256x2_final_vs_base"
+        subprocess.run([sys.executable, str(Path(__file__).resolve().parent.parent / "evaluation" / "analyze_runs.py"),
+                        "--model", f"ref={runs[0]}", "--model", f"cand={runs[1]}", "--ref", "ref",
+                        "--out", str(out)], check=True, capture_output=True)
+        check(Path(str(out) + ".json").exists() and Path(str(out) + ".md").exists(),
+              "writes <out>.json and <out>.md for a dotted name")
+        check(sorted(p.name for p in out.parent.iterdir()) == [out.name + ".json", out.name + ".md"],
+              "and nothing cut at the dot")
+
+
 if __name__ == "__main__":
     test_statistics()
     test_loading()
+    test_dotted_out()
     print("\nALL PASS" if FAIL == 0 else f"\n{FAIL} FAILURE(S)")
     sys.exit(1 if FAIL else 0)

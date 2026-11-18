@@ -292,14 +292,16 @@ def main() -> None:
 
     written = plots(models, mets, sizes, Path(a.plots)) if a.plots else []
     if a.out:
-        out = Path(a.out)
-        out.parent.mkdir(parents=True, exist_ok=True)
-        out.with_suffix(".json").write_text(json.dumps(
+        # append, never with_suffix: run names hold dots (lr0.0002) that with_suffix would cut at
+        base = a.out[:-5] if a.out.endswith(".json") else a.out[:-3] if a.out.endswith(".md") else a.out
+        out_json, out_md = Path(base + ".json"), Path(base + ".md")
+        out_json.parent.mkdir(parents=True, exist_ok=True)
+        out_json.write_text(json.dumps(
             {"files": files, "sizes": sizes, "ref": ref, "samples": a.samples,
              "metrics": mets, "paired": comps, "plots": written}, indent=1) + "\n",
             encoding="utf-8", newline="\n")
-        out.with_suffix(".md").write_text(table + "\n", encoding="utf-8", newline="\n")
-        print(f"\nwrote {out.with_suffix('.json')} and .md" + (f"; plots in {a.plots}" if written else ""))
+        out_md.write_text(table + "\n", encoding="utf-8", newline="\n")
+        print(f"\nwrote {out_json} and .md" + (f"; plots in {a.plots}" if written else ""))
 
 
 if __name__ == "__main__":

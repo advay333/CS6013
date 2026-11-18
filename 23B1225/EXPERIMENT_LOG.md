@@ -2916,3 +2916,17 @@ as W08 S02; only the code of the 200 decoder linears differs (and no AWQ on them
   omni d5 696, d6 211, d7 285, d8 181, d9 100, AIME 6-15 194, CMIMC 24, SMT 22, AIME 2024 11, BRUMO 7),
   3 shards, ~5.8 h for ~350 more usable problems (expected ~1,340 total). GEN_REST = False trains on
   the ~990 that exist. Data/training chain renamed (H24kr1) so nothing mixes with the old plan.
+
+### 2026-11-18 - A1 run: data, training, bf16 gate; build stopped by a file-naming bug
+* Rest pass: 3 shards of ~137 min (~1.5K tok/s). Shard 0: 26% of problems gained a usable trace.
+* Data: 1,389 traces (incl. 21 midterm-50), 20.57M tokens, median completion 14.9K.
+* Training: fla kernels on, ~3,950 tok/s (E4's 445 was without fla), 99 min. 148 steps = one epoch,
+  so MAX_STEPS 160 was never reached (the run name still says s160). eval_ce 0.4136 -> 0.3998.
+* bf16 gate (clean 103 problems, 2 seeds, same seeds as base): accuracy 0.573 vs 0.495,
+  truncation 0.30 vs 0.47, mean 23.5K vs 25.9K tokens. PASS.
+* Build: 19.181%, all 200 trained tensors in the artifact, projection coef 1.00 on 3 down_proj keys
+  (rel delta ~1% vs quantisation error 11-23%). Then it crashed: tools/head_bias.py and
+  evaluation/analyze_runs.py named outputs with Path.with_suffix, which cuts at the dot in
+  "lr0.0002" (files went to ..._lr0.json). That also left the bf16 stage's comparison tables
+  overwriting each other (listed as missing in its DONE.json; the gate came from the traces
+  and is unaffected). Fix: both tools append .json/.md/.pt; test_analyze_runs covers a dotted --out.

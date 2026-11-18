@@ -204,8 +204,10 @@ def main() -> None:
         rep = direction_report(H, model.get_input_embeddings().weight, u, [int(t) for t in a.tokens.split(",")])
         rep["positions"] = int(H.shape[0])
         rep["u_source"] = a.u or "fitted here"
-        torch.save(u.cpu(), Path(a.out).with_suffix(".pt"))
-        Path(a.out).with_suffix(".json").write_text(json.dumps(rep, indent=1) + "\n", encoding="utf-8")
+        # append, never with_suffix: run names hold dots (lr0.0002) that with_suffix would cut at
+        base = a.out[:-3] if a.out.endswith(".pt") else a.out[:-5] if a.out.endswith(".json") else a.out
+        torch.save(u.cpu(), base + ".pt")
+        Path(base + ".json").write_text(json.dumps(rep, indent=1) + "\n", encoding="utf-8")
         print(json.dumps(rep, indent=1))
     else:
         u = torch.load(a.u, weights_only=False) if a.u else None
