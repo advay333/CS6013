@@ -1,0 +1,85 @@
+{
+ "files": {
+  "a1old_b30": [
+   "results/fint_a2_v_a1old_b30_a1old.json"
+  ],
+  "a1_b15": [
+   "results/fint_a2_v_a1_b15_a1final_calf153_c24k.json"
+  ]
+ },
+ "sizes": {},
+ "ref": "a1old_b30",
+ "samples": null,
+ "metrics": {
+  "a1old_b30": {
+   "records": 306,
+   "problems": 153,
+   "samples_per_problem": 2.0,
+   "accuracy": 0.5,
+   "parse_rate": 0.7189542483660131,
+   "accuracy_given_parsed": 0.6954545454545454,
+   "truncation_rate": 0.3202614379084967,
+   "mean_tokens": 22925.624183006537,
+   "median_tokens": 23918.5,
+   "pass_at_k_any": 0.6143790849673203,
+   "accuracy_by_source": {
+    "hmmt_feb_2023": 0.5,
+    "hmmt_feb_2024": 0.43333333333333335,
+    "hmmt_feb_2025": 0.5,
+    "hmmt_feb_2026": 0.5,
+    "hmmt_nov_2025": 0.5666666666666667
+   },
+   "ci95": [
+    0.43137254901960786,
+    0.5686274509803921
+   ],
+   "per10k_Wait": 3.3156380514938832
+  },
+  "a1_b15": {
+   "records": 306,
+   "problems": 153,
+   "samples_per_problem": 2.0,
+   "accuracy": 0.5261437908496732,
+   "parse_rate": 0.7549019607843137,
+   "accuracy_given_parsed": 0.696969696969697,
+   "truncation_rate": 0.2875816993464052,
+   "mean_tokens": 22757.179738562092,
+   "median_tokens": 23480.5,
+   "pass_at_k_any": 0.6339869281045751,
+   "accuracy_by_source": {
+    "hmmt_feb_2023": 0.55,
+    "hmmt_feb_2024": 0.4166666666666667,
+    "hmmt_feb_2025": 0.55,
+    "hmmt_feb_2026": 0.5,
+    "hmmt_nov_2025": 0.6166666666666667
+   },
+   "ci95": [
+    0.45751633986928103,
+    0.5947712418300654
+   ],
+   "per10k_Wait": 9.826676835594656
+  }
+ },
+ "paired": {
+  "a1_b15": {
+   "common_problems": 153,
+   "delta_accuracy": 0.026143790849673203,
+   "delta_ci95": [
+    -0.02287581699346405,
+    0.0784313725490196
+   ],
+   "p_sign_flip": 0.3745625437456254,
+   "problems_better": 26,
+   "problems_worse": 21,
+   "loss_termination": -0.02505446623093681,
+   "loss_reasoning": -0.0010893246187364304,
+   "delta_parse_rate": 0.03594771241830064,
+   "delta_truncation": -0.0326797385620915,
+   "length_longer": 68,
+   "length_shorter": 67,
+   "length_median_delta": 0.0,
+   "p_length_sign": 1.0
+  }
+ },
+ "plots": []
+}

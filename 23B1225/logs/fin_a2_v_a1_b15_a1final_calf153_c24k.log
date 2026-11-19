@@ -1,0 +1,150 @@
+Timeout during comparison
+[traces] 153 problems x 2 samples: 185 already done, 121 to generate
+  [1/121] OK  qid=hmmt_nov_2025/11 s4   7298 tok  268.4s
+  [2/121] OK  qid=hmmt_nov_2025/14 s5   7513 tok  277.5s
+  [3/121] OK  qid=hmmt_nov_2025/1 s4   8130 tok  303.0s
+  [4/121] OK  qid=hmmt_nov_2025/12 s5   8315 tok  310.8s
+  [5/121] OK  qid=hmmt_nov_2025/11 s5   8480 tok  317.8s
+  [6/121] OK  qid=hmmt_nov_2025/14 s4   9757 tok  374.1s
+  [7/121] OK  qid=hmmt_nov_2025/12 s4   9780 tok  375.2s
+  [8/121] OK  qid=hmmt_nov_2025/9 s5  10421 tok  404.7s
+  [9/121] OK  qid=hmmt_feb_2026/32 s4  11734 tok  468.2s
+  [10/121] OK  qid=hmmt_nov_2025/1 s5  12382 tok  501.1s
+  [11/121] --  qid=hmmt_nov_2025/9 s4  13013 tok  533.9s
+  [12/121] OK  qid=hmmt_nov_2025/5 s4  13321 tok  550.2s
+  [13/121] OK  qid=hmmt_nov_2025/4 s4  14851 tok  634.2s
+  [14/121] OK  qid=hmmt_feb_2026/13 s5  15220 tok  655.3s
+  [15/121] OK  qid=hmmt_feb_2026/22 s5  16519 tok  731.3s
+  [16/121] OK  qid=hmmt_feb_2026/32 s5  18272 tok  840.3s
+  [17/121] OK  qid=hmmt_nov_2025/5 s5  18281 tok  841.0s
+  [18/121] OK  qid=hmmt_nov_2025/4 s5  18386 tok  847.8s
+  [19/121] OK  qid=hmmt_nov_2025/18 s4  18759 tok  871.5s
+  [20/121] OK  qid=hmmt_feb_2026/26 s5  19009 tok  887.4s
+  [21/121] OK  qid=hmmt_feb_2026/8 s5  19336 tok  908.1s
+  [22/121] OK  qid=hmmt_nov_2025/15 s5  20112 tok  958.1s
+  [23/121] OK  qid=hmmt_nov_2025/2 s4  20344 tok  973.3s
+  [24/121] --  qid=hmmt_feb_2026/10 s5  20807 tok 1003.6s
+  [25/121] OK  qid=hmmt_feb_2025/22 s4  21499 tok 1050.7s
+  [26/121] OK  qid=hmmt_nov_2025/3 s5  22134 tok 1095.5s
+  [27/121] --  qid=hmmt_feb_2026/31 s4  23077 tok 1162.9s
+  [28/121] OK  qid=hmmt_feb_2026/22 s4  23583 tok 1200.2s
+  [29/121] OK  qid=hmmt_feb_2025/15 s5  24020 tok 1232.7s
+  [30/121] --  qid=hmmt_feb_2026/31 s5  24293 tok 1253.0s
+  [31/121] OK  qid=hmmt_nov_2025/3 s4  24417 tok 1262.2s
+  [32/121] OK  qid=hmmt_feb_2026/28 s4  25072 tok 1311.5s
+  [33/121] OK  qid=hmmt_nov_2025/7 s5  25119 tok 1315.0s
+  [34/121] OK  qid=hmmt_nov_2025/17 s5  25275 tok 1326.5s
+  [35/121] OK  qid=hmmt_nov_2025/20 s4  17347 tok 1044.1s
+  [36/121] --  qid=hmmt_nov_2025/19 s5  17643 tok 1060.1s
+  [37/121] --  qid=hmmt_feb_2026/33 s4  25834 tok 1367.4s
+  [38/121] OK  qid=hmmt_feb_2026/26 s4  25959 tok 1376.5s
+  [39/121] --  qid=hmmt_feb_2026/9 s4  27001 tok 1454.6s
+  [40/121] --  qid=hmmt_feb_2026/20 s5  27170 tok 1467.4s
+  [41/121] OK  qid=hmmt_nov_2025/23 s5  14237 tok  939.8s
+  [42/121] OK  qid=hmmt_nov_2025/18 s5  20478 tok 1245.1s
+  [43/121] OK  qid=hmmt_nov_2025/23 s4  15515 tok 1021.5s
+  [44/121] --  qid=hmmt_feb_2025/17 s5  28158 tok 1542.1s
+  [45/121] OK  qid=hmmt_nov_2025/17 s4  28228 tok 1547.3s
+  [46/121] --  qid=hmmt_feb_2025/19 s4  28305 tok 1552.9s
+  [47/121] --  qid=hmmt_feb_2026/7 s5  28420 tok 1561.2s
+  [48/121] --  qid=hmmt_feb_2026/33 s5  28430 tok 1562.0s
+  [49/121] OK  qid=hmmt_nov_2025/25 s5  11951 tok  833.6s
+  [50/121] OK  qid=hmmt_feb_2026/5 s4  28531 tok 1569.2s
+  [51/121] OK  qid=hmmt_nov_2025/6 s4  29168 tok 1615.3s
+  [52/121] OK  qid=hmmt_nov_2025/6 s5  29193 tok 1617.2s
+  [53/121] --  qid=hmmt_nov_2025/10 s4  29529 tok 1641.3s
+  [54/121] --  qid=hmmt_feb_2025/19 s5  29608 tok 1646.9s
+  [55/121] --  qid=hmmt_nov_2025/19 s4  22163 tok 1374.3s
+  [56/121] OK  qid=hmmt_feb_2025/15 s4  30075 tok 1679.1s
+  [57/121] --  qid=hmmt_feb_2025/24 s5  30236 tok 1690.0s
+  [58/121] OK  qid=hmmt_nov_2025/29 s5   9927 tok  719.3s
+  [59/121] OK  qid=hmmt_nov_2025/22 s4  20083 tok 1303.5s
+  [60/121] --  qid=hmmt_feb_2026/25 s5  30545 tok 1710.8s
+  [61/121] --  qid=hmmt_nov_2025/2 s5  30654 tok 1717.9s
+  [62/121] OK  qid=hmmt_feb_2026/3 s5  30807 tok 1727.9s
+  [63/121] OK  qid=hmmt_nov_2025/21 s5  21762 tok 1400.3s
+  [64/121] OK  qid=hmmt_nov_2025/7 s4  31719 tok 1787.0s
+  [65/121] TR  qid=hmmt_feb_2025/14 s5  32000 tok 1805.2s
+  [66/121] TR  qid=hmmt_feb_2025/20 s5  32000 tok 1805.3s
+  [67/121] TR  qid=hmmt_feb_2026/15 s5  32000 tok 1805.3s
+  [68/121] TR  qid=hmmt_feb_2026/7 s4  32000 tok 1805.3s
+  [69/121] TR  qid=hmmt_feb_2025/25 s4  32000 tok 1805.3s
+  [70/121] TR  qid=hmmt_feb_2025/29 s4  32000 tok 1805.3s
+  [71/121] TR  qid=hmmt_feb_2026/5 s5  32000 tok 1805.3s
+  [72/121] TR  qid=hmmt_feb_2025/25 s5  32000 tok 1805.3s
+  [73/121] TR  qid=hmmt_feb_2025/18 s5  32000 tok 1805.3s
+  [74/121] TR  qid=hmmt_feb_2026/17 s4  32000 tok 1805.3s
+  [75/121] TR  qid=hmmt_feb_2025/27 s4  32000 tok 1805.3s
+  [76/121] TR  qid=hmmt_feb_2026/19 s4  32000 tok 1805.3s
+  [77/121] TR  qid=hmmt_feb_2026/15 s4  32000 tok 1805.3s
+  [78/121] TR  qid=hmmt_feb_2025/18 s4  32000 tok 1805.3s
+  [79/121] TR  qid=hmmt_feb_2025/30 s4  32000 tok 1805.3s
+  [80/121] TR  qid=hmmt_feb_2025/30 s5  32000 tok 1805.3s
+  [81/121] TR  qid=hmmt_feb_2026/18 s4  32000 tok 1805.3s
+  [82/121] TR  qid=hmmt_feb_2026/9 s5  32000 tok 1805.3s
+  [83/121] TR  qid=hmmt_feb_2025/20 s4  32000 tok 1805.4s
+  [84/121] TR  qid=hmmt_feb_2026/19 s5  32000 tok 1805.3s
+  [85/121] TR  qid=hmmt_feb_2026/20 s4  32000 tok 1805.3s
+  [86/121] TR  qid=hmmt_feb_2026/17 s5  32000 tok 1805.3s
+  [87/121] TR  qid=hmmt_feb_2026/3 s4  32000 tok 1805.4s
+  [88/121] TR  qid=hmmt_feb_2026/18 s5  32000 tok 1805.3s
+  [89/121] TR  qid=hmmt_feb_2025/29 s5  32000 tok 1805.4s
+  [90/121] TR  qid=hmmt_feb_2026/16 s4  32000 tok 1805.4s
+  [91/121] TR  qid=hmmt_feb_2026/30 s5  32000 tok 1805.3s
+  [92/121] TR  qid=hmmt_feb_2026/27 s4  32000 tok 1805.3s
+  [93/121] TR  qid=hmmt_feb_2026/28 s5  32000 tok 1805.3s
+  [94/121] TR  qid=hmmt_feb_2026/27 s5  32000 tok 1805.3s
+  [95/121] TR  qid=hmmt_feb_2026/25 s4  32000 tok 1805.4s
+  [96/121] TR  qid=hmmt_feb_2026/29 s4  32000 tok 1805.3s
+  [97/121] TR  qid=hmmt_nov_2025/8 s5  32000 tok 1805.3s
+  [98/121] TR  qid=hmmt_feb_2026/30 s4  32000 tok 1805.4s
+  [99/121] TR  qid=hmmt_nov_2025/8 s4  32000 tok 1805.3s
+  [100/121] TR  qid=hmmt_nov_2025/13 s4  32000 tok 1805.3s
+  [101/121] TR  qid=hmmt_nov_2025/13 s5  32000 tok 1805.3s
+  [102/121] TR  qid=hmmt_feb_2026/29 s5  32000 tok 1805.4s
+  [103/121] TR  qid=hmmt_nov_2025/10 s5  32000 tok 1805.3s
+  [104/121] TR  qid=hmmt_nov_2025/15 s4  32000 tok 1805.3s
+  [105/121] TR  qid=hmmt_nov_2025/16 s4  32000 tok 1805.3s
+  [106/121] TR  qid=hmmt_nov_2025/16 s5  32000 tok 1805.4s
+  [107/121] OK  qid=hmmt_nov_2025/29 s4  11960 tok  848.5s
+  [108/121] OK  qid=hmmt_nov_2025/25 s4  18818 tok 1186.3s
+  [109/121] OK  qid=hmmt_nov_2025/24 s4  21305 tok 1301.7s
+  [110/121] --  qid=hmmt_nov_2025/20 s5  28331 tok 1572.7s
+  [111/121] OK  qid=hmmt_nov_2025/24 s5  22577 tok 1267.2s
+  [112/121] --  qid=hmmt_nov_2025/28 s4  18798 tok 1020.5s
+  [113/121] --  qid=hmmt_nov_2025/28 s5  19837 tok 1021.8s
+  [114/121] OK  qid=hmmt_nov_2025/27 s4  22869 tok 1115.5s
+  [115/121] TR  qid=hmmt_nov_2025/21 s4  32000 tok 1597.2s
+  [116/121] --  qid=hmmt_nov_2025/22 s5  30285 tok 1507.0s
+  [117/121] TR  qid=hmmt_nov_2025/26 s4  32000 tok 1258.7s
+  [118/121] TR  qid=hmmt_nov_2025/26 s5  32000 tok 1258.1s
+  [119/121] TR  qid=hmmt_nov_2025/27 s5  32000 tok 1233.6s
+  [120/121] TR  qid=hmmt_nov_2025/30 s4  32000 tok 1125.3s
+  [121/121] TR  qid=hmmt_nov_2025/30 s5  32000 tok 1084.7s
+{
+ "dataset": "data/pools/final/hmmt_eval.jsonl",
+ "label": "a1_b15",
+ "tiers": null,
+ "shard": null,
+ "n": 306,
+ "skipped": 0,
+ "skipped_requests": [],
+ "problems": 153,
+ "samples_per_problem": 2,
+ "first_sample": 4,
+ "complete": true,
+ "accuracy": 0.5261437908496732,
+ "parse_rate": 0.7549019607843137,
+ "truncation_rate": 0.2875816993464052,
+ "mean_completion_tokens": 22757.179738562092,
+ "model": "qwen-3.5-4b",
+ "max_new_tokens": 32000,
+ "logit_bias": null,
+ "seeds": [
+  46,
+  47
+ ],
+ "prompt": "graders' build_math_prompt + eval_config.yaml math_instruction (31e1a8d)",
+ "grading": "graders' extract_boxed_answer + answers_match (math_verify)"
+}
+wrote results/fint_a2_v_a1_b15_a1final_calf153_c24k.json

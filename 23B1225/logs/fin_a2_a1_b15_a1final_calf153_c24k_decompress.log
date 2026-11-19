@@ -1,0 +1,168 @@
+[restore] checkpoint /home/marimo/CS6013/23B1225/artifacts/sub20_a1_b15_a1final_calf153_c24k/compressed
+[restore] model_name 'Qwen-3.5-4B' (logged only; nothing is fetched)
+[restore] format cs6013-q-v3  technique gptqv2  entries 723  aliases 1
+[loading] skeleton Qwen3_5ForConditionalGeneration via _from_config(dtype) (recorded:Qwen3_5ForConditionalGeneration)
+[restore] filled 723 tensors, 1 aliases
+[restore] dtype rule: 24 tensors set to fp32, the rest bf16
+[restore] head penalty: untied lm_head, 6 rows moved by b*u (b [-1.5], |u| 0.1328)
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:03<00:00,  3.16s/it]Writing model shards: 100%|██████████| 1/1 [00:03<00:00,  3.16s/it]
+[restore] copied sidecars: ['chat_template.jinja', 'generation_config.json', 'merges.txt', 'preprocessor_config.json', 'tokenizer.json', 'tokenizer_config.json', 'video_preprocessor_config.json', 'vocab.json']
+[restore] verified untied head: differs from the embedding at exactly the 6 penalised rows
+[restore] verified 724 floating tensors against the dtype rule
+[restore] wrote /home/marimo/CS6013/23B1225/artifacts/sub20_a1_b15_a1final_calf153_c24k/restored
+{
+ "keys": {
+  "model.language_model.layers.0.mlp.down_proj.weight": {
+   "coef": 0.9982,
+   "rel_delta": 0.009814,
+   "rel_quant_err": 0.231499
+  },
+  "model.language_model.layers.23.mlp.down_proj.weight": {
+   "coef": 1.0011,
+   "rel_delta": 0.012086,
+   "rel_quant_err": 0.114968
+  },
+  "model.language_model.layers.9.mlp.down_proj.weight": {
+   "coef": 1.0004,
+   "rel_delta": 0.010447,
+   "rel_quant_err": 0.107399
+  }
+ },
+ "min_coef": 0.5,
+ "pass": true
+}
+Loading weights:   0%|          | 0/724 [00:00<?, ?it/s]Loading weights:   0%|          | 1/724 [00:00<01:32,  7.80it/s]Loading weights:   0%|          | 2/724 [00:00<01:58,  6.10it/s]Loading weights:   6%|▋         | 46/724 [00:00<00:04, 150.64it/s]Loading weights:  13%|█▎        | 93/724 [00:00<00:02, 251.21it/s]Loading weights:  18%|█▊        | 133/724 [00:00<00:01, 296.20it/s]Loading weights:  24%|██▍       | 173/724 [00:00<00:01, 323.82it/s]Loading weights:  29%|██▉       | 211/724 [00:00<00:01, 336.24it/s]Loading weights:  36%|███▌      | 258/724 [00:00<00:01, 371.76it/s]Loading weights:  42%|████▏     | 305/724 [00:01<00:01, 399.70it/s]Loading weights:  48%|████▊     | 347/724 [00:01<00:00, 389.86it/s]Loading weights:  54%|█████▍    | 394/724 [00:01<00:00, 407.79it/s]Loading weights:  62%|██████▏   | 447/724 [00:01<00:00, 443.07it/s]Loading weights:  93%|█████████▎| 674/724 [00:01<00:00, 977.40it/s]Loading weights: 100%|██████████| 724/724 [00:01<00:00, 486.57it/s]
+{
+ "all_positions": {
+  "n": 189486,
+  "mean": 0.9930610060691833,
+  "std": 0.03944486752152443,
+  "p05": 0.9283182621002197,
+  "p50": 0.9949020147323608,
+  "p95": 1.052760124206543
+ },
+ "tokens": {
+  "13784": {
+   "candidate_share": 0.039100516587495804,
+   "shift_where_candidate": {
+    "n": 7409,
+    "mean": 0.9989625811576843,
+    "std": 0.036184974014759064,
+    "p05": 0.9407806396484375,
+    "p50": 1.0005818605422974,
+    "p95": 1.0532162189483643
+   },
+   "logit": {
+    "n": 189486,
+    "mean": 3.091409921646118,
+    "std": 4.5706787109375,
+    "p05": -1.8367979526519775,
+    "p50": 1.984234094619751,
+    "p95": 12.017009735107422
+   },
+   "row_change_per_unit_bias": 0.24117609858512878
+  },
+  "13428": {
+   "candidate_share": 0.056864362210035324,
+   "shift_where_candidate": {
+    "n": 10775,
+    "mean": 0.9938924312591553,
+    "std": 0.03676895797252655,
+    "p05": 0.9319220185279846,
+    "p50": 0.9959625005722046,
+    "p95": 1.0493029356002808
+   },
+   "logit": {
+    "n": 189486,
+    "mean": 3.5206527709960938,
+    "std": 4.597536563873291,
+    "p05": -0.9596930146217346,
+    "p50": 2.2305855751037598,
+    "p95": 13.700258255004883
+   },
+   "row_change_per_unit_bias": 0.24331746995449066
+  },
+  "3655": {
+   "candidate_share": 0.012328088283538818,
+   "shift_where_candidate": {
+    "n": 2336,
+    "mean": 0.9980924129486084,
+    "std": 0.03736225888133049,
+    "p05": 0.9386335015296936,
+    "p50": 0.9993175268173218,
+    "p95": 1.0545991659164429
+   },
+   "logit": {
+    "n": 189486,
+    "mean": 3.1843178272247314,
+    "std": 3.6801931858062744,
+    "p05": -1.5837368965148926,
+    "p50": 2.4463789463043213,
+    "p95": 10.52627944946289
+   },
+   "row_change_per_unit_bias": 0.2137359231710434
+  },
+  "50821": {
+   "candidate_share": 0.006923994515091181,
+   "shift_where_candidate": {
+    "n": 1312,
+    "mean": 1.0000495910644531,
+    "std": 0.0324016809463501,
+    "p05": 0.949693500995636,
+    "p50": 1.0000293254852295,
+    "p95": 1.0502464771270752
+   },
+   "logit": {
+    "n": 189486,
+    "mean": 0.5439160466194153,
+    "std": 3.713449716567993,
+    "p05": -3.7639389038085938,
+    "p50": -0.12762635946273804,
+    "p95": 7.330534934997559
+   },
+   "row_change_per_unit_bias": 0.22870352864265442
+  },
+  "32645": {
+   "candidate_share": 0.009198568761348724,
+   "shift_where_candidate": {
+    "n": 1743,
+    "mean": 0.9969921708106995,
+    "std": 0.03353511169552803,
+    "p05": 0.9418953061103821,
+    "p50": 0.9983512759208679,
+    "p95": 1.0488184690475464
+   },
+   "logit": {
+    "n": 189486,
+    "mean": 1.489708423614502,
+    "std": 3.381354808807373,
+    "p05": -2.2603237628936768,
+    "p50": 0.8088428974151611,
+    "p95": 8.534479141235352
+   },
+   "row_change_per_unit_bias": 0.24225714802742004
+  },
+  "20734": {
+   "candidate_share": 0.0037153142038732767,
+   "shift_where_candidate": {
+    "n": 704,
+    "mean": 0.9998378753662109,
+    "std": 0.0312140304595232,
+    "p05": 0.9491241574287415,
+    "p50": 1.0005097389221191,
+    "p95": 1.049363374710083
+   },
+   "logit": {
+    "n": 189486,
+    "mean": 0.3746424913406372,
+    "std": 3.4874887466430664,
+    "p05": -3.965150833129883,
+    "p50": -0.14743730425834656,
+    "p95": 6.642605781555176
+   },
+   "row_change_per_unit_bias": 0.22930732369422913
+  }
+ },
+ "positions": 189486,
+ "u_source": "/home/marimo/CS6013/23B1225/artifacts/sub20_a1_b15_a1final_calf153_c24k/compressed"
+}

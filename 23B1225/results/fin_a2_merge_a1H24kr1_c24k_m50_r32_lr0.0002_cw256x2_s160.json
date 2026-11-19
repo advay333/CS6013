@@ -1,0 +1,30 @@
+{
+ "base": "/home/marimo/.cache/huggingface/hub/models--Qwen--Qwen3.5-4B/snapshots/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+ "trained": "/home/marimo/CS6013/23B1225/artifacts/train/_dl/a1H24kr1_c24k_m50_r32_lr0.0002_cw256x2_s160/final",
+ "mode": "lora",
+ "keys_changed": 200,
+ "relative_change_by_family": {
+  "linear_attn.in_proj_qkv": 0.012248,
+  "linear_attn.in_proj_z": 0.013458,
+  "linear_attn.out_proj": 0.011415,
+  "mlp.down_proj": 0.01087,
+  "mlp.gate_proj": 0.01675,
+  "mlp.up_proj": 0.018633,
+  "self_attn.k_proj": 0.016152,
+  "self_attn.o_proj": 0.01035,
+  "self_attn.q_proj": 0.014441,
+  "self_attn.v_proj": 0.009847
+ },
+ "tensors_by_family": {
+  "linear_attn.in_proj_qkv": 24,
+  "linear_attn.in_proj_z": 24,
+  "linear_attn.out_proj": 24,
+  "mlp.down_proj": 32,
+  "mlp.gate_proj": 32,
+  "mlp.up_proj": 32,
+  "self_attn.k_proj": 8,
+  "self_attn.o_proj": 8,
+  "self_attn.q_proj": 8,
+  "self_attn.v_proj": 8
+ }
+}
