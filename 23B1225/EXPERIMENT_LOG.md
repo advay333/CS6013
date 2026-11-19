@@ -2963,3 +2963,26 @@ as W08 S02; only the code of the 200 decoder linears differs (and no AWQ on them
   sharing sample indices hid each other's traces (would have hit A2's HMMT traces). Now by trace
   text; manifest records the chosen qids and per-file counts; --calib_out writes calibration.
   Notebook: notebooks/final_pa2_fold_molab.py (HF final_a2/).
+
+### 2026-11-19 - A2 result: pick a2_b30
+* Run: training resumed after the HF private quota filled at step 50 (ckpt pushes every 4 steps kept
+  ~38 GB of history in the train repo); SAVE_EVERY now 25. Declaration: results/fin_a2_decl_f153_c24k.md.
+* All 153 (candidates samples 4-5; base 8 old seeds): a2_b30 0.542, a2_b15 0.539, a1_b15 0.526,
+  a1old_b30 0.500, base 0.466. a2_b30 vs base +0.077 [+0.033, +0.122] p 0.001 (49/21).
+  b choice is a coin flip for both (A2 -3 vs -1.5 +0.003; A1 -1.5 vs old -3 +0.026 p 0.38, and that
+  pair also differs in calibration).
+* Unseen 61 (fresh samples; base 8-9): base 0.049, a2_b30 0.148 (+0.098 [+0.033, +0.164] p 0.007),
+  a1_b15 0.139 (+0.090 p 0.04). A2 - A1 +0.008 [-0.082, +0.090]: no sign of lost generalisation, but
+  only 26 of 61 were solved by any model, so only a large loss would show. The gain over base on
+  unseen is termination (trunc 0.90 -> 0.34), not reasoning (acc given parsed 0.29 -> 0.21).
+* By group (a2_b30 / a1_b15): trained by both 0.857 / 0.857 (21), A2 only 0.789 / 0.761 (71).
+  A2's all-153 edge over A1 is mostly its own trained problems.
+* Midterm-50 (trained on) %, samples 4/5: a2_b30 46/50, a1_b15 46/48. (Label fixed: these are %.)
+* Rule: PICK a2_b30 -> TRAIN_REPO a2_artifacts/sub20_a2_b30_a2f153_c24k_r32_lr2e-04_cw256x2_s0_calf153_c24k.
+* 2026-11-19: created the public HF repo advay333/23B1225-Final-Compression20-Submission01 (empty).
+  notebooks/final_p07_sub20_rehearsal_molab.py copies the pick into it (file-by-file hash check, b and
+  calibration read back), then: bare uv sync + offline decompress of origin/main's
+  Final/Compression_20/Submission01, and the graders' 31e1a8d eval.sh on the midterm 50 (seed 42).
+  eval.sh rejects the label `Final` (WeekNN only), so the run uses a copy patched in exactly three
+  strings to accept it; checked locally on the vendored copy: our row passes, a Week08 HF name or a
+  Submission02 path still fail.

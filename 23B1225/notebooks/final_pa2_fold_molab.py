@@ -70,7 +70,9 @@ def _():
     # problems of normal difficulty. 0 = every usable HMMT trace is trained on (the plan, 2026-11-18).
     HOLD_SLICE = 0
     LORA_RANK, LR, CLOSE_WINDOW, CLOSE_WEIGHT = 32, 2e-4, 256, 2.0
-    TOKENS_PER_STEP, SAVE_EVERY, CHUNK_STEPS, MAX_STEPS = 131072, 4, 25, 0   # 0 = one epoch
+    # SAVE_EVERY = CHUNK_STEPS: every hub checkpoint push keeps its old copy in the repo's history
+    # (4 filled the 100 GB private quota, 2026-11-18); not a --resume key, so safe to change mid-run
+    TOKENS_PER_STEP, SAVE_EVERY, CHUNK_STEPS, MAX_STEPS = 131072, 25, 25, 0   # 0 = one epoch
     CALIB_N, CALIB_MIN = 128, 12000   # calibration: traces drawn from the SFT set, completion >= 12K
     EVAL_FIRST, EVAL_SAMPLES = 4, 2   # candidates' fresh samples (0-3 chose A2's traces)
     BASE_FIRST = 8                    # base's fresh samples on the unseen set (0-7 chose them)
@@ -1090,8 +1092,9 @@ def _(
     for _g, _q in _groups.items():
         _md.append(f"| {_g} | {len(_q)} | " + " | ".join(f"{rates(VOUT[n], _q, _fresh)['acc']:.3f}"
                                                         for n in _names) + " |")
-    _md += ["", "Midterm-50 (TRAINED ON; graders' metric, one sample each): " + "; ".join(
-        f"{n} " + "/".join(f"{100 * rates(VOUT[n], MID50, {s})['acc']:.0f}" for s in sorted(_fresh)) for n in _names)]
+    _md += ["", f"Midterm-50 (TRAINED ON; graders' metric) accuracy %, samples {sorted(_fresh)}: " + "; ".join(
+        f"{n} " + "% / ".join(f"{100 * rates(VOUT[n], MID50, {s})['acc']:.0f}" for s in sorted(_fresh)) + "%"
+        for n in _names)]
 
     # 4. the decision (fixed before the run, 2026-11-18)
     _p21 = _j_ua["paired"][_best2]
