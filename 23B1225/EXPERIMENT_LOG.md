@@ -2986,3 +2986,33 @@ as W08 S02; only the code of the 200 decoder linears differs (and no AWQ on them
   eval.sh rejects the label `Final` (WeekNN only), so the run uses a copy patched in exactly three
   strings to accept it; checked locally on the vendored copy: our row passes, a Week08 HF name or a
   Submission02 path still fail.
+* 2026-11-19 REHEARSAL OK (results/fin_p07_final_20_submission01.json): submission repo sha 3a1d0ca,
+  11 files identical to the pick; bare uv sync -> torch CUDA 12.9; offline decompress 3.5 min, untied
+  head verified; graders' eval.sh (label patch only) status ok, size_frac 0.191808, midterm 50 seed 42:
+  25/50 = 50.0 (parse 0.72; Week08 S02 scored 38 at the midterm). Midterm 50 is trained on, so the
+  honest estimate stays hmmt_eval 0.542 / unseen 0.148. 20% locked unless the TAs change the rules.
+
+### 2026-11-21 - 10% step 1 (Q1): low-rate rot_ecsq recipes + screening notebook
+* Budget: 10% = 865.3 MB text; compress.py aborts above 9.75% (843.6 MB). Fixed parts (embedding
+  int4 g64 62,334 rows 81.3 MB + kept tensors 9.8 MB) = 91.1 MB, so the 200 decoder linears
+  (3.565 B weights) get <= 1.69 bpw; 1.67 -> ~9.65%. A recovery adapter shipped in the artifact
+  costs bpw too (r16 bf16 ~0.13), hence a rate curve.
+* rot_ecsq below 2 bpw, measured locally on real Qwen3.5-4B tensors (8 tensors, 6 families):
+  rate control exact to 0.8 bpw (stored = target -0.004); RTN relative Frobenius error 0.77/0.69/
+  0.60/0.51/0.43/0.37/0.32 at 0.8/1.0/1.2/1.4/1.6/1.8/2.0 bpw, identical across families
+  (Hadamard makes rows Gaussian); 84%/55% zero codes at 0.8/1.6. GPTQv2 (power-law H) lifts the
+  Frobenius error x1.15 (0.81 at 1.0 bpw) while cutting H-weighted error 7x.
+* => Compression_10 ecsq error tripwire 0.80 -> 1.20 (int2's; scrambled codes still fail; the
+  tiny model reached 0.95 at 1.6 bpw nominal = 1.27 code bits). Compression_20 untouched (locked).
+* tools/make_low_recipe.py: a20_ecsq_eq's per-tensor bits -> flat / scale / shift to a numel-
+  weighted mean, clamped [1.2, 4.0]; other rules unchanged. At 1.67: scale 1.26-1.80, shift
+  1.20-1.84 (so scale ~ shift; only flat vs shift screened). tests/test_low_recipe.py ALL PASS
+  (assign maths, real recipe + manifest, submission loader, tiny Compression_10 pipeline at 1.6
+  bpw -> Restorer). test_ternary, test_head_penalty_pipeline still pass.
+* Compression_10 synced to Compression_20's compress.py (head-penalty flags; TARGET_PCT 10) +
+  head_penalty.json + a20_ecsq_eq.json (base recipe). Default config still a10_tern until a pick.
+* notebooks/final_q1_screen10_molab.py (HF final_q1/): A2 merged + A2 teacher cache on the P1
+  proxy (rebuilt, not stored); ref = shipped 20% vs A2 teacher; flat_1p67 vs shift_1p67; the
+  kl_last256 winner at 1.52 / 1.37; compare table; winner artifact -> train repo q1_artifacts/.
+  No head penalty on candidates; calibration = A2's pinned. Helpers dry-run on real files
+  (shipped 20% metadata: linear bpw 3.5197; B2 proxy files: paired deltas = the B2 log's).

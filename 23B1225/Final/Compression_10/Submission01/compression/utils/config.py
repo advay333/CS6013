@@ -58,8 +58,11 @@ DEFAULT_ERROR_CEILINGS = {
     # Gaussian is ~0.5, all-zeros scores 1.00), so the same tripwire.
     "tern": 1.20,
     "int3": 0.80,
-    # rot_ecsq (any rate): E3 put it at <= int3 error from ~2.5 bpw up; same tripwire.
-    "ecsq": 0.80,
+    # rot_ecsq: the 10% builds run it at 1.2-1.9 bpw, where legitimate error is int2-like
+    # (RTN 0.60 at 1.2 bpw on real tensors; GPTQv2's error feedback lifts it, 0.81 measured
+    # at 1.0 bpw, up to 0.95 on the tiny model's out_proj), so it gets int2's tripwire:
+    # scrambled codes still fail. (The 20% folder keeps 0.80: it runs ecsq at >= 2.7 bpw.)
+    "ecsq": 1.20,
     "int4": 0.50,
     "int8": 0.15,
 }
