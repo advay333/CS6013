@@ -1,0 +1,15 @@
+[restore] checkpoint /home/marimo/CS6013/23B1225/artifacts/q1_ref20/compressed
+[restore] model_name 'Qwen-3.5-4B' (logged only; nothing is fetched)
+[restore] format cs6013-q-v3  technique gptqv2  entries 723  aliases 1
+[loading] skeleton Qwen3_5ForConditionalGeneration via _from_config(dtype) (recorded:Qwen3_5ForConditionalGeneration)
+[restore] filled 723 tensors, 1 aliases
+[restore] dtype rule: 24 tensors set to fp32, the rest bf16
+[restore] head penalty: untied lm_head, 6 rows moved by b*u (b [-3.0], |u| 0.1337)
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:04<00:00,  4.72s/it]Writing model shards: 100%|██████████| 1/1 [00:04<00:00,  4.72s/it]
+[restore] copied sidecars: ['chat_template.jinja', 'generation_config.json', 'merges.txt', 'preprocessor_config.json', 'tokenizer.json', 'tokenizer_config.json', 'video_preprocessor_config.json', 'vocab.json']
+[restore] verified untied head: differs from the embedding at exactly the 6 penalised rows
+[restore] verified 724 floating tensors against the dtype rule
+[restore] wrote /home/marimo/CS6013/23B1225/artifacts/q1_ref20/restored
+Loading weights:   0%|          | 0/724 [00:00<?, ?it/s]Loading weights:   0%|          | 1/724 [00:00<03:13,  3.74it/s]Loading weights:   6%|▋         | 47/724 [00:00<00:04, 159.47it/s]Loading weights:  14%|█▍        | 100/724 [00:00<00:02, 276.84it/s]Loading weights:  21%|██        | 149/724 [00:00<00:01, 338.17it/s]Loading weights:  27%|██▋       | 197/724 [00:00<00:01, 378.84it/s]Loading weights:  33%|███▎      | 240/724 [00:00<00:01, 384.34it/s]Loading weights:  39%|███▉      | 284/724 [00:00<00:01, 400.57it/s]Loading weights:  45%|████▌     | 328/724 [00:00<00:00, 411.50it/s]Loading weights:  51%|█████     | 371/724 [00:01<00:00, 400.87it/s]Loading weights:  57%|█████▋    | 413/724 [00:01<00:00, 403.26it/s]Loading weights:  81%|████████  | 586/724 [00:01<00:00, 789.37it/s]Loading weights: 100%|██████████| 724/724 [00:01<00:00, 525.72it/s]
+[proxy] ref20: {"traces": 32, "tokens": 697199, "kl": 0.017733260021321594, "nll": 0.40595306654786417, "base_nll": 0.38768365061617777, "agree": 0.9598479049757225, "nll_gap": 0.018269415931686406, "kl_last256": 0.0059955447613901924, "lq_think_end": -0.20489226989229792, "lp_think_end": -0.2146592784774839, "lq_im_end": -0.007786360821597782, "lp_im_end": -0.017122052561887813, "q_think_end_window": 0.00042035186870026386, "p_think_end_window": 0.00035711561976958794}
+[proxy] -> results/fin_q1_proxy_ref20.json

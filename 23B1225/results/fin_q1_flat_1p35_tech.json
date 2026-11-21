@@ -1,0 +1,17 @@
+{
+ "name": "gptqv2",
+ "recipe": "/home/marimo/CS6013/23B1225/Final/Compression_10/Submission01/compression/techniques/gptqv2/recipes/a10_q1_flat_1p35.json",
+ "calibration": "hf://advay333/23B1225-cs6013-traces@2b876efb90772b41ad46f7fb075296252ebc14f2/final_a2/calib/a2_calib_f153_c24k.jsonl",
+ "calib_samples": 64,
+ "calib_seqlen": 32768,
+ "calib_min_len": 512,
+ "calib_seed": 42,
+ "percdamp": null,
+ "blocksize": 128,
+ "tokenizer": null,
+ "alpha": 0.25,
+ "compare_v1": false,
+ "use_awq": false,
+ "awq_grid": 20,
+ "awq_exclude": []
+}

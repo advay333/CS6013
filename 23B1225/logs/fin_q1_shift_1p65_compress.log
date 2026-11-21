@@ -1,0 +1,266 @@
+[pipeline] technique gptqv2  target 10.0%  margin 0.25  device cuda
+[pipeline] configs valid: GPTQv2Config
+[pipeline] source /home/marimo/CS6013/23B1225/artifacts/merged_a2f153_c24k_r32_lr2e-04_cw256x2_s0
+[loading] Qwen3_5ForConditionalGeneration  (config.architectures:Qwen3_5ForConditionalGeneration)
+Loading weights:   0%|          | 0/723 [00:00<?, ?it/s]Loading weights:  55%|█████▌    | 399/723 [00:00<00:00, 3981.29it/s]Loading weights: 100%|██████████| 723/723 [00:00<00:00, 5611.23it/s]
+[loading] restored 48 fp32 tensors from the base files
+[vision] vision tensors   297  params    333,514,240 (6.44%)
+[vision] language tensors   427  params  4,841,450,496 (93.56%)
+[pipeline] eligible 426  aliases 1  vision 297
+[calib-v2] 64 sequences  tokens min=12233 max=23955 total=1,154,312
+[gptqv2] 200 targets; 226 other tensors encoded: int4_g64_rows x1, raw x225
+[gptqv2] alpha 0.25  compare_v1 False  use_awq False  awq_grid 20  awq_exclude []
+[gptqv2] captured 64 batches; layer types linear_attention (first at 0), full_attention (first at 3)
+[gptqv2] layer  0 linear_attn.out_proj         ecsq1.7422  gptqv2       v2-rtn=-2.0250  bpw=1.745 (target 1.7422, passes 1)  ecsq total 2.2 MiB  asym=0.0000
+[gptqv2] layer  0 linear_attn.in_proj_qkv      ecsq1.8053  gptqv2       v2-rtn=-1202.3156  bpw=1.806 (target 1.8053, passes 2)  ecsq total 6.7 MiB  asym=0.0000
+[gptqv2] layer  0 linear_attn.in_proj_z        ecsq1.8086  gptqv2       v2-rtn=-684.4745  bpw=1.809 (target 1.8086, passes 2)  ecsq total 9.0 MiB  asym=0.0000
+[gptqv2] layer  0 mlp.gate_proj                ecsq1.2     gptqv2       v2-rtn=-67.6491  bpw=1.206 (target 1.2, passes 3)  ecsq total 12.3 MiB  asym=0.0000
+[gptqv2] layer  0 mlp.up_proj                  ecsq1.8115  gptqv2       v2-rtn=-23.0430  bpw=1.814 (target 1.8115, passes 2)  ecsq total 17.5 MiB  asym=0.0000
+[gptqv2] layer  0 mlp.down_proj                ecsq1.2     gptqv2       v2-rtn=-0.1492  bpw=1.207 (target 1.2, passes 3)  ecsq total 20.8 MiB  asym=0.0000
+[gptqv2] layer  0/31 done in   37.7s  elapsed    0.6 min  eta   19.5 min
+[gptqv2] layer  1 linear_attn.out_proj         ecsq1.7774  gptqv2       v2-rtn=-0.0892  bpw=1.781 (target 1.7774, passes 2)  ecsq total 23.1 MiB  asym=0.0387
+[gptqv2] layer  1 linear_attn.in_proj_qkv      ecsq1.8039  gptqv2       v2-rtn=-458.2866  bpw=1.803 (target 1.8039, passes 2)  ecsq total 27.6 MiB  asym=0.0136
+[gptqv2] layer  1 linear_attn.in_proj_z        ecsq1.8076  gptqv2       v2-rtn=-228.1032  bpw=1.807 (target 1.8076, passes 2)  ecsq total 29.8 MiB  asym=0.0136
+[gptqv2] layer  1 mlp.gate_proj                ecsq1.2     gptqv2       v2-rtn=-110.4676  bpw=1.203 (target 1.2, passes 3)  ecsq total 33.2 MiB  asym=0.0662
+[gptqv2] layer  1 mlp.up_proj                  ecsq1.8108  gptqv2       v2-rtn=-38.6880  bpw=1.812 (target 1.8108, passes 2)  ecsq total 38.3 MiB  asym=0.0662
+[gptqv2] layer  1 mlp.down_proj                ecsq1.2     gptqv2       v2-rtn=-0.2275  bpw=1.205 (target 1.2, passes 3)  ecsq total 41.7 MiB  asym=0.0963
+[gptqv2] layer  1/31 done in   37.9s  elapsed    1.3 min  eta   18.9 min
+[gptqv2] layer  2 linear_attn.out_proj         ecsq1.7824  gptqv2       v2-rtn=-0.1483  bpw=1.786 (target 1.7824, passes 2)  ecsq total 43.9 MiB  asym=0.0486
+[gptqv2] layer  2 linear_attn.in_proj_qkv      ecsq1.8063  gptqv2       v2-rtn=-626.4514  bpw=1.805 (target 1.8063, passes 2)  ecsq total 48.5 MiB  asym=0.0146
+[gptqv2] layer  2 linear_attn.in_proj_z        ecsq1.8083  gptqv2       v2-rtn=-319.8015  bpw=1.807 (target 1.8083, passes 2)  ecsq total 50.7 MiB  asym=0.0146
+[gptqv2] layer  2 mlp.gate_proj                ecsq1.2     gptqv2       v2-rtn=-139.9436  bpw=1.201 (target 1.2, passes 3)  ecsq total 54.1 MiB  asym=0.0673
+[gptqv2] layer  2 mlp.up_proj                  ecsq1.8113  gptqv2       v2-rtn=-43.4841  bpw=1.811 (target 1.8113, passes 2)  ecsq total 59.2 MiB  asym=0.0673
+[gptqv2] layer  2 mlp.down_proj                ecsq1.2     gptqv2       v2-rtn=-0.4764  bpw=1.202 (target 1.2, passes 3)  ecsq total 62.6 MiB  asym=0.0233
+[gptqv2] layer  2/31 done in   38.7s  elapsed    1.9 min  eta   18.4 min
+[gptqv2] layer  3 self_attn.q_proj             ecsq1.8058  gptqv2       v2-rtn=-1875.2003  bpw=1.804 (target 1.8058, passes 2)  ecsq total 67.1 MiB  asym=0.0212
+[gptqv2] layer  3 self_attn.k_proj             ecsq1.8169  gptqv2       v2-rtn=-157.5461  bpw=1.815 (target 1.8169, passes 2)  ecsq total 67.6 MiB  asym=0.0212
+[gptqv2] layer  3 self_attn.v_proj             ecsq1.8163  gptqv2       v2-rtn=-177.7649  bpw=1.814 (target 1.8163, passes 2)  ecsq total 68.2 MiB  asym=0.0212
+[gptqv2] layer  3 self_attn.o_proj             ecsq1.7643  gptqv2       v2-rtn=-0.6078  bpw=1.766 (target 1.7643, passes 2)  ecsq total 70.4 MiB  asym=0.0546
+[gptqv2] layer  3 mlp.gate_proj                ecsq1.2     gptqv2       v2-rtn=-165.4069  bpw=1.214 (target 1.2, passes 2)  ecsq total 73.8 MiB  asym=0.0858
+[gptqv2] layer  3 mlp.up_proj                  ecsq1.8107  gptqv2       v2-rtn=-57.1906  bpw=1.810 (target 1.8107, passes 2)  ecsq total 78.9 MiB  asym=0.0858
+[gptqv2] layer  3 mlp.down_proj                ecsq1.2     gptqv2       v2-rtn=-0.4869  bpw=1.202 (target 1.2, passes 3)  ecsq total 82.3 MiB  asym=0.1421
+[gptqv2] layer  3/31 done in   29.6s  elapsed    2.4 min  eta   16.8 min
+[gptqv2] layer  4 linear_attn.out_proj         ecsq1.7601  gptqv2       v2-rtn=-0.3236  bpw=1.763 (target 1.7601, passes 2)  ecsq total 84.5 MiB  asym=0.1428
+[gptqv2] layer  4 linear_attn.in_proj_qkv      ecsq1.8066  gptqv2       v2-rtn=-725.3731  bpw=1.805 (target 1.8066, passes 2)  ecsq total 89.0 MiB  asym=0.0281
+[gptqv2] layer  4 linear_attn.in_proj_z        ecsq1.8095  gptqv2       v2-rtn=-391.3897  bpw=1.808 (target 1.8095, passes 2)  ecsq total 91.3 MiB  asym=0.0281
+[gptqv2] layer  4 mlp.gate_proj                ecsq1.2     gptqv2       v2-rtn=-431.5021  bpw=1.212 (target 1.2, passes 2)  ecsq total 94.7 MiB  asym=0.0408
+[gptqv2] layer  4 mlp.up_proj                  ecsq1.8098  gptqv2       v2-rtn=-142.7846  bpw=1.809 (target 1.8098, passes 2)  ecsq total 99.8 MiB  asym=0.0408
+[gptqv2] layer  4 mlp.down_proj                ecsq1.2     gptqv2       v2-rtn=-0.7130  bpw=1.215 (target 1.2, passes 2)  ecsq total 103.2 MiB  asym=0.1622
+[gptqv2] layer  4/31 done in   37.6s  elapsed    3.0 min  eta   16.3 min
+[gptqv2] layer  5 linear_attn.out_proj         ecsq1.7649  gptqv2       v2-rtn=-0.6962  bpw=1.766 (target 1.7649, passes 2)  ecsq total 105.4 MiB  asym=0.0776
+[gptqv2] layer  5 linear_attn.in_proj_qkv      ecsq1.8059  gptqv2       v2-rtn=-970.6508  bpw=1.804 (target 1.8059, passes 2)  ecsq total 109.9 MiB  asym=0.0352
+[gptqv2] layer  5 linear_attn.in_proj_z        ecsq1.8083  gptqv2       v2-rtn=-510.9863  bpw=1.807 (target 1.8083, passes 2)  ecsq total 112.2 MiB  asym=0.0352
+[gptqv2] layer  5 mlp.gate_proj                ecsq1.2     gptqv2       v2-rtn=-557.9524  bpw=1.209 (target 1.2, passes 2)  ecsq total 115.6 MiB  asym=0.0472
+[gptqv2] layer  5 mlp.up_proj                  ecsq1.8089  gptqv2       v2-rtn=-167.8084  bpw=1.807 (target 1.8089, passes 2)  ecsq total 120.7 MiB  asym=0.0472
+[gptqv2] layer  5 mlp.down_proj                ecsq1.2     gptqv2       v2-rtn=-1.1790  bpw=1.201 (target 1.2, passes 3)  ecsq total 124.0 MiB  asym=0.1949
+[gptqv2] layer  5/31 done in   38.2s  elapsed    3.7 min  eta   15.9 min
+[gptqv2] layer  6 linear_attn.out_proj         ecsq1.7711  gptqv2       v2-rtn=-0.8721  bpw=1.774 (target 1.7711, passes 2)  ecsq total 126.3 MiB  asym=0.1400
+[gptqv2] layer  6 linear_attn.in_proj_qkv      ecsq1.8014  gptqv2       v2-rtn=-1018.4493  bpw=1.800 (target 1.8014, passes 2)  ecsq total 130.8 MiB  asym=0.0409
+[gptqv2] layer  6 linear_attn.in_proj_z        ecsq1.8052  gptqv2       v2-rtn=-420.7705  bpw=1.804 (target 1.8052, passes 2)  ecsq total 133.0 MiB  asym=0.0409
+[gptqv2] layer  6 mlp.gate_proj                ecsq1.2     gptqv2       v2-rtn=-874.9069  bpw=1.209 (target 1.2, passes 2)  ecsq total 136.4 MiB  asym=0.0489
+[gptqv2] layer  6 mlp.up_proj                  ecsq1.8062  gptqv2       v2-rtn=-246.6728  bpw=1.805 (target 1.8062, passes 2)  ecsq total 141.5 MiB  asym=0.0489
+[gptqv2] layer  6 mlp.down_proj                ecsq1.2     gptqv2       v2-rtn=-1.6445  bpw=1.203 (target 1.2, passes 3)  ecsq total 144.9 MiB  asym=0.1812
+[gptqv2] layer  6/31 done in   37.9s  elapsed    4.3 min  eta   15.3 min
+[gptqv2] layer  7 self_attn.q_proj             ecsq1.7996  gptqv2       v2-rtn=-1118.4154  bpw=1.799 (target 1.7996, passes 2)  ecsq total 149.4 MiB  asym=0.0487
+[gptqv2] layer  7 self_attn.k_proj             ecsq1.7932  gptqv2       v2-rtn=-115.4649  bpw=1.792 (target 1.7932, passes 2)  ecsq total 149.9 MiB  asym=0.0487
+[gptqv2] layer  7 self_attn.v_proj             ecsq1.806   gptqv2       v2-rtn=-118.3120  bpw=1.804 (target 1.806, passes 2)  ecsq total 150.5 MiB  asym=0.0487
+[gptqv2] layer  7 self_attn.o_proj             ecsq1.7682  gptqv2       v2-rtn=-2.8614  bpw=1.770 (target 1.7682, passes 2)  ecsq total 152.7 MiB  asym=0.1735
+[gptqv2] layer  7 mlp.gate_proj                ecsq1.2     gptqv2       v2-rtn=-748.2946  bpw=1.208 (target 1.2, passes 2)  ecsq total 156.1 MiB  asym=0.0831
+[gptqv2] layer  7 mlp.up_proj                  ecsq1.8067  gptqv2       v2-rtn=-194.1780  bpw=1.805 (target 1.8067, passes 2)  ecsq total 161.2 MiB  asym=0.0831
+[gptqv2] layer  7 mlp.down_proj                ecsq1.2     gptqv2       v2-rtn=-1.7204  bpw=1.203 (target 1.2, passes 3)  ecsq total 164.6 MiB  asym=0.3175
+[gptqv2] layer  7/31 done in   29.0s  elapsed    4.8 min  eta   14.3 min
+[gptqv2] layer  8 linear_attn.out_proj         ecsq1.7711  gptqv2       v2-rtn=-0.9488  bpw=1.773 (target 1.7711, passes 2)  ecsq total 166.8 MiB  asym=0.2086
+[gptqv2] layer  8 linear_attn.in_proj_qkv      ecsq1.8016  gptqv2       v2-rtn=-962.9924  bpw=1.800 (target 1.8016, passes 2)  ecsq total 171.3 MiB  asym=0.0702
+[gptqv2] layer  8 linear_attn.in_proj_z        ecsq1.8033  gptqv2       v2-rtn=-432.4031  bpw=1.802 (target 1.8033, passes 2)  ecsq total 173.5 MiB  asym=0.0702
+[gptqv2] layer  8 mlp.gate_proj                ecsq1.8081  gptqv2       v2-rtn=-307.3402  bpw=1.807 (target 1.8081, passes 2)  ecsq total 178.6 MiB  asym=0.0886
+[gptqv2] layer  8 mlp.up_proj                  ecsq1.8059  gptqv2       v2-rtn=-212.1523  bpw=1.805 (target 1.8059, passes 2)  ecsq total 183.7 MiB  asym=0.0886
+[gptqv2] layer  8 mlp.down_proj                ecsq1.804   gptqv2       v2-rtn=-1.0369  bpw=1.804 (target 1.804, passes 2)  ecsq total 188.8 MiB  asym=0.3406
+[gptqv2] layer  8/31 done in   36.7s  elapsed    5.4 min  eta   13.8 min
+[gptqv2] layer  9 linear_attn.out_proj         ecsq1.7763  gptqv2       v2-rtn=-0.9746  bpw=1.778 (target 1.7763, passes 2)  ecsq total 191.0 MiB  asym=0.2563
+[gptqv2] layer  9 linear_attn.in_proj_qkv      ecsq1.8016  gptqv2       v2-rtn=-1057.1709  bpw=1.800 (target 1.8016, passes 2)  ecsq total 195.5 MiB  asym=0.0711
+[gptqv2] layer  9 linear_attn.in_proj_z        ecsq1.8042  gptqv2       v2-rtn=-454.1167  bpw=1.804 (target 1.8042, passes 2)  ecsq total 197.7 MiB  asym=0.0711
+[gptqv2] layer  9 mlp.gate_proj                ecsq1.8073  gptqv2       v2-rtn=-281.0952  bpw=1.807 (target 1.8073, passes 2)  ecsq total 202.8 MiB  asym=0.0926
+[gptqv2] layer  9 mlp.up_proj                  ecsq1.8052  gptqv2       v2-rtn=-220.8629  bpw=1.805 (target 1.8052, passes 2)  ecsq total 207.9 MiB  asym=0.0926
+[gptqv2] layer  9 mlp.down_proj                ecsq1.8032  gptqv2       v2-rtn=-0.8942  bpw=1.803 (target 1.8032, passes 2)  ecsq total 213.0 MiB  asym=0.3535
+[gptqv2] layer  9/31 done in   37.0s  elapsed    6.0 min  eta   13.2 min
+[gptqv2] layer 10 linear_attn.out_proj         ecsq1.7832  gptqv2       v2-rtn=-1.0237  bpw=1.785 (target 1.7832, passes 2)  ecsq total 215.2 MiB  asym=0.3066
+[gptqv2] layer 10 linear_attn.in_proj_qkv      ecsq1.7987  gptqv2       v2-rtn=-1014.2515  bpw=1.798 (target 1.7987, passes 2)  ecsq total 219.7 MiB  asym=0.0701
+[gptqv2] layer 10 linear_attn.in_proj_z        ecsq1.804   gptqv2       v2-rtn=-434.8498  bpw=1.803 (target 1.804, passes 2)  ecsq total 221.9 MiB  asym=0.0701
+[gptqv2] layer 10 mlp.gate_proj                ecsq1.8031  gptqv2       v2-rtn=-301.4273  bpw=1.803 (target 1.8031, passes 2)  ecsq total 227.0 MiB  asym=0.0907
+[gptqv2] layer 10 mlp.up_proj                  ecsq1.7998  gptqv2       v2-rtn=-269.7228  bpw=1.799 (target 1.7998, passes 2)  ecsq total 232.1 MiB  asym=0.0907
+[gptqv2] layer 10 mlp.down_proj                ecsq1.7952  gptqv2       v2-rtn=-1.0004  bpw=1.795 (target 1.7952, passes 2)  ecsq total 237.1 MiB  asym=0.3383
+[gptqv2] layer 10/31 done in   36.8s  elapsed    6.6 min  eta   12.6 min
+[gptqv2] layer 11 self_attn.q_proj             ecsq1.795   gptqv2       v2-rtn=-911.7631  bpw=1.795 (target 1.795, passes 2)  ecsq total 241.6 MiB  asym=0.0723
+[gptqv2] layer 11 self_attn.k_proj             ecsq1.792   gptqv2       v2-rtn=-96.4663  bpw=1.791 (target 1.792, passes 2)  ecsq total 242.2 MiB  asym=0.0723
+[gptqv2] layer 11 self_attn.v_proj             ecsq1.8039  gptqv2       v2-rtn=-101.1549  bpw=1.802 (target 1.8039, passes 2)  ecsq total 242.7 MiB  asym=0.0723
+[gptqv2] layer 11 self_attn.o_proj             ecsq1.7748  gptqv2       v2-rtn=-5.0531  bpw=1.776 (target 1.7748, passes 2)  ecsq total 245.0 MiB  asym=0.2930
+[gptqv2] layer 11 mlp.gate_proj                ecsq1.8056  gptqv2       v2-rtn=-276.3553  bpw=1.805 (target 1.8056, passes 2)  ecsq total 250.0 MiB  asym=0.1200
+[gptqv2] layer 11 mlp.up_proj                  ecsq1.8016  gptqv2       v2-rtn=-256.2175  bpw=1.800 (target 1.8016, passes 2)  ecsq total 255.1 MiB  asym=0.1200
+[gptqv2] layer 11 mlp.down_proj                ecsq1.7979  gptqv2       v2-rtn=-1.1822  bpw=1.798 (target 1.7979, passes 2)  ecsq total 260.2 MiB  asym=0.4170
+[gptqv2] layer 11/31 done in   28.2s  elapsed    7.1 min  eta   11.8 min
+[gptqv2] layer 12 linear_attn.out_proj         ecsq1.774   gptqv2       v2-rtn=-1.4492  bpw=1.778 (target 1.774, passes 2)  ecsq total 262.4 MiB  asym=0.2552
+[gptqv2] layer 12 linear_attn.in_proj_qkv      ecsq1.7981  gptqv2       v2-rtn=-1082.2242  bpw=1.797 (target 1.7981, passes 2)  ecsq total 266.9 MiB  asym=0.0810
+[gptqv2] layer 12 linear_attn.in_proj_z        ecsq1.8035  gptqv2       v2-rtn=-425.3494  bpw=1.803 (target 1.8035, passes 2)  ecsq total 269.1 MiB  asym=0.0810
+[gptqv2] layer 12 mlp.gate_proj                ecsq1.8043  gptqv2       v2-rtn=-271.1229  bpw=1.804 (target 1.8043, passes 2)  ecsq total 274.2 MiB  asym=0.1175
+[gptqv2] layer 12 mlp.up_proj                  ecsq1.8007  gptqv2       v2-rtn=-252.7790  bpw=1.800 (target 1.8007, passes 2)  ecsq total 279.3 MiB  asym=0.1175
+[gptqv2] layer 12 mlp.down_proj                ecsq1.7932  gptqv2       v2-rtn=-1.1062  bpw=1.793 (target 1.7932, passes 2)  ecsq total 284.3 MiB  asym=0.4068
+[gptqv2] layer 12/31 done in   36.8s  elapsed    7.7 min  eta   11.3 min
+[gptqv2] layer 13 linear_attn.out_proj         ecsq1.7824  gptqv2       v2-rtn=-1.1763  bpw=1.785 (target 1.7824, passes 2)  ecsq total 286.5 MiB  asym=0.3196
+[gptqv2] layer 13 linear_attn.in_proj_qkv      ecsq1.7986  gptqv2       v2-rtn=-1156.3383  bpw=1.798 (target 1.7986, passes 2)  ecsq total 291.0 MiB  asym=0.0824
+[gptqv2] layer 13 linear_attn.in_proj_z        ecsq1.8043  gptqv2       v2-rtn=-497.6779  bpw=1.803 (target 1.8043, passes 2)  ecsq total 293.3 MiB  asym=0.0824
+[gptqv2] layer 13 mlp.gate_proj                ecsq1.8043  gptqv2       v2-rtn=-269.7729  bpw=1.804 (target 1.8043, passes 2)  ecsq total 298.4 MiB  asym=0.1189
+[gptqv2] layer 13 mlp.up_proj                  ecsq1.8016  gptqv2       v2-rtn=-249.0660  bpw=1.801 (target 1.8016, passes 2)  ecsq total 303.4 MiB  asym=0.1189
+[gptqv2] layer 13 mlp.down_proj                ecsq1.791   gptqv2       v2-rtn=-1.0899  bpw=1.790 (target 1.791, passes 2)  ecsq total 308.5 MiB  asym=0.4037
+[gptqv2] layer 13/31 done in   37.4s  elapsed    8.3 min  eta   10.7 min
+[gptqv2] layer 14 linear_attn.out_proj         ecsq1.7674  gptqv2       v2-rtn=-1.8307  bpw=1.770 (target 1.7674, passes 2)  ecsq total 310.7 MiB  asym=0.2244
+[gptqv2] layer 14 linear_attn.in_proj_qkv      ecsq1.7981  gptqv2       v2-rtn=-1107.6319  bpw=1.797 (target 1.7981, passes 2)  ecsq total 315.2 MiB  asym=0.0808
+[gptqv2] layer 14 linear_attn.in_proj_z        ecsq1.8027  gptqv2       v2-rtn=-446.2405  bpw=1.802 (target 1.8027, passes 2)  ecsq total 317.4 MiB  asym=0.0808
+[gptqv2] layer 14 mlp.gate_proj                ecsq1.8035  gptqv2       v2-rtn=-296.6798  bpw=1.803 (target 1.8035, passes 2)  ecsq total 322.5 MiB  asym=0.1113
+[gptqv2] layer 14 mlp.up_proj                  ecsq1.8006  gptqv2       v2-rtn=-292.6553  bpw=1.800 (target 1.8006, passes 2)  ecsq total 327.5 MiB  asym=0.1113
+[gptqv2] layer 14 mlp.down_proj                ecsq1.7882  gptqv2       v2-rtn=-1.3243  bpw=1.788 (target 1.7882, passes 2)  ecsq total 332.6 MiB  asym=0.3819
+[gptqv2] layer 14/31 done in   36.8s  elapsed    8.9 min  eta   10.1 min
+[gptqv2] layer 15 self_attn.q_proj             ecsq1.7988  gptqv2       v2-rtn=-782.7468  bpw=1.798 (target 1.7988, passes 2)  ecsq total 337.1 MiB  asym=0.0961
+[gptqv2] layer 15 self_attn.k_proj             ecsq1.7988  gptqv2       v2-rtn=-82.0775  bpw=1.798 (target 1.7988, passes 2)  ecsq total 337.6 MiB  asym=0.0961
+[gptqv2] layer 15 self_attn.v_proj             ecsq1.7952  gptqv2       v2-rtn=-113.3617  bpw=1.793 (target 1.7952, passes 2)  ecsq total 338.2 MiB  asym=0.0961
+[gptqv2] layer 15 self_attn.o_proj             ecsq1.7861  gptqv2       v2-rtn=-8.2190  bpw=1.789 (target 1.7861, passes 2)  ecsq total 340.4 MiB  asym=0.2810
+[gptqv2] layer 15 mlp.gate_proj                ecsq1.8045  gptqv2       v2-rtn=-288.0546  bpw=1.803 (target 1.8045, passes 2)  ecsq total 345.5 MiB  asym=0.1402
+[gptqv2] layer 15 mlp.up_proj                  ecsq1.8012  gptqv2       v2-rtn=-292.2670  bpw=1.800 (target 1.8012, passes 2)  ecsq total 350.6 MiB  asym=0.1402
+[gptqv2] layer 15 mlp.down_proj                ecsq1.7898  gptqv2       v2-rtn=-1.9718  bpw=1.790 (target 1.7898, passes 2)  ecsq total 355.6 MiB  asym=0.3772
+[gptqv2] layer 15/31 done in   28.3s  elapsed    9.4 min  eta    9.4 min
+[gptqv2] layer 16 linear_attn.out_proj         ecsq1.769   gptqv2       v2-rtn=-2.6322  bpw=1.772 (target 1.769, passes 2)  ecsq total 357.8 MiB  asym=0.3028
+[gptqv2] layer 16 linear_attn.in_proj_qkv      ecsq1.7988  gptqv2       v2-rtn=-1089.0685  bpw=1.798 (target 1.7988, passes 2)  ecsq total 362.3 MiB  asym=0.0894
+[gptqv2] layer 16 linear_attn.in_proj_z        ecsq1.2     gptqv2       v2-rtn=-1074.4288  bpw=1.211 (target 1.2, passes 2)  ecsq total 363.8 MiB  asym=0.0894
+[gptqv2] layer 16 mlp.gate_proj                ecsq1.8029  gptqv2       v2-rtn=-304.9642  bpw=1.802 (target 1.8029, passes 2)  ecsq total 368.9 MiB  asym=0.1433
+[gptqv2] layer 16 mlp.up_proj                  ecsq1.8006  gptqv2       v2-rtn=-288.9247  bpw=1.800 (target 1.8006, passes 2)  ecsq total 373.9 MiB  asym=0.1433
+[gptqv2] layer 16 mlp.down_proj                ecsq1.7871  gptqv2       v2-rtn=-2.3947  bpw=1.788 (target 1.7871, passes 2)  ecsq total 379.0 MiB  asym=0.3514
+[gptqv2] layer 16/31 done in   36.9s  elapsed   10.0 min  eta    8.8 min
+[gptqv2] layer 17 linear_attn.out_proj         ecsq1.7846  gptqv2       v2-rtn=-2.5185  bpw=1.786 (target 1.7846, passes 2)  ecsq total 381.2 MiB  asym=0.2855
+[gptqv2] layer 17 linear_attn.in_proj_qkv      ecsq1.7967  gptqv2       v2-rtn=-1310.8468  bpw=1.796 (target 1.7967, passes 2)  ecsq total 385.7 MiB  asym=0.0911
+[gptqv2] layer 17 linear_attn.in_proj_z        ecsq1.2     gptqv2       v2-rtn=-1106.1887  bpw=1.210 (target 1.2, passes 2)  ecsq total 387.2 MiB  asym=0.0911
+[gptqv2] layer 17 mlp.gate_proj                ecsq1.8029  gptqv2       v2-rtn=-311.9278  bpw=1.802 (target 1.8029, passes 2)  ecsq total 392.3 MiB  asym=0.1437
+[gptqv2] layer 17 mlp.up_proj                  ecsq1.8011  gptqv2       v2-rtn=-309.5686  bpw=1.800 (target 1.8011, passes 2)  ecsq total 397.3 MiB  asym=0.1437
+[gptqv2] layer 17 mlp.down_proj                ecsq1.7872  gptqv2       v2-rtn=-3.0300  bpw=1.788 (target 1.7872, passes 2)  ecsq total 402.4 MiB  asym=0.3404
+[gptqv2] layer 17/31 done in   36.8s  elapsed   10.6 min  eta    8.3 min
+[gptqv2] layer 18 linear_attn.out_proj         ecsq1.7581  gptqv2       v2-rtn=-4.4962  bpw=1.760 (target 1.7581, passes 2)  ecsq total 404.6 MiB  asym=0.2608
+[gptqv2] layer 18 linear_attn.in_proj_qkv      ecsq1.7992  gptqv2       v2-rtn=-1164.7404  bpw=1.798 (target 1.7992, passes 2)  ecsq total 409.1 MiB  asym=0.0986
+[gptqv2] layer 18 linear_attn.in_proj_z        ecsq1.2     gptqv2       v2-rtn=-1113.8371  bpw=1.212 (target 1.2, passes 2)  ecsq total 410.6 MiB  asym=0.0986
+[gptqv2] layer 18 mlp.gate_proj                ecsq1.799   gptqv2       v2-rtn=-413.1779  bpw=1.799 (target 1.799, passes 2)  ecsq total 415.6 MiB  asym=0.1473
+[gptqv2] layer 18 mlp.up_proj                  ecsq1.7985  gptqv2       v2-rtn=-392.8651  bpw=1.798 (target 1.7985, passes 2)  ecsq total 420.7 MiB  asym=0.1473
+[gptqv2] layer 18 mlp.down_proj                ecsq1.775   gptqv2       v2-rtn=-5.9093  bpw=1.778 (target 1.775, passes 2)  ecsq total 425.7 MiB  asym=0.2744
+[gptqv2] layer 18/31 done in   36.8s  elapsed   11.3 min  eta    7.7 min
+[gptqv2] layer 19 self_attn.q_proj             ecsq1.7962  gptqv2       v2-rtn=-826.5451  bpw=1.797 (target 1.7962, passes 2)  ecsq total 430.2 MiB  asym=0.1441
+[gptqv2] layer 19 self_attn.k_proj             ecsq1.7958  gptqv2       v2-rtn=-82.3425  bpw=1.796 (target 1.7958, passes 2)  ecsq total 430.7 MiB  asym=0.1441
+[gptqv2] layer 19 self_attn.v_proj             ecsq1.7821  gptqv2       v2-rtn=-142.2093  bpw=1.782 (target 1.7821, passes 2)  ecsq total 431.3 MiB  asym=0.1441
+[gptqv2] layer 19 self_attn.o_proj             ecsq1.7764  gptqv2       v2-rtn=-18.6880  bpw=1.778 (target 1.7764, passes 2)  ecsq total 433.5 MiB  asym=0.1616
+[gptqv2] layer 19 mlp.gate_proj                ecsq1.8009  gptqv2       v2-rtn=-446.2002  bpw=1.801 (target 1.8009, passes 2)  ecsq total 438.6 MiB  asym=0.1451
+[gptqv2] layer 19 mlp.up_proj                  ecsq1.8003  gptqv2       v2-rtn=-418.3817  bpw=1.800 (target 1.8003, passes 2)  ecsq total 443.7 MiB  asym=0.1451
+[gptqv2] layer 19 mlp.down_proj                ecsq1.7802  gptqv2       v2-rtn=-9.3930  bpw=1.786 (target 1.7802, passes 2)  ecsq total 448.7 MiB  asym=0.2450
+[gptqv2] layer 19/31 done in   28.1s  elapsed   11.7 min  eta    7.0 min
+[gptqv2] layer 20 linear_attn.out_proj         ecsq1.7517  gptqv2       v2-rtn=-5.8542  bpw=1.757 (target 1.7517, passes 2)  ecsq total 450.9 MiB  asym=0.1597
+[gptqv2] layer 20 linear_attn.in_proj_qkv      ecsq1.803   gptqv2       v2-rtn=-1671.1758  bpw=1.804 (target 1.803, passes 2)  ecsq total 455.4 MiB  asym=0.1121
+[gptqv2] layer 20 linear_attn.in_proj_z        ecsq1.2     gptqv2       v2-rtn=-1680.2892  bpw=1.201 (target 1.2, passes 3)  ecsq total 456.9 MiB  asym=0.1121
+[gptqv2] layer 20 mlp.gate_proj                ecsq1.8004  gptqv2       v2-rtn=-607.9598  bpw=1.801 (target 1.8004, passes 2)  ecsq total 462.0 MiB  asym=0.1329
+[gptqv2] layer 20 mlp.up_proj                  ecsq1.8007  gptqv2       v2-rtn=-430.0855  bpw=1.801 (target 1.8007, passes 2)  ecsq total 467.0 MiB  asym=0.1329
+[gptqv2] layer 20 mlp.down_proj                ecsq1.7911  gptqv2       v2-rtn=-7.5315  bpw=1.796 (target 1.7911, passes 2)  ecsq total 472.1 MiB  asym=0.2064
+[gptqv2] layer 20/31 done in   37.0s  elapsed   12.3 min  eta    6.5 min
+[gptqv2] layer 21 linear_attn.out_proj         ecsq1.7414  gptqv2       v2-rtn=-5.9466  bpw=1.746 (target 1.7414, passes 2)  ecsq total 474.2 MiB  asym=0.1809
+[gptqv2] layer 21 linear_attn.in_proj_qkv      ecsq1.8048  gptqv2       v2-rtn=-1676.0570  bpw=1.806 (target 1.8048, passes 2)  ecsq total 478.8 MiB  asym=0.1132
+[gptqv2] layer 21 linear_attn.in_proj_z        ecsq1.2     gptqv2       v2-rtn=-1782.3617  bpw=1.201 (target 1.2, passes 3)  ecsq total 480.3 MiB  asym=0.1132
+[gptqv2] layer 21 mlp.gate_proj                ecsq1.8013  gptqv2       v2-rtn=-677.6875  bpw=1.802 (target 1.8013, passes 2)  ecsq total 485.3 MiB  asym=0.1366
+[gptqv2] layer 21 mlp.up_proj                  ecsq1.8015  gptqv2       v2-rtn=-445.7001  bpw=1.802 (target 1.8015, passes 2)  ecsq total 490.4 MiB  asym=0.1366
+[gptqv2] layer 21 mlp.down_proj                ecsq1.7944  gptqv2       v2-rtn=-8.0801  bpw=1.798 (target 1.7944, passes 2)  ecsq total 495.5 MiB  asym=0.2286
+[gptqv2] layer 21/31 done in   37.0s  elapsed   13.0 min  eta    5.9 min
+[gptqv2] layer 22 linear_attn.out_proj         ecsq1.7616  gptqv2       v2-rtn=-5.3586  bpw=1.767 (target 1.7616, passes 2)  ecsq total 497.7 MiB  asym=0.1810
+[gptqv2] layer 22 linear_attn.in_proj_qkv      ecsq1.8062  gptqv2       v2-rtn=-1484.0290  bpw=1.806 (target 1.8062, passes 2)  ecsq total 502.2 MiB  asym=0.1160
+[gptqv2] layer 22 linear_attn.in_proj_z        ecsq1.2     gptqv2       v2-rtn=-1963.0285  bpw=1.215 (target 1.2, passes 2)  ecsq total 503.7 MiB  asym=0.1160
+[gptqv2] layer 22 mlp.gate_proj                ecsq1.8     gptqv2       v2-rtn=-904.2669  bpw=1.801 (target 1.8, passes 2)  ecsq total 508.8 MiB  asym=0.1315
+[gptqv2] layer 22 mlp.up_proj                  ecsq1.8023  gptqv2       v2-rtn=-524.4434  bpw=1.802 (target 1.8023, passes 2)  ecsq total 513.8 MiB  asym=0.1315
+[gptqv2] layer 22 mlp.down_proj                ecsq1.7993  gptqv2       v2-rtn=-13.9289  bpw=1.804 (target 1.7993, passes 2)  ecsq total 518.9 MiB  asym=0.1557
+[gptqv2] layer 22/31 done in   36.8s  elapsed   13.6 min  eta    5.3 min
+[gptqv2] layer 23 self_attn.q_proj             ecsq1.8025  gptqv2       v2-rtn=-978.9447  bpw=1.804 (target 1.8025, passes 2)  ecsq total 523.4 MiB  asym=0.1350
+[gptqv2] layer 23 self_attn.k_proj             ecsq1.7936  gptqv2       v2-rtn=-82.7405  bpw=1.794 (target 1.7936, passes 2)  ecsq total 524.0 MiB  asym=0.1350
+[gptqv2] layer 23 self_attn.v_proj             ecsq1.7803  gptqv2       v2-rtn=-165.3870  bpw=1.782 (target 1.7803, passes 2)  ecsq total 524.5 MiB  asym=0.1350
+[gptqv2] layer 23 self_attn.o_proj             ecsq1.7676  gptqv2       v2-rtn=-20.8812  bpw=1.769 (target 1.7676, passes 2)  ecsq total 526.7 MiB  asym=0.1028
+[gptqv2] layer 23 mlp.gate_proj                ecsq1.8053  gptqv2       v2-rtn=-775.9415  bpw=1.805 (target 1.8053, passes 2)  ecsq total 531.8 MiB  asym=0.1183
+[gptqv2] layer 23 mlp.up_proj                  ecsq1.8053  gptqv2       v2-rtn=-495.4978  bpw=1.805 (target 1.8053, passes 2)  ecsq total 536.9 MiB  asym=0.1183
+[gptqv2] layer 23 mlp.down_proj                ecsq1.7969  gptqv2       v2-rtn=-13.3603  bpw=1.804 (target 1.7969, passes 2)  ecsq total 542.0 MiB  asym=0.1671
+[gptqv2] layer 23/31 done in   28.0s  elapsed   14.0 min  eta    4.7 min
+[gptqv2] layer 24 linear_attn.out_proj         ecsq1.2     gptqv2       v2-rtn=-16.9927  bpw=1.206 (target 1.2, passes 3)  ecsq total 543.5 MiB  asym=0.1541
+[gptqv2] layer 24 linear_attn.in_proj_qkv      ecsq1.2     gptqv2       v2-rtn=-4112.6580  bpw=1.201 (target 1.2, passes 3)  ecsq total 546.5 MiB  asym=0.1070
+[gptqv2] layer 24 linear_attn.in_proj_z        ecsq1.2     gptqv2       v2-rtn=-1895.7190  bpw=1.201 (target 1.2, passes 3)  ecsq total 548.0 MiB  asym=0.1070
+[gptqv2] layer 24 mlp.gate_proj                ecsq1.2     gptqv2       v2-rtn=-2252.0378  bpw=1.201 (target 1.2, passes 3)  ecsq total 551.4 MiB  asym=0.1113
+[gptqv2] layer 24 mlp.up_proj                  ecsq1.8072  gptqv2       v2-rtn=-538.8151  bpw=1.808 (target 1.8072, passes 2)  ecsq total 556.5 MiB  asym=0.1113
+[gptqv2] layer 24 mlp.down_proj                ecsq1.8035  gptqv2       v2-rtn=-11.0072  bpw=1.810 (target 1.8035, passes 2)  ecsq total 561.5 MiB  asym=0.1764
+[gptqv2] layer 24/31 done in   38.1s  elapsed   14.7 min  eta    4.1 min
+[gptqv2] layer 25 linear_attn.out_proj         ecsq1.2     gptqv2       v2-rtn=-14.4076  bpw=1.205 (target 1.2, passes 3)  ecsq total 563.0 MiB  asym=0.1026
+[gptqv2] layer 25 linear_attn.in_proj_qkv      ecsq1.2     gptqv2       v2-rtn=-4637.4946  bpw=1.201 (target 1.2, passes 3)  ecsq total 566.0 MiB  asym=0.1027
+[gptqv2] layer 25 linear_attn.in_proj_z        ecsq1.2     gptqv2       v2-rtn=-2187.0538  bpw=1.201 (target 1.2, passes 3)  ecsq total 567.6 MiB  asym=0.1027
+[gptqv2] layer 25 mlp.gate_proj                ecsq1.2     gptqv2       v2-rtn=-2695.0923  bpw=1.201 (target 1.2, passes 3)  ecsq total 570.9 MiB  asym=0.1066
+[gptqv2] layer 25 mlp.up_proj                  ecsq1.8082  gptqv2       v2-rtn=-588.6362  bpw=1.809 (target 1.8082, passes 2)  ecsq total 576.0 MiB  asym=0.1066
+[gptqv2] layer 25 mlp.down_proj                ecsq1.8056  gptqv2       v2-rtn=-12.6884  bpw=1.812 (target 1.8056, passes 2)  ecsq total 581.1 MiB  asym=0.1553
+[gptqv2] layer 25/31 done in   37.9s  elapsed   15.3 min  eta    3.5 min
+[gptqv2] layer 26 linear_attn.out_proj         ecsq1.2     gptqv2       v2-rtn=-20.3931  bpw=1.202 (target 1.2, passes 3)  ecsq total 582.6 MiB  asym=0.0978
+[gptqv2] layer 26 linear_attn.in_proj_qkv      ecsq1.2     gptqv2       v2-rtn=-4021.7135  bpw=1.201 (target 1.2, passes 3)  ecsq total 585.6 MiB  asym=0.1016
+[gptqv2] layer 26 linear_attn.in_proj_z        ecsq1.2     gptqv2       v2-rtn=-2366.8472  bpw=1.201 (target 1.2, passes 3)  ecsq total 587.1 MiB  asym=0.1016
+[gptqv2] layer 26 mlp.gate_proj                ecsq1.2     gptqv2       v2-rtn=-3181.0520  bpw=1.201 (target 1.2, passes 3)  ecsq total 590.5 MiB  asym=0.1097
+[gptqv2] layer 26 mlp.up_proj                  ecsq1.8079  gptqv2       v2-rtn=-668.6136  bpw=1.809 (target 1.8079, passes 2)  ecsq total 595.6 MiB  asym=0.1097
+[gptqv2] layer 26 mlp.down_proj                ecsq1.8131  gptqv2       v2-rtn=-23.2412  bpw=1.817 (target 1.8131, passes 2)  ecsq total 600.7 MiB  asym=0.1121
+[gptqv2] layer 26/31 done in   38.0s  elapsed   15.9 min  eta    3.0 min
+[gptqv2] layer 27 self_attn.q_proj             ecsq1.7992  gptqv2       v2-rtn=-950.9630  bpw=1.801 (target 1.7992, passes 2)  ecsq total 605.2 MiB  asym=0.1323
+[gptqv2] layer 27 self_attn.k_proj             ecsq1.7876  gptqv2       v2-rtn=-81.4497  bpw=1.790 (target 1.7876, passes 2)  ecsq total 605.8 MiB  asym=0.1323
+[gptqv2] layer 27 self_attn.v_proj             ecsq1.7696  gptqv2       v2-rtn=-317.4546  bpw=1.772 (target 1.7696, passes 2)  ecsq total 606.3 MiB  asym=0.1323
+[gptqv2] layer 27 self_attn.o_proj             ecsq1.7688  gptqv2       v2-rtn=-55.6919  bpw=1.770 (target 1.7688, passes 2)  ecsq total 608.5 MiB  asym=0.1118
+[gptqv2] layer 27 mlp.gate_proj                ecsq1.2     gptqv2       v2-rtn=-3196.2152  bpw=1.215 (target 1.2, passes 2)  ecsq total 611.9 MiB  asym=0.1086
+[gptqv2] layer 27 mlp.up_proj                  ecsq1.8075  gptqv2       v2-rtn=-695.3120  bpw=1.808 (target 1.8075, passes 2)  ecsq total 617.0 MiB  asym=0.1086
+[gptqv2] layer 27 mlp.down_proj                ecsq1.8084  gptqv2       v2-rtn=-29.6833  bpw=1.813 (target 1.8084, passes 2)  ecsq total 622.1 MiB  asym=0.1374
+[gptqv2] layer 27/31 done in   28.0s  elapsed   16.4 min  eta    2.3 min
+[gptqv2] layer 28 linear_attn.out_proj         ecsq1.2     gptqv2       v2-rtn=-60.2466  bpw=1.206 (target 1.2, passes 3)  ecsq total 623.6 MiB  asym=0.1008
+[gptqv2] layer 28 linear_attn.in_proj_qkv      ecsq1.2     gptqv2       v2-rtn=-4805.1887  bpw=1.216 (target 1.2, passes 2)  ecsq total 626.7 MiB  asym=0.1020
+[gptqv2] layer 28 linear_attn.in_proj_z        ecsq1.2     gptqv2       v2-rtn=-2167.9052  bpw=1.201 (target 1.2, passes 3)  ecsq total 628.2 MiB  asym=0.1020
+[gptqv2] layer 28 mlp.gate_proj                ecsq1.2     gptqv2       v2-rtn=-3320.4373  bpw=1.214 (target 1.2, passes 2)  ecsq total 631.6 MiB  asym=0.1048
+[gptqv2] layer 28 mlp.up_proj                  ecsq1.8073  gptqv2       v2-rtn=-739.3041  bpw=1.807 (target 1.8073, passes 2)  ecsq total 636.7 MiB  asym=0.1048
+[gptqv2] layer 28 mlp.down_proj                ecsq1.7964  gptqv2       v2-rtn=-36.3529  bpw=1.802 (target 1.7964, passes 2)  ecsq total 641.7 MiB  asym=0.1436
+[gptqv2] layer 28/31 done in   37.6s  elapsed   17.0 min  eta    1.8 min
+[gptqv2] layer 29 linear_attn.out_proj         ecsq1.2     gptqv2       v2-rtn=-53.2546  bpw=1.204 (target 1.2, passes 3)  ecsq total 643.2 MiB  asym=0.2398
+[gptqv2] layer 29 linear_attn.in_proj_qkv      ecsq1.2     gptqv2       v2-rtn=-3640.9897  bpw=1.214 (target 1.2, passes 2)  ecsq total 646.3 MiB  asym=0.0983
+[gptqv2] layer 29 linear_attn.in_proj_z        ecsq1.2     gptqv2       v2-rtn=-2072.2763  bpw=1.216 (target 1.2, passes 2)  ecsq total 647.8 MiB  asym=0.0983
+[gptqv2] layer 29 mlp.gate_proj                ecsq1.2     gptqv2       v2-rtn=-3620.0457  bpw=1.214 (target 1.2, passes 2)  ecsq total 651.2 MiB  asym=0.1158
+[gptqv2] layer 29 mlp.up_proj                  ecsq1.8078  gptqv2       v2-rtn=-839.3198  bpw=1.808 (target 1.8078, passes 2)  ecsq total 656.3 MiB  asym=0.1158
+[gptqv2] layer 29 mlp.down_proj                ecsq1.7943  gptqv2       v2-rtn=-59.2303  bpw=1.798 (target 1.7943, passes 2)  ecsq total 661.4 MiB  asym=0.1221
+[gptqv2] layer 29/31 done in   37.4s  elapsed   17.7 min  eta    1.2 min
+[gptqv2] layer 30 linear_attn.out_proj         ecsq1.2     gptqv2       v2-rtn=-163.1708  bpw=1.204 (target 1.2, passes 3)  ecsq total 662.9 MiB  asym=0.1917
+[gptqv2] layer 30 linear_attn.in_proj_qkv      ecsq1.2     gptqv2       v2-rtn=-3798.2065  bpw=1.215 (target 1.2, passes 2)  ecsq total 665.9 MiB  asym=0.1027
+[gptqv2] layer 30 linear_attn.in_proj_z        ecsq1.2     gptqv2       v2-rtn=-1777.3582  bpw=1.200 (target 1.2, passes 3)  ecsq total 667.4 MiB  asym=0.1027
+[gptqv2] layer 30 mlp.gate_proj                ecsq1.2     gptqv2       v2-rtn=-3336.9457  bpw=1.215 (target 1.2, passes 2)  ecsq total 670.8 MiB  asym=0.1447
+[gptqv2] layer 30 mlp.up_proj                  ecsq1.8074  gptqv2       v2-rtn=-848.7673  bpw=1.808 (target 1.8074, passes 2)  ecsq total 675.9 MiB  asym=0.1447
+[gptqv2] layer 30 mlp.down_proj                ecsq1.7868  gptqv2       v2-rtn=-84.3867  bpw=1.792 (target 1.7868, passes 2)  ecsq total 680.9 MiB  asym=0.2133
+[gptqv2] layer 30/31 done in   37.5s  elapsed   18.3 min  eta    0.6 min
+[gptqv2] layer 31 self_attn.q_proj             ecsq1.8021  gptqv2       v2-rtn=-1070.3191  bpw=1.803 (target 1.8021, passes 2)  ecsq total 685.4 MiB  asym=0.1490
+[gptqv2] layer 31 self_attn.k_proj             ecsq1.7903  gptqv2       v2-rtn=-90.3342  bpw=1.792 (target 1.7903, passes 2)  ecsq total 686.0 MiB  asym=0.1490
+[gptqv2] layer 31 self_attn.v_proj             ecsq1.7908  gptqv2       v2-rtn=-326.3354  bpw=1.792 (target 1.7908, passes 2)  ecsq total 686.6 MiB  asym=0.1490
+[gptqv2] layer 31 self_attn.o_proj             ecsq1.7134  gptqv2       v2-rtn=-183.7638  bpw=1.717 (target 1.7134, passes 2)  ecsq total 688.7 MiB  asym=0.1977
+[gptqv2] layer 31 mlp.gate_proj                ecsq1.2     gptqv2       v2-rtn=-3156.1344  bpw=1.215 (target 1.2, passes 2)  ecsq total 692.1 MiB  asym=0.1578
+[gptqv2] layer 31 mlp.up_proj                  ecsq1.8078  gptqv2       v2-rtn=-983.0897  bpw=1.808 (target 1.8078, passes 2)  ecsq total 697.2 MiB  asym=0.1578
+[gptqv2] layer 31 mlp.down_proj                ecsq1.7686  gptqv2       v2-rtn=-290.0968  bpw=1.771 (target 1.7686, passes 2)  ecsq total 702.2 MiB  asym=0.3054
+[gptqv2] layer 31/31 done in   28.1s  elapsed   18.7 min  eta    0.0 min
+[gptqv2] {'targets': 200, 'gptqv2_chosen': 200, 'rtn_chosen': 0, 'chosen_by_candidate': {'gptqv2': 200}, 'gptqv2_exceptions': 0, 'asymmetry': {'median': 0.1118, 'max': 0.417}}
+[pipeline] entropy coding: 4.7 MiB saved in 0.08 min; int4 3.7513 b/code over 1 tensors
+[validation] relative reconstruction error by storage label:
+    ecsq  n= 200  median 0.4577  max 0.8313  ceiling 1.2
+    int4  n=   1  median 0.0934  max 0.0934  ceiling 0.5
+    raw   n= 225  median 0.0000  max 0.0022  ceiling 0.0066
+[validation] worst tensors:
+    0.8313  ecsq  model.language_model.layers.0.mlp.down_proj.weight
+    0.8258  ecsq  model.language_model.layers.28.linear_attn.out_proj.weight
+    0.8241  ecsq  model.language_model.layers.24.linear_attn.out_proj.weight
+    0.8212  ecsq  model.language_model.layers.25.linear_attn.out_proj.weight
+    0.8149  ecsq  model.language_model.layers.0.mlp.gate_proj.weight
+    0.8140  ecsq  model.language_model.layers.30.linear_attn.out_proj.weight
+    0.8103  ecsq  model.language_model.layers.29.linear_attn.out_proj.weight
+    0.8072  ecsq  model.language_model.layers.1.mlp.down_proj.weight
+    0.7862  ecsq  model.language_model.layers.1.mlp.gate_proj.weight
+    0.7840  ecsq  model.language_model.layers.26.linear_attn.out_proj.weight
+[size] text 827,406,000 bytes  vision 667,028,480 bytes  size_frac 9.562%  (graders' denominator 8.0585 GiB)
+[artifact] copied base assets verbatim: ['tokenizer.json', 'tokenizer_config.json', 'vocab.json', 'merges.txt', 'chat_template.jinja', 'preprocessor_config.json', 'video_preprocessor_config.json']
+[pipeline] saved to /home/marimo/CS6013/23B1225/artifacts/q1_shift_1p65/compressed
+[pipeline] post-save OK: size_frac 9.562% measured from disk with the graders' rule

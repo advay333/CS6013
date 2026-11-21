@@ -1,0 +1,13 @@
+[restore] checkpoint /home/marimo/CS6013/23B1225/artifacts/q1_flat_1p50/compressed
+[restore] model_name 'Qwen-3.5-4B' (logged only; nothing is fetched)
+[restore] format cs6013-q-v3  technique gptqv2  entries 723  aliases 1
+[loading] skeleton Qwen3_5ForConditionalGeneration via _from_config(dtype) (recorded:Qwen3_5ForConditionalGeneration)
+[restore] filled 723 tensors, 1 aliases
+[restore] dtype rule: 24 tensors set to fp32, the rest bf16
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:03<00:00,  3.89s/it]Writing model shards: 100%|██████████| 1/1 [00:03<00:00,  3.89s/it]
+[restore] copied sidecars: ['chat_template.jinja', 'generation_config.json', 'merges.txt', 'preprocessor_config.json', 'tokenizer.json', 'tokenizer_config.json', 'video_preprocessor_config.json', 'vocab.json']
+[restore] verified 723 floating tensors against the dtype rule
+[restore] wrote /home/marimo/CS6013/23B1225/artifacts/q1_flat_1p50/restored
+Loading weights:   0%|          | 0/723 [00:00<?, ?it/s]Loading weights:   0%|          | 1/723 [00:00<01:30,  8.01it/s]Loading weights:   6%|▋         | 46/723 [00:00<00:02, 231.52it/s]Loading weights:  13%|█▎        | 95/723 [00:00<00:01, 333.66it/s]Loading weights:  20%|██        | 146/723 [00:00<00:01, 393.40it/s]Loading weights:  27%|██▋       | 195/723 [00:00<00:01, 416.95it/s]Loading weights:  33%|███▎      | 239/723 [00:00<00:01, 423.18it/s]Loading weights:  39%|███▉      | 282/723 [00:00<00:01, 419.37it/s]Loading weights:  45%|████▍     | 325/723 [00:00<00:00, 418.82it/s]Loading weights:  51%|█████     | 368/723 [00:00<00:00, 405.89it/s]Loading weights:  57%|█████▋    | 412/723 [00:01<00:00, 410.82it/s]Loading weights:  81%|████████  | 584/723 [00:01<00:00, 793.60it/s]Loading weights: 100%|██████████| 723/723 [00:01<00:00, 584.24it/s]
+[proxy] flat_1p50: {"traces": 32, "tokens": 697199, "kl": 0.43190636679029226, "nll": 0.818810656870076, "base_nll": 0.38768365061617777, "agree": 0.8245034776201361, "nll_gap": 0.43112700625389827, "kl_last256": 0.2903179773129523, "lq_think_end": -1.113118555105757, "lp_think_end": -0.2146592784774839, "lq_im_end": -5.289538986980915, "lp_im_end": -0.017122052561887813, "q_think_end_window": 0.00013767985480878098, "p_think_end_window": 0.00035711561976958794}
+[proxy] -> results/fin_q1_proxy_flat_1p50.json

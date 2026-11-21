@@ -1,0 +1,8408 @@
+{
+ "format": "cs6013-q-v3",
+ "model_name": "Qwen/Qwen3.5-4B",
+ "model_class": "Qwen3_5ForConditionalGeneration",
+ "technique": {
+  "name": "gptqv2",
+  "config": {
+   "name": "gptqv2",
+   "recipe_path": "/home/marimo/CS6013/23B1225/Final/Compression_10/Submission01/compression/techniques/gptqv2/recipes/a10_q1_flat_1p65.json",
+   "recipe": {
+    "keep_below": 131072,
+    "default": {
+     "kind": "int",
+     "bits": 3,
+     "group_size": 128
+    },
+    "embedding_note": "Tied embedding / lm_head: int4 g64 over the 62,334 kept vocabulary rows (keep_ids_usage_v2.json, tools/vocab_census.py usage policy), every other row decodes to the mean of the dropped rows (codec affine_int_rows).",
+    "control_note": "DeltaNet control parameters (decay A_log, timestep dt_bias, the a/b gate projections, the causal conv and all norms) are kept unquantised BY NAME (bf16; A_log fp32), exactly as in Week05. They are 0.11% of the model, but the recurrent state is multiplied by the decay once per token, so error there compounds geometrically over a 32K thinking chain while error in the content projections only averages. Never let a bit-allocation sweep touch these.",
+    "target_pct": 10.0,
+    "name": "a10_q1_flat_1p65",
+    "note": "rot_ecsq on the 200 decoder linears, flat of a20t1_rans_ecsq's per-tensor bits (mean 3.5234) to a numel-weighted mean of 1.6500 bpw, clamped to [1.2, 4.0] (range 1.650-1.650); everything else as in a20t1_rans_ecsq. tools/make_low_recipe.py",
+    "rules": [
+     {
+      "match": "model.language_model.layers.0.linear_attn.out_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.0.linear_attn.in_proj_qkv.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.0.linear_attn.in_proj_z.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.0.mlp.gate_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.0.mlp.up_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.0.mlp.down_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.1.linear_attn.out_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.1.linear_attn.in_proj_qkv.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.1.linear_attn.in_proj_z.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.1.mlp.gate_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.1.mlp.up_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.1.mlp.down_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.2.linear_attn.out_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.2.linear_attn.in_proj_qkv.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.2.linear_attn.in_proj_z.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.2.mlp.gate_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.2.mlp.up_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.2.mlp.down_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.3.self_attn.q_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.3.self_attn.k_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.3.self_attn.v_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.3.self_attn.o_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.3.mlp.gate_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.3.mlp.up_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.3.mlp.down_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.4.linear_attn.out_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.4.linear_attn.in_proj_qkv.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.4.linear_attn.in_proj_z.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.4.mlp.gate_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.4.mlp.up_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.4.mlp.down_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.5.linear_attn.out_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.5.linear_attn.in_proj_qkv.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.5.linear_attn.in_proj_z.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.5.mlp.gate_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.5.mlp.up_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.5.mlp.down_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.6.linear_attn.out_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.6.linear_attn.in_proj_qkv.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.6.linear_attn.in_proj_z.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.6.mlp.gate_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.6.mlp.up_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.6.mlp.down_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.7.self_attn.q_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.7.self_attn.k_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.7.self_attn.v_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.7.self_attn.o_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.7.mlp.gate_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.7.mlp.up_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.7.mlp.down_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.8.linear_attn.out_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.8.linear_attn.in_proj_qkv.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.8.linear_attn.in_proj_z.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.8.mlp.gate_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.8.mlp.up_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.8.mlp.down_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.9.linear_attn.out_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.9.linear_attn.in_proj_qkv.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.9.linear_attn.in_proj_z.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.9.mlp.gate_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.9.mlp.up_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.9.mlp.down_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.10.linear_attn.out_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.10.linear_attn.in_proj_qkv.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.10.linear_attn.in_proj_z.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.10.mlp.gate_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.10.mlp.up_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.10.mlp.down_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.11.self_attn.q_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.11.self_attn.k_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.11.self_attn.v_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.11.self_attn.o_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.11.mlp.gate_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.11.mlp.up_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.11.mlp.down_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.12.linear_attn.out_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.12.linear_attn.in_proj_qkv.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.12.linear_attn.in_proj_z.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.12.mlp.gate_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.12.mlp.up_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.12.mlp.down_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.13.linear_attn.out_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.13.linear_attn.in_proj_qkv.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.13.linear_attn.in_proj_z.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.13.mlp.gate_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.13.mlp.up_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.13.mlp.down_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.14.linear_attn.out_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.14.linear_attn.in_proj_qkv.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.14.linear_attn.in_proj_z.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.14.mlp.gate_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.14.mlp.up_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.14.mlp.down_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.15.self_attn.q_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.15.self_attn.k_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.15.self_attn.v_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.15.self_attn.o_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.15.mlp.gate_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.15.mlp.up_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.15.mlp.down_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.16.linear_attn.out_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.16.linear_attn.in_proj_qkv.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.16.linear_attn.in_proj_z.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.16.mlp.gate_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.16.mlp.up_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.16.mlp.down_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.17.linear_attn.out_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.17.linear_attn.in_proj_qkv.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.17.linear_attn.in_proj_z.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.17.mlp.gate_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.17.mlp.up_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.17.mlp.down_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.18.linear_attn.out_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.18.linear_attn.in_proj_qkv.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.18.linear_attn.in_proj_z.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.18.mlp.gate_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.18.mlp.up_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.18.mlp.down_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.19.self_attn.q_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.19.self_attn.k_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.19.self_attn.v_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.19.self_attn.o_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.19.mlp.gate_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.19.mlp.up_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.19.mlp.down_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.20.linear_attn.out_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.20.linear_attn.in_proj_qkv.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.20.linear_attn.in_proj_z.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.20.mlp.gate_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.20.mlp.up_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.20.mlp.down_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.21.linear_attn.out_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.21.linear_attn.in_proj_qkv.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.21.linear_attn.in_proj_z.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.21.mlp.gate_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.21.mlp.up_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.21.mlp.down_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.22.linear_attn.out_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.22.linear_attn.in_proj_qkv.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.22.linear_attn.in_proj_z.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.22.mlp.gate_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.22.mlp.up_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.22.mlp.down_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.23.self_attn.q_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.23.self_attn.k_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.23.self_attn.v_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.23.self_attn.o_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.23.mlp.gate_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.23.mlp.up_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.23.mlp.down_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.24.linear_attn.out_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.24.linear_attn.in_proj_qkv.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.24.linear_attn.in_proj_z.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.24.mlp.gate_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.24.mlp.up_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.24.mlp.down_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.25.linear_attn.out_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.25.linear_attn.in_proj_qkv.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.25.linear_attn.in_proj_z.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.25.mlp.gate_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.25.mlp.up_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.25.mlp.down_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.26.linear_attn.out_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.26.linear_attn.in_proj_qkv.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.26.linear_attn.in_proj_z.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.26.mlp.gate_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.26.mlp.up_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.26.mlp.down_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.27.self_attn.q_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.27.self_attn.k_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.27.self_attn.v_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.27.self_attn.o_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.27.mlp.gate_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.27.mlp.up_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.27.mlp.down_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.28.linear_attn.out_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.28.linear_attn.in_proj_qkv.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.28.linear_attn.in_proj_z.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.28.mlp.gate_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.28.mlp.up_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.28.mlp.down_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.29.linear_attn.out_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.29.linear_attn.in_proj_qkv.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.29.linear_attn.in_proj_z.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.29.mlp.gate_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.29.mlp.up_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.29.mlp.down_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.30.linear_attn.out_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.30.linear_attn.in_proj_qkv.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.30.linear_attn.in_proj_z.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.30.mlp.gate_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.30.mlp.up_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.30.mlp.down_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.31.self_attn.q_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.31.self_attn.k_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.31.self_attn.v_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.31.self_attn.o_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.31.mlp.gate_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.31.mlp.up_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "model.language_model.layers.31.mlp.down_proj.weight",
+      "scheme": {
+       "kind": "ecsq",
+       "bpw": 1.65
+      }
+     },
+     {
+      "match": "*linear_attn.A_log",
+      "scheme": {
+       "kind": "keep"
+      }
+     },
+     {
+      "match": "*linear_attn.dt_bias",
+      "scheme": {
+       "kind": "keep"
+      }
+     },
+     {
+      "match": "*linear_attn.in_proj_a.weight",
+      "scheme": {
+       "kind": "keep"
+      }
+     },
+     {
+      "match": "*linear_attn.in_proj_b.weight",
+      "scheme": {
+       "kind": "keep"
+      }
+     },
+     {
+      "match": "*linear_attn.conv1d.weight",
+      "scheme": {
+       "kind": "keep"
+      }
+     },
+     {
+      "match": "*norm.weight",
+      "scheme": {
+       "kind": "keep"
+      }
+     },
+     {
+      "match": "*layers.0.mlp.gate_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 3,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.1.mlp.gate_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 3,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.2.mlp.gate_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 3,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.3.mlp.gate_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 3,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.4.mlp.gate_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 3,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.5.mlp.gate_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 3,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.6.mlp.gate_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 3,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.7.mlp.gate_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 3,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.10.mlp.gate_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.11.mlp.gate_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.12.mlp.gate_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.13.mlp.gate_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.14.mlp.gate_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.15.mlp.gate_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.8.mlp.gate_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.9.mlp.gate_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.16.mlp.gate_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.17.mlp.gate_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.18.mlp.gate_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.19.mlp.gate_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.20.mlp.gate_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.21.mlp.gate_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.22.mlp.gate_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.23.mlp.gate_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.24.mlp.gate_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 3,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.25.mlp.gate_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 3,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.26.mlp.gate_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 3,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.27.mlp.gate_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 3,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.28.mlp.gate_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 3,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.29.mlp.gate_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 3,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.30.mlp.gate_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 3,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.31.mlp.gate_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 3,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.0.mlp.up_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.1.mlp.up_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.2.mlp.up_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.3.mlp.up_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.4.mlp.up_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.5.mlp.up_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.6.mlp.up_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.7.mlp.up_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.10.mlp.up_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.11.mlp.up_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.12.mlp.up_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.13.mlp.up_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.14.mlp.up_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.15.mlp.up_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.8.mlp.up_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.9.mlp.up_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.16.mlp.up_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.17.mlp.up_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.18.mlp.up_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.19.mlp.up_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.20.mlp.up_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.21.mlp.up_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.22.mlp.up_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.23.mlp.up_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.24.mlp.up_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.25.mlp.up_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.26.mlp.up_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.27.mlp.up_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.28.mlp.up_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.29.mlp.up_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.30.mlp.up_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.31.mlp.up_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.0.mlp.down_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 3,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.1.mlp.down_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 3,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.2.mlp.down_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 3,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.3.mlp.down_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 3,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.4.mlp.down_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 3,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.5.mlp.down_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 3,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.6.mlp.down_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 3,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.7.mlp.down_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 3,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.10.mlp.down_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.11.mlp.down_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.12.mlp.down_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.13.mlp.down_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.14.mlp.down_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.15.mlp.down_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.8.mlp.down_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.9.mlp.down_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.16.mlp.down_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.17.mlp.down_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.18.mlp.down_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.19.mlp.down_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.20.mlp.down_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.21.mlp.down_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.22.mlp.down_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.23.mlp.down_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.24.mlp.down_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.25.mlp.down_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.26.mlp.down_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.27.mlp.down_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.28.mlp.down_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.29.mlp.down_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.30.mlp.down_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.31.mlp.down_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.0.linear_attn.in_proj_qkv.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.1.linear_attn.in_proj_qkv.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.2.linear_attn.in_proj_qkv.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.4.linear_attn.in_proj_qkv.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.5.linear_attn.in_proj_qkv.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.6.linear_attn.in_proj_qkv.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.10.linear_attn.in_proj_qkv.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.12.linear_attn.in_proj_qkv.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.13.linear_attn.in_proj_qkv.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.14.linear_attn.in_proj_qkv.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.8.linear_attn.in_proj_qkv.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.9.linear_attn.in_proj_qkv.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.16.linear_attn.in_proj_qkv.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.17.linear_attn.in_proj_qkv.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.18.linear_attn.in_proj_qkv.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.20.linear_attn.in_proj_qkv.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.21.linear_attn.in_proj_qkv.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.22.linear_attn.in_proj_qkv.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.24.linear_attn.in_proj_qkv.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 3,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.25.linear_attn.in_proj_qkv.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 3,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.26.linear_attn.in_proj_qkv.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 3,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.28.linear_attn.in_proj_qkv.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 3,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.29.linear_attn.in_proj_qkv.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 3,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.30.linear_attn.in_proj_qkv.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 3,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.0.linear_attn.in_proj_z.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.1.linear_attn.in_proj_z.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.2.linear_attn.in_proj_z.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.4.linear_attn.in_proj_z.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.5.linear_attn.in_proj_z.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.6.linear_attn.in_proj_z.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.10.linear_attn.in_proj_z.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.12.linear_attn.in_proj_z.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.13.linear_attn.in_proj_z.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.14.linear_attn.in_proj_z.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.8.linear_attn.in_proj_z.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.9.linear_attn.in_proj_z.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.16.linear_attn.in_proj_z.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 3,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.17.linear_attn.in_proj_z.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 3,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.18.linear_attn.in_proj_z.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 3,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.20.linear_attn.in_proj_z.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 3,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.21.linear_attn.in_proj_z.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 3,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.22.linear_attn.in_proj_z.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 3,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.24.linear_attn.in_proj_z.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 3,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.25.linear_attn.in_proj_z.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 3,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.26.linear_attn.in_proj_z.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 3,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.28.linear_attn.in_proj_z.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 3,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.29.linear_attn.in_proj_z.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 3,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.30.linear_attn.in_proj_z.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 3,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.0.linear_attn.out_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.1.linear_attn.out_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.2.linear_attn.out_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.4.linear_attn.out_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.5.linear_attn.out_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.6.linear_attn.out_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.10.linear_attn.out_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.12.linear_attn.out_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.13.linear_attn.out_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.14.linear_attn.out_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.8.linear_attn.out_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.9.linear_attn.out_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.16.linear_attn.out_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.17.linear_attn.out_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.18.linear_attn.out_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.20.linear_attn.out_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.21.linear_attn.out_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.22.linear_attn.out_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.24.linear_attn.out_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 3,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.25.linear_attn.out_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 3,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.26.linear_attn.out_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 3,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.28.linear_attn.out_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 3,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.29.linear_attn.out_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 3,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.30.linear_attn.out_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 3,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.3.self_attn.k_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.3.self_attn.q_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.3.self_attn.v_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.7.self_attn.k_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.7.self_attn.q_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.7.self_attn.v_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.11.self_attn.k_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.11.self_attn.q_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.11.self_attn.v_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.15.self_attn.k_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.15.self_attn.q_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.15.self_attn.v_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.19.self_attn.k_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.19.self_attn.q_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.19.self_attn.v_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.23.self_attn.k_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.23.self_attn.q_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.23.self_attn.v_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.27.self_attn.k_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.27.self_attn.q_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.27.self_attn.v_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.31.self_attn.k_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.31.self_attn.q_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.31.self_attn.v_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.3.self_attn.o_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.7.self_attn.o_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.11.self_attn.o_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.15.self_attn.o_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.19.self_attn.o_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.23.self_attn.o_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.27.self_attn.o_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*layers.31.self_attn.o_proj.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 128
+      }
+     },
+     {
+      "match": "*embed_tokens.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 64,
+       "keep_rows": "/home/marimo/CS6013/23B1225/Final/Compression_10/Submission01/compression/techniques/gptqv2/recipes/keep_ids_usage_v2.json"
+      }
+     },
+     {
+      "match": "*lm_head.weight",
+      "scheme": {
+       "kind": "int",
+       "bits": 4,
+       "group_size": 64,
+       "keep_rows": "/home/marimo/CS6013/23B1225/Final/Compression_10/Submission01/compression/techniques/gptqv2/recipes/keep_ids_usage_v2.json"
+      }
+     }
+    ]
+   },
+   "calibration": "hf://advay333/23B1225-cs6013-traces@2b876efb90772b41ad46f7fb075296252ebc14f2/final_a2/calib/a2_calib_f153_c24k.jsonl",
+   "calib_batches": 64,
+   "calib_tokens": 1154312,
+   "alpha": 0.25,
+   "percdamp": null,
+   "blocksize": 128,
+   "use_awq": false,
+   "awq_grid": 20,
+   "awq_exclude": []
+  }
+ },
+ "fallback_used": false,
+ "aliases": {
+  "lm_head.weight": "model.language_model.embed_tokens.weight"
+ },
+ "size": {
+  "text_bytes": 827960550,
+  "vision_bytes": 667028480,
+  "text_gib": 0.7710983511060476,
+  "size_frac": 0.09568757847068904,
+  "denominator_gib": 8.0585
+ },
+ "validation": {
+  "entries": 723,
+  "compared_to_reference": 426,
+  "rel_error_by_label": {
+   "ecsq": {
+    "n": 200,
+    "max": 0.578174,
+    "median": 0.505667,
+    "ceiling": 1.2
+   },
+   "int4": {
+    "n": 1,
+    "max": 0.093368,
+    "median": 0.093368,
+    "ceiling": 0.5
+   },
+   "raw": {
+    "n": 225,
+    "max": 0.002224,
+    "median": 0.0,
+    "ceiling": 0.0066
+   }
+  },
+  "worst_rel_error": [
+   [
+    "model.language_model.layers.23.mlp.down_proj.weight",
+    "ecsq",
+    0.578174
+   ],
+   [
+    "model.language_model.layers.24.mlp.down_proj.weight",
+    "ecsq",
+    0.576703
+   ],
+   [
+    "model.language_model.layers.25.mlp.down_proj.weight",
+    "ecsq",
+    0.572151
+   ],
+   [
+    "model.language_model.layers.19.mlp.down_proj.weight",
+    "ecsq",
+    0.571144
+   ],
+   [
+    "model.language_model.layers.28.mlp.down_proj.weight",
+    "ecsq",
+    0.561932
+   ],
+   [
+    "model.language_model.layers.22.mlp.down_proj.weight",
+    "ecsq",
+    0.561042
+   ],
+   [
+    "model.language_model.layers.20.mlp.down_proj.weight",
+    "ecsq",
+    0.556875
+   ],
+   [
+    "model.language_model.layers.26.mlp.down_proj.weight",
+    "ecsq",
+    0.555597
+   ],
+   [
+    "model.language_model.layers.27.mlp.down_proj.weight",
+    "ecsq",
+    0.555155
+   ],
+   [
+    "model.language_model.layers.22.linear_attn.out_proj.weight",
+    "ecsq",
+    0.554157
+   ]
+  ]
+ },
+ "diagnostics": {
+  "summary": {
+   "targets": 200,
+   "gptqv2_chosen": 200,
+   "rtn_chosen": 0,
+   "chosen_by_candidate": {
+    "gptqv2": 200
+   },
+   "gptqv2_exceptions": 0,
+   "asymmetry": {
+    "median": 0.1089,
+    "max": 0.3606
+   }
+  },
+  "per_tensor": {
+   "model.language_model.layers.0.linear_attn.out_proj.weight": {
+    "asymmetry": 0.0,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 2.4005908966064453,
+     "gptqv2": 0.02670685388147831
+    },
+    "ecsq": {
+     "target_code_bits": 1.6344,
+     "mult_rtn": 1.4414,
+     "passes": [
+      [
+       1.4414,
+       1.644
+      ]
+     ],
+     "bytes": 2168736,
+     "bpw": 1.6546
+    },
+    "rtn_score": 2.4005908966064453,
+    "gptqv2_score": 0.02670685388147831
+   },
+   "model.language_model.layers.0.linear_attn.in_proj_qkv.weight": {
+    "asymmetry": 0.0,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 1741.601318359375,
+     "gptqv2": 194.85357666015625
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.444,
+     "passes": [
+      [
+       1.444,
+       1.6765
+      ],
+      [
+       1.48879,
+       1.6411
+      ]
+     ],
+     "bytes": 4335124,
+     "bpw": 1.6537
+    },
+    "rtn_score": 1741.601318359375,
+    "gptqv2_score": 194.85357666015625
+   },
+   "model.language_model.layers.0.linear_attn.in_proj_z.weight": {
+    "asymmetry": 0.0,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 1012.659423828125,
+     "gptqv2": 112.56771087646484
+    },
+    "ecsq": {
+     "target_code_bits": 1.6322,
+     "mult_rtn": 1.44378,
+     "passes": [
+      [
+       1.44378,
+       1.6761
+      ],
+      [
+       1.4884,
+       1.6412
+      ]
+     ],
+     "bytes": 2167950,
+     "bpw": 1.654
+    },
+    "rtn_score": 1012.659423828125,
+    "gptqv2_score": 112.56771087646484
+   },
+   "model.language_model.layers.0.mlp.gate_proj.weight": {
+    "asymmetry": 0.0,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 43.73502731323242,
+     "gptqv2": 9.977405548095703
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44372,
+     "passes": [
+      [
+       1.44372,
+       1.6879
+      ],
+      [
+       1.50026,
+       1.6443
+      ]
+     ],
+     "bytes": 4887200,
+     "bpw": 1.6572
+    },
+    "rtn_score": 43.73502731323242,
+    "gptqv2_score": 9.977405548095703
+   },
+   "model.language_model.layers.0.mlp.up_proj.weight": {
+    "asymmetry": 0.0,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 38.38670349121094,
+     "gptqv2": 8.705455780029297
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44392,
+     "passes": [
+      [
+       1.44392,
+       1.6877
+      ],
+      [
+       1.50032,
+       1.6442
+      ]
+     ],
+     "bytes": 4886178,
+     "bpw": 1.6568
+    },
+    "rtn_score": 38.38670349121094,
+    "gptqv2_score": 8.705455780029297
+   },
+   "model.language_model.layers.0.mlp.down_proj.weight": {
+    "asymmetry": 0.0,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 0.08738622814416885,
+     "gptqv2": 0.013441130518913269
+    },
+    "ecsq": {
+     "target_code_bits": 1.6367,
+     "mult_rtn": 1.43891,
+     "passes": [
+      [
+       1.43891,
+       1.6962
+      ],
+      [
+       1.49947,
+       1.6495
+      ]
+     ],
+     "bytes": 4889408,
+     "bpw": 1.6579
+    },
+    "rtn_score": 0.08738622814416885,
+    "gptqv2_score": 0.013441130518913269
+   },
+   "model.language_model.layers.1.linear_attn.out_proj.weight": {
+    "asymmetry": 0.0345766507089138,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 0.1318097710609436,
+     "gptqv2": 0.02381320670247078
+    },
+    "ecsq": {
+     "target_code_bits": 1.6344,
+     "mult_rtn": 1.4414,
+     "passes": [
+      [
+       1.4414,
+       1.691
+      ],
+      [
+       1.49909,
+       1.6464
+      ]
+     ],
+     "bytes": 2171878,
+     "bpw": 1.657
+    },
+    "rtn_score": 0.1318097710609436,
+    "gptqv2_score": 0.02381320670247078
+   },
+   "model.language_model.layers.1.linear_attn.in_proj_qkv.weight": {
+    "asymmetry": 0.012669387273490429,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 631.755615234375,
+     "gptqv2": 43.52830505371094
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44378,
+     "passes": [
+      [
+       1.44378,
+       1.6673
+      ],
+      [
+       1.47907,
+       1.6391
+      ]
+     ],
+     "bytes": 4330010,
+     "bpw": 1.6518
+    },
+    "rtn_score": 631.755615234375,
+    "gptqv2_score": 43.52830505371094
+   },
+   "model.language_model.layers.1.linear_attn.in_proj_z.weight": {
+    "asymmetry": 0.012669387273490429,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 313.58721923828125,
+     "gptqv2": 22.00278091430664
+    },
+    "ecsq": {
+     "target_code_bits": 1.6322,
+     "mult_rtn": 1.44401,
+     "passes": [
+      [
+       1.44401,
+       1.6674
+      ],
+      [
+       1.47964,
+       1.6389
+      ]
+     ],
+     "bytes": 2164950,
+     "bpw": 1.6517
+    },
+    "rtn_score": 313.58721923828125,
+    "gptqv2_score": 22.00278091430664
+   },
+   "model.language_model.layers.1.mlp.gate_proj.weight": {
+    "asymmetry": 0.061459969729185104,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 78.65255737304688,
+     "gptqv2": 21.8874568939209
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44355,
+     "passes": [
+      [
+       1.44355,
+       1.6827
+      ],
+      [
+       1.49474,
+       1.6427
+      ]
+     ],
+     "bytes": 4881832,
+     "bpw": 1.6554
+    },
+    "rtn_score": 78.65255737304688,
+    "gptqv2_score": 21.8874568939209
+   },
+   "model.language_model.layers.1.mlp.up_proj.weight": {
+    "asymmetry": 0.061459969729185104,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 67.4212417602539,
+     "gptqv2": 18.832748413085938
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44383,
+     "passes": [
+      [
+       1.44383,
+       1.6822
+      ],
+      [
+       1.49448,
+       1.6427
+      ]
+     ],
+     "bytes": 4881774,
+     "bpw": 1.6553
+    },
+    "rtn_score": 67.4212417602539,
+    "gptqv2_score": 18.832748413085938
+   },
+   "model.language_model.layers.1.mlp.down_proj.weight": {
+    "asymmetry": 0.0880638062953949,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 0.15580546855926514,
+     "gptqv2": 0.03513151779770851
+    },
+    "ecsq": {
+     "target_code_bits": 1.6367,
+     "mult_rtn": 1.43878,
+     "passes": [
+      [
+       1.43878,
+       1.6918
+      ],
+      [
+       1.4948,
+       1.6483
+      ]
+     ],
+     "bytes": 4886376,
+     "bpw": 1.6569
+    },
+    "rtn_score": 0.15580546855926514,
+    "gptqv2_score": 0.03513151779770851
+   },
+   "model.language_model.layers.2.linear_attn.out_proj.weight": {
+    "asymmetry": 0.04361104220151901,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 0.2158237248659134,
+     "gptqv2": 0.03532787412405014
+    },
+    "ecsq": {
+     "target_code_bits": 1.6344,
+     "mult_rtn": 1.44173,
+     "passes": [
+      [
+       1.44173,
+       1.69
+      ],
+      [
+       1.49832,
+       1.646
+      ]
+     ],
+     "bytes": 2171292,
+     "bpw": 1.6566
+    },
+    "rtn_score": 0.2158237248659134,
+    "gptqv2_score": 0.03532787412405014
+   },
+   "model.language_model.layers.2.linear_attn.in_proj_qkv.weight": {
+    "asymmetry": 0.0123208062723279,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 903.686767578125,
+     "gptqv2": 91.02992248535156
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.4439,
+     "passes": [
+      [
+       1.4439,
+       1.6643
+      ],
+      [
+       1.47615,
+       1.6383
+      ]
+     ],
+     "bytes": 4327856,
+     "bpw": 1.6509
+    },
+    "rtn_score": 903.686767578125,
+    "gptqv2_score": 91.02992248535156
+   },
+   "model.language_model.layers.2.linear_attn.in_proj_z.weight": {
+    "asymmetry": 0.0123208062723279,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 457.52386474609375,
+     "gptqv2": 46.3856201171875
+    },
+    "ecsq": {
+     "target_code_bits": 1.6322,
+     "mult_rtn": 1.44426,
+     "passes": [
+      [
+       1.44426,
+       1.6644
+      ],
+      [
+       1.47681,
+       1.6387
+      ]
+     ],
+     "bytes": 2164740,
+     "bpw": 1.6516
+    },
+    "rtn_score": 457.52386474609375,
+    "gptqv2_score": 46.3856201171875
+   },
+   "model.language_model.layers.2.mlp.gate_proj.weight": {
+    "asymmetry": 0.05966728553175926,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 111.50341033935547,
+     "gptqv2": 37.716705322265625
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44359,
+     "passes": [
+      [
+       1.44359,
+       1.6755
+      ],
+      [
+       1.48728,
+       1.6409
+      ]
+     ],
+     "bytes": 4876494,
+     "bpw": 1.6535
+    },
+    "rtn_score": 111.50341033935547,
+    "gptqv2_score": 37.716705322265625
+   },
+   "model.language_model.layers.2.mlp.up_proj.weight": {
+    "asymmetry": 0.05966728553175926,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 82.67131805419922,
+     "gptqv2": 28.01343536376953
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44357,
+     "passes": [
+      [
+       1.44357,
+       1.6752
+      ],
+      [
+       1.48701,
+       1.6408
+      ]
+     ],
+     "bytes": 4876152,
+     "bpw": 1.6534
+    },
+    "rtn_score": 82.67131805419922,
+    "gptqv2_score": 28.01343536376953
+   },
+   "model.language_model.layers.2.mlp.down_proj.weight": {
+    "asymmetry": 0.02037227153778076,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 0.30685752630233765,
+     "gptqv2": 0.06616856157779694
+    },
+    "ecsq": {
+     "target_code_bits": 1.6367,
+     "mult_rtn": 1.43896,
+     "passes": [
+      [
+       1.43896,
+       1.6794
+      ],
+      [
+       1.48222,
+       1.6452
+      ]
+     ],
+     "bytes": 4877290,
+     "bpw": 1.6538
+    },
+    "rtn_score": 0.30685752630233765,
+    "gptqv2_score": 0.06616856157779694
+   },
+   "model.language_model.layers.3.self_attn.q_proj.weight": {
+    "asymmetry": 0.016622018069028854,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 2731.698974609375,
+     "gptqv2": 315.403564453125
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44406,
+     "passes": [
+      [
+       1.44406,
+       1.6634
+      ],
+      [
+       1.47536,
+       1.6381
+      ]
+     ],
+     "bytes": 4327334,
+     "bpw": 1.6507
+    },
+    "rtn_score": 2731.698974609375,
+    "gptqv2_score": 315.403564453125
+   },
+   "model.language_model.layers.3.self_attn.k_proj.weight": {
+    "asymmetry": 0.016622018069028854,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 218.0594940185547,
+     "gptqv2": 27.242509841918945
+    },
+    "ecsq": {
+     "target_code_bits": 1.6309,
+     "mult_rtn": 1.44576,
+     "passes": [
+      [
+       1.44576,
+       1.6629
+      ],
+      [
+       1.4782,
+       1.6368
+      ]
+     ],
+     "bytes": 540800,
+     "bpw": 1.6504
+    },
+    "rtn_score": 218.0594940185547,
+    "gptqv2_score": 27.242509841918945
+   },
+   "model.language_model.layers.3.self_attn.v_proj.weight": {
+    "asymmetry": 0.016622018069028854,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 264.63067626953125,
+     "gptqv2": 30.922731399536133
+    },
+    "ecsq": {
+     "target_code_bits": 1.6309,
+     "mult_rtn": 1.44445,
+     "passes": [
+      [
+       1.44445,
+       1.6609
+      ],
+      [
+       1.47484,
+       1.6358
+      ]
+     ],
+     "bytes": 540466,
+     "bpw": 1.6494
+    },
+    "rtn_score": 264.63067626953125,
+    "gptqv2_score": 30.922731399536133
+   },
+   "model.language_model.layers.3.self_attn.o_proj.weight": {
+    "asymmetry": 0.0479094572365284,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 0.8367080092430115,
+     "gptqv2": 0.08551283180713654
+    },
+    "ecsq": {
+     "target_code_bits": 1.6344,
+     "mult_rtn": 1.4414,
+     "passes": [
+      [
+       1.4414,
+       1.6784
+      ],
+      [
+       1.48599,
+       1.6434
+      ]
+     ],
+     "bytes": 2167830,
+     "bpw": 1.6539
+    },
+    "rtn_score": 0.8367080092430115,
+    "gptqv2_score": 0.08551283180713654
+   },
+   "model.language_model.layers.3.mlp.gate_proj.weight": {
+    "asymmetry": 0.06920531392097473,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 133.11524963378906,
+     "gptqv2": 47.29912567138672
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44385,
+     "passes": [
+      [
+       1.44385,
+       1.6733
+      ],
+      [
+       1.48536,
+       1.6405
+      ]
+     ],
+     "bytes": 4875352,
+     "bpw": 1.6532
+    },
+    "rtn_score": 133.11524963378906,
+    "gptqv2_score": 47.29912567138672
+   },
+   "model.language_model.layers.3.mlp.up_proj.weight": {
+    "asymmetry": 0.06920531392097473,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 111.44812774658203,
+     "gptqv2": 40.02220916748047
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.4437,
+     "passes": [
+      [
+       1.4437,
+       1.6726
+      ],
+      [
+       1.48442,
+       1.6402
+      ]
+     ],
+     "bytes": 4874612,
+     "bpw": 1.6529
+    },
+    "rtn_score": 111.44812774658203,
+    "gptqv2_score": 40.02220916748047
+   },
+   "model.language_model.layers.3.mlp.down_proj.weight": {
+    "asymmetry": 0.10969407111406326,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 0.38213083148002625,
+     "gptqv2": 0.11456479877233505
+    },
+    "ecsq": {
+     "target_code_bits": 1.6367,
+     "mult_rtn": 1.43889,
+     "passes": [
+      [
+       1.43889,
+       1.6802
+      ],
+      [
+       1.48291,
+       1.6455
+      ]
+     ],
+     "bytes": 4877558,
+     "bpw": 1.6539
+    },
+    "rtn_score": 0.38213083148002625,
+    "gptqv2_score": 0.11456479877233505
+   },
+   "model.language_model.layers.4.linear_attn.out_proj.weight": {
+    "asymmetry": 0.11277486383914948,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 0.4566790461540222,
+     "gptqv2": 0.08033431321382523
+    },
+    "ecsq": {
+     "target_code_bits": 1.6344,
+     "mult_rtn": 1.44162,
+     "passes": [
+      [
+       1.44162,
+       1.6878
+      ],
+      [
+       1.49597,
+       1.6457
+      ]
+     ],
+     "bytes": 2170904,
+     "bpw": 1.6563
+    },
+    "rtn_score": 0.4566790461540222,
+    "gptqv2_score": 0.08033431321382523
+   },
+   "model.language_model.layers.4.linear_attn.in_proj_qkv.weight": {
+    "asymmetry": 0.022279467433691025,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 1106.25390625,
+     "gptqv2": 181.90367126464844
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44362,
+     "passes": [
+      [
+       1.44362,
+       1.6648
+      ],
+      [
+       1.47638,
+       1.6385
+      ]
+     ],
+     "bytes": 4328196,
+     "bpw": 1.6511
+    },
+    "rtn_score": 1106.25390625,
+    "gptqv2_score": 181.90367126464844
+   },
+   "model.language_model.layers.4.linear_attn.in_proj_z.weight": {
+    "asymmetry": 0.022279467433691025,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 609.6328735351562,
+     "gptqv2": 98.21778106689453
+    },
+    "ecsq": {
+     "target_code_bits": 1.6322,
+     "mult_rtn": 1.44402,
+     "passes": [
+      [
+       1.44402,
+       1.665
+      ],
+      [
+       1.47724,
+       1.6382
+      ]
+     ],
+     "bytes": 2164052,
+     "bpw": 1.651
+    },
+    "rtn_score": 609.6328735351562,
+    "gptqv2_score": 98.21778106689453
+   },
+   "model.language_model.layers.4.mlp.gate_proj.weight": {
+    "asymmetry": 0.03396456688642502,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 284.60125732421875,
+     "gptqv2": 66.9333267211914
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44373,
+     "passes": [
+      [
+       1.44373,
+       1.6692
+      ],
+      [
+       1.48101,
+       1.6396
+      ]
+     ],
+     "bytes": 4873086,
+     "bpw": 1.6524
+    },
+    "rtn_score": 284.60125732421875,
+    "gptqv2_score": 66.9333267211914
+   },
+   "model.language_model.layers.4.mlp.up_proj.weight": {
+    "asymmetry": 0.03396456688642502,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 236.98385620117188,
+     "gptqv2": 56.14796447753906
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44366,
+     "passes": [
+      [
+       1.44366,
+       1.6679
+      ],
+      [
+       1.47956,
+       1.6389
+      ]
+     ],
+     "bytes": 4870804,
+     "bpw": 1.6516
+    },
+    "rtn_score": 236.98385620117188,
+    "gptqv2_score": 56.14796447753906
+   },
+   "model.language_model.layers.4.mlp.down_proj.weight": {
+    "asymmetry": 0.13223031163215637,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 0.5985749363899231,
+     "gptqv2": 0.20444181561470032
+    },
+    "ecsq": {
+     "target_code_bits": 1.6367,
+     "mult_rtn": 1.43914,
+     "passes": [
+      [
+       1.43914,
+       1.6769
+      ],
+      [
+       1.47986,
+       1.6446
+      ]
+     ],
+     "bytes": 4875300,
+     "bpw": 1.6531
+    },
+    "rtn_score": 0.5985749363899231,
+    "gptqv2_score": 0.20444181561470032
+   },
+   "model.language_model.layers.5.linear_attn.out_proj.weight": {
+    "asymmetry": 0.06331208348274231,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 0.9973006248474121,
+     "gptqv2": 0.18276353180408478
+    },
+    "ecsq": {
+     "target_code_bits": 1.6344,
+     "mult_rtn": 1.44166,
+     "passes": [
+      [
+       1.44166,
+       1.6808
+      ],
+      [
+       1.48875,
+       1.644
+      ]
+     ],
+     "bytes": 2168692,
+     "bpw": 1.6546
+    },
+    "rtn_score": 0.9973006248474121,
+    "gptqv2_score": 0.18276353180408478
+   },
+   "model.language_model.layers.5.linear_attn.in_proj_qkv.weight": {
+    "asymmetry": 0.024953609332442284,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 1469.0050048828125,
+     "gptqv2": 223.9432373046875
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44346,
+     "passes": [
+      [
+       1.44346,
+       1.6635
+      ],
+      [
+       1.47484,
+       1.6381
+      ]
+     ],
+     "bytes": 4327802,
+     "bpw": 1.6509
+    },
+    "rtn_score": 1469.0050048828125,
+    "gptqv2_score": 223.9432373046875
+   },
+   "model.language_model.layers.5.linear_attn.in_proj_z.weight": {
+    "asymmetry": 0.024953609332442284,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 782.1141967773438,
+     "gptqv2": 120.22191619873047
+    },
+    "ecsq": {
+     "target_code_bits": 1.6322,
+     "mult_rtn": 1.44394,
+     "passes": [
+      [
+       1.44394,
+       1.6632
+      ],
+      [
+       1.47532,
+       1.638
+      ]
+     ],
+     "bytes": 2163850,
+     "bpw": 1.6509
+    },
+    "rtn_score": 782.1141967773438,
+    "gptqv2_score": 120.22191619873047
+   },
+   "model.language_model.layers.5.mlp.gate_proj.weight": {
+    "asymmetry": 0.03658397123217583,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 377.4464111328125,
+     "gptqv2": 97.90644073486328
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44376,
+     "passes": [
+      [
+       1.44376,
+       1.6647
+      ],
+      [
+       1.47636,
+       1.6383
+      ]
+     ],
+     "bytes": 4869090,
+     "bpw": 1.651
+    },
+    "rtn_score": 377.4464111328125,
+    "gptqv2_score": 97.90644073486328
+   },
+   "model.language_model.layers.5.mlp.up_proj.weight": {
+    "asymmetry": 0.03658397123217583,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 290.62451171875,
+     "gptqv2": 75.25509643554688
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44385,
+     "passes": [
+      [
+       1.44385,
+       1.6638
+      ],
+      [
+       1.47555,
+       1.6383
+      ]
+     ],
+     "bytes": 4868650,
+     "bpw": 1.6509
+    },
+    "rtn_score": 290.62451171875,
+    "gptqv2_score": 75.25509643554688
+   },
+   "model.language_model.layers.5.mlp.down_proj.weight": {
+    "asymmetry": 0.14714016020298004,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 1.0258952379226685,
+     "gptqv2": 0.3532170057296753
+    },
+    "ecsq": {
+     "target_code_bits": 1.6367,
+     "mult_rtn": 1.43892,
+     "passes": [
+      [
+       1.43892,
+       1.6763
+      ],
+      [
+       1.47897,
+       1.6447
+      ]
+     ],
+     "bytes": 4875338,
+     "bpw": 1.6532
+    },
+    "rtn_score": 1.0258952379226685,
+    "gptqv2_score": 0.3532170057296753
+   },
+   "model.language_model.layers.6.linear_attn.out_proj.weight": {
+    "asymmetry": 0.1058003157377243,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 1.35994291305542,
+     "gptqv2": 0.3579157292842865
+    },
+    "ecsq": {
+     "target_code_bits": 1.6344,
+     "mult_rtn": 1.44126,
+     "passes": [
+      [
+       1.44126,
+       1.6834
+      ],
+      [
+       1.49107,
+       1.6447
+      ]
+     ],
+     "bytes": 2169666,
+     "bpw": 1.6553
+    },
+    "rtn_score": 1.35994291305542,
+    "gptqv2_score": 0.3579157292842865
+   },
+   "model.language_model.layers.6.linear_attn.in_proj_qkv.weight": {
+    "asymmetry": 0.027282172814011574,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 1553.1697998046875,
+     "gptqv2": 236.45785522460938
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44352,
+     "passes": [
+      [
+       1.44352,
+       1.6613
+      ],
+      [
+       1.47268,
+       1.6377
+      ]
+     ],
+     "bytes": 4326642,
+     "bpw": 1.6505
+    },
+    "rtn_score": 1553.1697998046875,
+    "gptqv2_score": 236.45785522460938
+   },
+   "model.language_model.layers.6.linear_attn.in_proj_z.weight": {
+    "asymmetry": 0.027282172814011574,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 649.7420043945312,
+     "gptqv2": 101.07571411132812
+    },
+    "ecsq": {
+     "target_code_bits": 1.6322,
+     "mult_rtn": 1.44423,
+     "passes": [
+      [
+       1.44423,
+       1.6617
+      ],
+      [
+       1.47401,
+       1.6376
+      ]
+     ],
+     "bytes": 2163336,
+     "bpw": 1.6505
+    },
+    "rtn_score": 649.7420043945312,
+    "gptqv2_score": 101.07571411132812
+   },
+   "model.language_model.layers.6.mlp.gate_proj.weight": {
+    "asymmetry": 0.035553354769945145,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 562.8897705078125,
+     "gptqv2": 114.82765197753906
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44314,
+     "passes": [
+      [
+       1.44314,
+       1.6649
+      ],
+      [
+       1.476,
+       1.6381
+      ]
+     ],
+     "bytes": 4868622,
+     "bpw": 1.6509
+    },
+    "rtn_score": 562.8897705078125,
+    "gptqv2_score": 114.82765197753906
+   },
+   "model.language_model.layers.6.mlp.up_proj.weight": {
+    "asymmetry": 0.035553354769945145,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 398.149169921875,
+     "gptqv2": 81.46151733398438
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44284,
+     "passes": [
+      [
+       1.44284,
+       1.6641
+      ],
+      [
+       1.47483,
+       1.6378
+      ]
+     ],
+     "bytes": 4867562,
+     "bpw": 1.6505
+    },
+    "rtn_score": 398.149169921875,
+    "gptqv2_score": 81.46151733398438
+   },
+   "model.language_model.layers.6.mlp.down_proj.weight": {
+    "asymmetry": 0.13398577272891998,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 1.2952255010604858,
+     "gptqv2": 0.3650215268135071
+    },
+    "ecsq": {
+     "target_code_bits": 1.6367,
+     "mult_rtn": 1.43703,
+     "passes": [
+      [
+       1.43703,
+       1.6808
+      ],
+      [
+       1.48171,
+       1.6456
+      ]
+     ],
+     "bytes": 4878604,
+     "bpw": 1.6543
+    },
+    "rtn_score": 1.2952255010604858,
+    "gptqv2_score": 0.3650215268135071
+   },
+   "model.language_model.layers.7.self_attn.q_proj.weight": {
+    "asymmetry": 0.03388472646474838,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 1658.5093994140625,
+     "gptqv2": 241.9095001220703
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44352,
+     "passes": [
+      [
+       1.44352,
+       1.667
+      ],
+      [
+       1.4785,
+       1.6389
+      ]
+     ],
+     "bytes": 4329446,
+     "bpw": 1.6516
+    },
+    "rtn_score": 1658.5093994140625,
+    "gptqv2_score": 241.9095001220703
+   },
+   "model.language_model.layers.7.self_attn.k_proj.weight": {
+    "asymmetry": 0.03388472646474838,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 162.34388732910156,
+     "gptqv2": 22.732471466064453
+    },
+    "ecsq": {
+     "target_code_bits": 1.6309,
+     "mult_rtn": 1.44335,
+     "passes": [
+      [
+       1.44335,
+       1.6677
+      ],
+      [
+       1.48063,
+       1.6378
+      ]
+     ],
+     "bytes": 541104,
+     "bpw": 1.6513
+    },
+    "rtn_score": 162.34388732910156,
+    "gptqv2_score": 22.732471466064453
+   },
+   "model.language_model.layers.7.self_attn.v_proj.weight": {
+    "asymmetry": 0.03388472646474838,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 171.95816040039062,
+     "gptqv2": 24.785388946533203
+    },
+    "ecsq": {
+     "target_code_bits": 1.6309,
+     "mult_rtn": 1.44274,
+     "passes": [
+      [
+       1.44274,
+       1.6655
+      ],
+      [
+       1.47778,
+       1.6379
+      ]
+     ],
+     "bytes": 541168,
+     "bpw": 1.6515
+    },
+    "rtn_score": 171.95816040039062,
+    "gptqv2_score": 24.785388946533203
+   },
+   "model.language_model.layers.7.self_attn.o_proj.weight": {
+    "asymmetry": 0.1259051263332367,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 4.01149320602417,
+     "gptqv2": 0.5100880265235901
+    },
+    "ecsq": {
+     "target_code_bits": 1.6344,
+     "mult_rtn": 1.44055,
+     "passes": [
+      [
+       1.44055,
+       1.683
+      ],
+      [
+       1.48992,
+       1.6438
+      ]
+     ],
+     "bytes": 2168616,
+     "bpw": 1.6545
+    },
+    "rtn_score": 4.01149320602417,
+    "gptqv2_score": 0.5100880265235901
+   },
+   "model.language_model.layers.7.mlp.gate_proj.weight": {
+    "asymmetry": 0.057066865265369415,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 525.4640502929688,
+     "gptqv2": 144.9654998779297
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44376,
+     "passes": [
+      [
+       1.44376,
+       1.6639
+      ],
+      [
+       1.47558,
+       1.6381
+      ]
+     ],
+     "bytes": 4868522,
+     "bpw": 1.6508
+    },
+    "rtn_score": 525.4640502929688,
+    "gptqv2_score": 144.9654998779297
+   },
+   "model.language_model.layers.7.mlp.up_proj.weight": {
+    "asymmetry": 0.057066865265369415,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 338.3445129394531,
+     "gptqv2": 95.66592407226562
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44318,
+     "passes": [
+      [
+       1.44318,
+       1.6629
+      ],
+      [
+       1.47395,
+       1.6378
+      ]
+     ],
+     "bytes": 4867220,
+     "bpw": 1.6504
+    },
+    "rtn_score": 338.3445129394531,
+    "gptqv2_score": 95.66592407226562
+   },
+   "model.language_model.layers.7.mlp.down_proj.weight": {
+    "asymmetry": 0.2175491750240326,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 1.376879334449768,
+     "gptqv2": 0.3602510392665863
+    },
+    "ecsq": {
+     "target_code_bits": 1.6367,
+     "mult_rtn": 1.43905,
+     "passes": [
+      [
+       1.43905,
+       1.6796
+      ],
+      [
+       1.48252,
+       1.6458
+      ]
+     ],
+     "bytes": 4878558,
+     "bpw": 1.6542
+    },
+    "rtn_score": 1.376879334449768,
+    "gptqv2_score": 0.3602510392665863
+   },
+   "model.language_model.layers.8.linear_attn.out_proj.weight": {
+    "asymmetry": 0.1466723084449768,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 1.4479491710662842,
+     "gptqv2": 0.37289783358573914
+    },
+    "ecsq": {
+     "target_code_bits": 1.6344,
+     "mult_rtn": 1.44154,
+     "passes": [
+      [
+       1.44154,
+       1.6808
+      ],
+      [
+       1.48862,
+       1.644
+      ]
+     ],
+     "bytes": 2168716,
+     "bpw": 1.6546
+    },
+    "rtn_score": 1.4479491710662842,
+    "gptqv2_score": 0.37289783358573914
+   },
+   "model.language_model.layers.8.linear_attn.in_proj_qkv.weight": {
+    "asymmetry": 0.04735307767987251,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 1474.0579833984375,
+     "gptqv2": 270.5445556640625
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44328,
+     "passes": [
+      [
+       1.44328,
+       1.6648
+      ],
+      [
+       1.47607,
+       1.6383
+      ]
+     ],
+     "bytes": 4327680,
+     "bpw": 1.6509
+    },
+    "rtn_score": 1474.0579833984375,
+    "gptqv2_score": 270.5445556640625
+   },
+   "model.language_model.layers.8.linear_attn.in_proj_z.weight": {
+    "asymmetry": 0.04735307767987251,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 661.6920776367188,
+     "gptqv2": 129.2822265625
+    },
+    "ecsq": {
+     "target_code_bits": 1.6322,
+     "mult_rtn": 1.44367,
+     "passes": [
+      [
+       1.44367,
+       1.6654
+      ],
+      [
+       1.47728,
+       1.6383
+      ]
+     ],
+     "bytes": 2164094,
+     "bpw": 1.6511
+    },
+    "rtn_score": 661.6920776367188,
+    "gptqv2_score": 129.2822265625
+   },
+   "model.language_model.layers.8.mlp.gate_proj.weight": {
+    "asymmetry": 0.061115577816963196,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 513.401123046875,
+     "gptqv2": 139.04122924804688
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44354,
+     "passes": [
+      [
+       1.44354,
+       1.6679
+      ],
+      [
+       1.47942,
+       1.6389
+      ]
+     ],
+     "bytes": 4870656,
+     "bpw": 1.6516
+    },
+    "rtn_score": 513.401123046875,
+    "gptqv2_score": 139.04122924804688
+   },
+   "model.language_model.layers.8.mlp.up_proj.weight": {
+    "asymmetry": 0.061115577816963196,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 367.522216796875,
+     "gptqv2": 98.76211547851562
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44319,
+     "passes": [
+      [
+       1.44319,
+       1.6666
+      ],
+      [
+       1.47773,
+       1.6384
+      ]
+     ],
+     "bytes": 4869086,
+     "bpw": 1.651
+    },
+    "rtn_score": 367.522216796875,
+    "gptqv2_score": 98.76211547851562
+   },
+   "model.language_model.layers.8.mlp.down_proj.weight": {
+    "asymmetry": 0.24011996388435364,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 1.3373953104019165,
+     "gptqv2": 0.32813337445259094
+    },
+    "ecsq": {
+     "target_code_bits": 1.6367,
+     "mult_rtn": 1.43884,
+     "passes": [
+      [
+       1.43884,
+       1.6796
+      ],
+      [
+       1.48232,
+       1.6458
+      ]
+     ],
+     "bytes": 4878572,
+     "bpw": 1.6542
+    },
+    "rtn_score": 1.3373953104019165,
+    "gptqv2_score": 0.32813337445259094
+   },
+   "model.language_model.layers.9.linear_attn.out_proj.weight": {
+    "asymmetry": 0.18223071098327637,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 1.4896776676177979,
+     "gptqv2": 0.38105854392051697
+    },
+    "ecsq": {
+     "target_code_bits": 1.6344,
+     "mult_rtn": 1.44155,
+     "passes": [
+      [
+       1.44155,
+       1.6825
+      ],
+      [
+       1.49043,
+       1.6443
+      ]
+     ],
+     "bytes": 2169074,
+     "bpw": 1.6549
+    },
+    "rtn_score": 1.4896776676177979,
+    "gptqv2_score": 0.38105854392051697
+   },
+   "model.language_model.layers.9.linear_attn.in_proj_qkv.weight": {
+    "asymmetry": 0.052649352699518204,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 1591.0645751953125,
+     "gptqv2": 282.2236633300781
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.4431,
+     "passes": [
+      [
+       1.4431,
+       1.6656
+      ],
+      [
+       1.47663,
+       1.6383
+      ]
+     ],
+     "bytes": 4327896,
+     "bpw": 1.651
+    },
+    "rtn_score": 1591.0645751953125,
+    "gptqv2_score": 282.2236633300781
+   },
+   "model.language_model.layers.9.linear_attn.in_proj_z.weight": {
+    "asymmetry": 0.052649352699518204,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 703.38330078125,
+     "gptqv2": 128.85177612304688
+    },
+    "ecsq": {
+     "target_code_bits": 1.6322,
+     "mult_rtn": 1.44371,
+     "passes": [
+      [
+       1.44371,
+       1.6661
+      ],
+      [
+       1.47809,
+       1.6388
+      ]
+     ],
+     "bytes": 2164692,
+     "bpw": 1.6515
+    },
+    "rtn_score": 703.38330078125,
+    "gptqv2_score": 128.85177612304688
+   },
+   "model.language_model.layers.9.mlp.gate_proj.weight": {
+    "asymmetry": 0.06597883999347687,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 480.3078918457031,
+     "gptqv2": 131.59243774414062
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44372,
+     "passes": [
+      [
+       1.44372,
+       1.6685
+      ],
+      [
+       1.48028,
+       1.6391
+      ]
+     ],
+     "bytes": 4871566,
+     "bpw": 1.6519
+    },
+    "rtn_score": 480.3078918457031,
+    "gptqv2_score": 131.59243774414062
+   },
+   "model.language_model.layers.9.mlp.up_proj.weight": {
+    "asymmetry": 0.06597883999347687,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 377.6949462890625,
+     "gptqv2": 103.67850494384766
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44301,
+     "passes": [
+      [
+       1.44301,
+       1.6671
+      ],
+      [
+       1.47809,
+       1.6387
+      ]
+     ],
+     "bytes": 4870082,
+     "bpw": 1.6514
+    },
+    "rtn_score": 377.6949462890625,
+    "gptqv2_score": 103.67850494384766
+   },
+   "model.language_model.layers.9.mlp.down_proj.weight": {
+    "asymmetry": 0.2614763677120209,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 1.3477356433868408,
+     "gptqv2": 0.3934265375137329
+    },
+    "ecsq": {
+     "target_code_bits": 1.6367,
+     "mult_rtn": 1.43913,
+     "passes": [
+      [
+       1.43913,
+       1.6742
+      ],
+      [
+       1.4771,
+       1.6443
+      ]
+     ],
+     "bytes": 4874122,
+     "bpw": 1.6527
+    },
+    "rtn_score": 1.3477356433868408,
+    "gptqv2_score": 0.3934265375137329
+   },
+   "model.language_model.layers.10.linear_attn.out_proj.weight": {
+    "asymmetry": 0.22387440502643585,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 1.567629337310791,
+     "gptqv2": 0.3717333972454071
+    },
+    "ecsq": {
+     "target_code_bits": 1.6344,
+     "mult_rtn": 1.44113,
+     "passes": [
+      [
+       1.44113,
+       1.684
+      ],
+      [
+       1.49155,
+       1.6446
+      ]
+     ],
+     "bytes": 2169424,
+     "bpw": 1.6551
+    },
+    "rtn_score": 1.567629337310791,
+    "gptqv2_score": 0.3717333972454071
+   },
+   "model.language_model.layers.10.linear_attn.in_proj_qkv.weight": {
+    "asymmetry": 0.0544404536485672,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 1465.4332275390625,
+     "gptqv2": 261.9744873046875
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44244,
+     "passes": [
+      [
+       1.44244,
+       1.6639
+      ],
+      [
+       1.47429,
+       1.6382
+      ]
+     ],
+     "bytes": 4327838,
+     "bpw": 1.6509
+    },
+    "rtn_score": 1465.4332275390625,
+    "gptqv2_score": 261.9744873046875
+   },
+   "model.language_model.layers.10.linear_attn.in_proj_z.weight": {
+    "asymmetry": 0.0544404536485672,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 654.0726928710938,
+     "gptqv2": 116.46299743652344
+    },
+    "ecsq": {
+     "target_code_bits": 1.6322,
+     "mult_rtn": 1.44361,
+     "passes": [
+      [
+       1.44361,
+       1.6651
+      ],
+      [
+       1.47694,
+       1.6382
+      ]
+     ],
+     "bytes": 2163966,
+     "bpw": 1.651
+    },
+    "rtn_score": 654.0726928710938,
+    "gptqv2_score": 116.46299743652344
+   },
+   "model.language_model.layers.10.mlp.gate_proj.weight": {
+    "asymmetry": 0.06585037708282471,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 477.08758544921875,
+     "gptqv2": 113.53736877441406
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44348,
+     "passes": [
+      [
+       1.44348,
+       1.6652
+      ],
+      [
+       1.47661,
+       1.6384
+      ]
+     ],
+     "bytes": 4869618,
+     "bpw": 1.6512
+    },
+    "rtn_score": 477.08758544921875,
+    "gptqv2_score": 113.53736877441406
+   },
+   "model.language_model.layers.10.mlp.up_proj.weight": {
+    "asymmetry": 0.06585037708282471,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 432.3529968261719,
+     "gptqv2": 102.50077819824219
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44267,
+     "passes": [
+      [
+       1.44267,
+       1.6646
+      ],
+      [
+       1.47516,
+       1.6384
+      ]
+     ],
+     "bytes": 4869438,
+     "bpw": 1.6511
+    },
+    "rtn_score": 432.3529968261719,
+    "gptqv2_score": 102.50077819824219
+   },
+   "model.language_model.layers.10.mlp.down_proj.weight": {
+    "asymmetry": 0.2536911368370056,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 1.4907429218292236,
+     "gptqv2": 0.3871857523918152
+    },
+    "ecsq": {
+     "target_code_bits": 1.6367,
+     "mult_rtn": 1.43897,
+     "passes": [
+      [
+       1.43897,
+       1.6753
+      ],
+      [
+       1.47804,
+       1.6442
+      ]
+     ],
+     "bytes": 4873892,
+     "bpw": 1.6527
+    },
+    "rtn_score": 1.4907429218292236,
+    "gptqv2_score": 0.3871857523918152
+   },
+   "model.language_model.layers.11.self_attn.q_proj.weight": {
+    "asymmetry": 0.05686291307210922,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 1318.564697265625,
+     "gptqv2": 206.49053955078125
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44321,
+     "passes": [
+      [
+       1.44321,
+       1.6669
+      ],
+      [
+       1.47814,
+       1.6387
+      ]
+     ],
+     "bytes": 4328960,
+     "bpw": 1.6514
+    },
+    "rtn_score": 1318.564697265625,
+    "gptqv2_score": 206.49053955078125
+   },
+   "model.language_model.layers.11.self_attn.k_proj.weight": {
+    "asymmetry": 0.05686291307210922,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 131.97952270507812,
+     "gptqv2": 19.567493438720703
+    },
+    "ecsq": {
+     "target_code_bits": 1.6309,
+     "mult_rtn": 1.44346,
+     "passes": [
+      [
+       1.44346,
+       1.6663
+      ],
+      [
+       1.47937,
+       1.6375
+      ]
+     ],
+     "bytes": 541002,
+     "bpw": 1.651
+    },
+    "rtn_score": 131.97952270507812,
+    "gptqv2_score": 19.567493438720703
+   },
+   "model.language_model.layers.11.self_attn.v_proj.weight": {
+    "asymmetry": 0.05686291307210922,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 145.6493377685547,
+     "gptqv2": 23.387500762939453
+    },
+    "ecsq": {
+     "target_code_bits": 1.6309,
+     "mult_rtn": 1.44214,
+     "passes": [
+      [
+       1.44214,
+       1.6628
+      ],
+      [
+       1.47439,
+       1.6364
+      ]
+     ],
+     "bytes": 540704,
+     "bpw": 1.6501
+    },
+    "rtn_score": 145.6493377685547,
+    "gptqv2_score": 23.387500762939453
+   },
+   "model.language_model.layers.11.self_attn.o_proj.weight": {
+    "asymmetry": 0.22043593227863312,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 6.952101230621338,
+     "gptqv2": 0.7923368215560913
+    },
+    "ecsq": {
+     "target_code_bits": 1.6344,
+     "mult_rtn": 1.44084,
+     "passes": [
+      [
+       1.44084,
+       1.681
+      ],
+      [
+       1.48818,
+       1.6438
+      ]
+     ],
+     "bytes": 2168354,
+     "bpw": 1.6543
+    },
+    "rtn_score": 6.952101230621338,
+    "gptqv2_score": 0.7923368215560913
+   },
+   "model.language_model.layers.11.mlp.gate_proj.weight": {
+    "asymmetry": 0.08892414718866348,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 448.3996887207031,
+     "gptqv2": 120.69715118408203
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44376,
+     "passes": [
+      [
+       1.44376,
+       1.6626
+      ],
+      [
+       1.47425,
+       1.6379
+      ]
+     ],
+     "bytes": 4867976,
+     "bpw": 1.6507
+    },
+    "rtn_score": 448.3996887207031,
+    "gptqv2_score": 120.69715118408203
+   },
+   "model.language_model.layers.11.mlp.up_proj.weight": {
+    "asymmetry": 0.08892414718866348,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 422.2107238769531,
+     "gptqv2": 114.20209503173828
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44265,
+     "passes": [
+      [
+       1.44265,
+       1.6626
+      ],
+      [
+       1.47311,
+       1.6377
+      ]
+     ],
+     "bytes": 4867608,
+     "bpw": 1.6505
+    },
+    "rtn_score": 422.2107238769531,
+    "gptqv2_score": 114.20209503173828
+   },
+   "model.language_model.layers.11.mlp.down_proj.weight": {
+    "asymmetry": 0.3225349187850952,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 1.7475354671478271,
+     "gptqv2": 0.41709649562835693
+    },
+    "ecsq": {
+     "target_code_bits": 1.6367,
+     "mult_rtn": 1.43913,
+     "passes": [
+      [
+       1.43913,
+       1.6762
+      ],
+      [
+       1.47905,
+       1.6447
+      ]
+     ],
+     "bytes": 4875392,
+     "bpw": 1.6532
+    },
+    "rtn_score": 1.7475354671478271,
+    "gptqv2_score": 0.41709649562835693
+   },
+   "model.language_model.layers.12.linear_attn.out_proj.weight": {
+    "asymmetry": 0.20958594977855682,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 2.0499401092529297,
+     "gptqv2": 0.3981379568576813
+    },
+    "ecsq": {
+     "target_code_bits": 1.6344,
+     "mult_rtn": 1.44144,
+     "passes": [
+      [
+       1.44144,
+       1.6888
+      ],
+      [
+       1.49686,
+       1.6455
+      ]
+     ],
+     "bytes": 2170638,
+     "bpw": 1.6561
+    },
+    "rtn_score": 2.0499401092529297,
+    "gptqv2_score": 0.3981379568576813
+   },
+   "model.language_model.layers.12.linear_attn.in_proj_qkv.weight": {
+    "asymmetry": 0.06706088781356812,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 1569.8123779296875,
+     "gptqv2": 256.0272521972656
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.4422,
+     "passes": [
+      [
+       1.4422,
+       1.6642
+      ],
+      [
+       1.47432,
+       1.6382
+      ]
+     ],
+     "bytes": 4327508,
+     "bpw": 1.6508
+    },
+    "rtn_score": 1569.8123779296875,
+    "gptqv2_score": 256.0272521972656
+   },
+   "model.language_model.layers.12.linear_attn.in_proj_z.weight": {
+    "asymmetry": 0.06706088781356812,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 607.3367309570312,
+     "gptqv2": 102.74329376220703
+    },
+    "ecsq": {
+     "target_code_bits": 1.6322,
+     "mult_rtn": 1.44342,
+     "passes": [
+      [
+       1.44342,
+       1.665
+      ],
+      [
+       1.47661,
+       1.6382
+      ]
+     ],
+     "bytes": 2164094,
+     "bpw": 1.6511
+    },
+    "rtn_score": 607.3367309570312,
+    "gptqv2_score": 102.74329376220703
+   },
+   "model.language_model.layers.12.mlp.gate_proj.weight": {
+    "asymmetry": 0.09303997457027435,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 431.40252685546875,
+     "gptqv2": 113.48686218261719
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44316,
+     "passes": [
+      [
+       1.44316,
+       1.6684
+      ],
+      [
+       1.47958,
+       1.639
+      ]
+     ],
+     "bytes": 4870872,
+     "bpw": 1.6516
+    },
+    "rtn_score": 431.40252685546875,
+    "gptqv2_score": 113.48686218261719
+   },
+   "model.language_model.layers.12.mlp.up_proj.weight": {
+    "asymmetry": 0.09303997457027435,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 413.060546875,
+     "gptqv2": 110.98049926757812
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44228,
+     "passes": [
+      [
+       1.44228,
+       1.6673
+      ],
+      [
+       1.47753,
+       1.6387
+      ]
+     ],
+     "bytes": 4870410,
+     "bpw": 1.6515
+    },
+    "rtn_score": 413.060546875,
+    "gptqv2_score": 110.98049926757812
+   },
+   "model.language_model.layers.12.mlp.down_proj.weight": {
+    "asymmetry": 0.3397776186466217,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 1.7436622381210327,
+     "gptqv2": 0.46675604581832886
+    },
+    "ecsq": {
+     "target_code_bits": 1.6367,
+     "mult_rtn": 1.43908,
+     "passes": [
+      [
+       1.43908,
+       1.6727
+      ],
+      [
+       1.47551,
+       1.6439
+      ]
+     ],
+     "bytes": 4872688,
+     "bpw": 1.6523
+    },
+    "rtn_score": 1.7436622381210327,
+    "gptqv2_score": 0.46675604581832886
+   },
+   "model.language_model.layers.13.linear_attn.out_proj.weight": {
+    "asymmetry": 0.27409419417381287,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 1.767869234085083,
+     "gptqv2": 0.45830237865448
+    },
+    "ecsq": {
+     "target_code_bits": 1.6344,
+     "mult_rtn": 1.44168,
+     "passes": [
+      [
+       1.44168,
+       1.6859
+      ],
+      [
+       1.49411,
+       1.6445
+      ]
+     ],
+     "bytes": 2169360,
+     "bpw": 1.6551
+    },
+    "rtn_score": 1.767869234085083,
+    "gptqv2_score": 0.45830237865448
+   },
+   "model.language_model.layers.13.linear_attn.in_proj_qkv.weight": {
+    "asymmetry": 0.0713590532541275,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 1686.861328125,
+     "gptqv2": 312.07635498046875
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44236,
+     "passes": [
+      [
+       1.44236,
+       1.6635
+      ],
+      [
+       1.47372,
+       1.638
+      ]
+     ],
+     "bytes": 4327248,
+     "bpw": 1.6507
+    },
+    "rtn_score": 1686.861328125,
+    "gptqv2_score": 312.07635498046875
+   },
+   "model.language_model.layers.13.linear_attn.in_proj_z.weight": {
+    "asymmetry": 0.0713590532541275,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 743.5775756835938,
+     "gptqv2": 132.83145141601562
+    },
+    "ecsq": {
+     "target_code_bits": 1.6322,
+     "mult_rtn": 1.44345,
+     "passes": [
+      [
+       1.44345,
+       1.6658
+      ],
+      [
+       1.47749,
+       1.6382
+      ]
+     ],
+     "bytes": 2163986,
+     "bpw": 1.651
+    },
+    "rtn_score": 743.5775756835938,
+    "gptqv2_score": 132.83145141601562
+   },
+   "model.language_model.layers.13.mlp.gate_proj.weight": {
+    "asymmetry": 0.09783816337585449,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 443.9603271484375,
+     "gptqv2": 123.73676300048828
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44299,
+     "passes": [
+      [
+       1.44299,
+       1.6656
+      ],
+      [
+       1.47656,
+       1.6385
+      ]
+     ],
+     "bytes": 4869264,
+     "bpw": 1.6511
+    },
+    "rtn_score": 443.9603271484375,
+    "gptqv2_score": 123.73676300048828
+   },
+   "model.language_model.layers.13.mlp.up_proj.weight": {
+    "asymmetry": 0.09783816337585449,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 414.86077880859375,
+     "gptqv2": 118.37435913085938
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44229,
+     "passes": [
+      [
+       1.44229,
+       1.6652
+      ],
+      [
+       1.47544,
+       1.6385
+      ]
+     ],
+     "bytes": 4869236,
+     "bpw": 1.6511
+    },
+    "rtn_score": 414.86077880859375,
+    "gptqv2_score": 118.37435913085938
+   },
+   "model.language_model.layers.13.mlp.down_proj.weight": {
+    "asymmetry": 0.35405656695365906,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 1.7868489027023315,
+     "gptqv2": 0.5385961532592773
+    },
+    "ecsq": {
+     "target_code_bits": 1.6367,
+     "mult_rtn": 1.43903,
+     "passes": [
+      [
+       1.43903,
+       1.6691
+      ],
+      [
+       1.47174,
+       1.6431
+      ]
+     ],
+     "bytes": 4870424,
+     "bpw": 1.6515
+    },
+    "rtn_score": 1.7868489027023315,
+    "gptqv2_score": 0.5385961532592773
+   },
+   "model.language_model.layers.14.linear_attn.out_proj.weight": {
+    "asymmetry": 0.20489881932735443,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 2.6465811729431152,
+     "gptqv2": 0.48204702138900757
+    },
+    "ecsq": {
+     "target_code_bits": 1.6344,
+     "mult_rtn": 1.44195,
+     "passes": [
+      [
+       1.44195,
+       1.688
+      ],
+      [
+       1.49656,
+       1.6457
+      ]
+     ],
+     "bytes": 2170988,
+     "bpw": 1.6563
+    },
+    "rtn_score": 2.6465811729431152,
+    "gptqv2_score": 0.48204702138900757
+   },
+   "model.language_model.layers.14.linear_attn.in_proj_qkv.weight": {
+    "asymmetry": 0.07107862085103989,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 1619.2823486328125,
+     "gptqv2": 293.946533203125
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44181,
+     "passes": [
+      [
+       1.44181,
+       1.6642
+      ],
+      [
+       1.47393,
+       1.6381
+      ]
+     ],
+     "bytes": 4327436,
+     "bpw": 1.6508
+    },
+    "rtn_score": 1619.2823486328125,
+    "gptqv2_score": 293.946533203125
+   },
+   "model.language_model.layers.14.linear_attn.in_proj_z.weight": {
+    "asymmetry": 0.07107862085103989,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 656.145263671875,
+     "gptqv2": 117.41271209716797
+    },
+    "ecsq": {
+     "target_code_bits": 1.6322,
+     "mult_rtn": 1.44297,
+     "passes": [
+      [
+       1.44297,
+       1.6649
+      ],
+      [
+       1.47602,
+       1.6381
+      ]
+     ],
+     "bytes": 2163788,
+     "bpw": 1.6508
+    },
+    "rtn_score": 656.145263671875,
+    "gptqv2_score": 117.41271209716797
+   },
+   "model.language_model.layers.14.mlp.gate_proj.weight": {
+    "asymmetry": 0.09485213458538055,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 458.1927490234375,
+     "gptqv2": 110.80549621582031
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44291,
+     "passes": [
+      [
+       1.44291,
+       1.665
+      ],
+      [
+       1.47583,
+       1.6383
+      ]
+     ],
+     "bytes": 4869034,
+     "bpw": 1.651
+    },
+    "rtn_score": 458.1927490234375,
+    "gptqv2_score": 110.80549621582031
+   },
+   "model.language_model.layers.14.mlp.up_proj.weight": {
+    "asymmetry": 0.09485213458538055,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 456.6250305175781,
+     "gptqv2": 111.95292663574219
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44245,
+     "passes": [
+      [
+       1.44245,
+       1.6647
+      ],
+      [
+       1.47502,
+       1.638
+      ]
+     ],
+     "bytes": 4868132,
+     "bpw": 1.6507
+    },
+    "rtn_score": 456.6250305175781,
+    "gptqv2_score": 111.95292663574219
+   },
+   "model.language_model.layers.14.mlp.down_proj.weight": {
+    "asymmetry": 0.33919623494148254,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 1.985163927078247,
+     "gptqv2": 0.5088227391242981
+    },
+    "ecsq": {
+     "target_code_bits": 1.6367,
+     "mult_rtn": 1.43891,
+     "passes": [
+      [
+       1.43891,
+       1.6698
+      ],
+      [
+       1.47235,
+       1.643
+      ]
+     ],
+     "bytes": 4870448,
+     "bpw": 1.6515
+    },
+    "rtn_score": 1.985163927078247,
+    "gptqv2_score": 0.5088227391242981
+   },
+   "model.language_model.layers.15.self_attn.q_proj.weight": {
+    "asymmetry": 0.08850350230932236,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 1137.7236328125,
+     "gptqv2": 214.61293029785156
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.4426,
+     "passes": [
+      [
+       1.4426,
+       1.6679
+      ],
+      [
+       1.47849,
+       1.6388
+      ]
+     ],
+     "bytes": 4329138,
+     "bpw": 1.6514
+    },
+    "rtn_score": 1137.7236328125,
+    "gptqv2_score": 214.61293029785156
+   },
+   "model.language_model.layers.15.self_attn.k_proj.weight": {
+    "asymmetry": 0.08850350230932236,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 117.53038787841797,
+     "gptqv2": 23.608184814453125
+    },
+    "ecsq": {
+     "target_code_bits": 1.6309,
+     "mult_rtn": 1.44396,
+     "passes": [
+      [
+       1.44396,
+       1.6683
+      ],
+      [
+       1.4819,
+       1.6379
+      ]
+     ],
+     "bytes": 541162,
+     "bpw": 1.6515
+    },
+    "rtn_score": 117.53038787841797,
+    "gptqv2_score": 23.608184814453125
+   },
+   "model.language_model.layers.15.self_attn.v_proj.weight": {
+    "asymmetry": 0.08850350230932236,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 167.78724670410156,
+     "gptqv2": 34.56085968017578
+    },
+    "ecsq": {
+     "target_code_bits": 1.6309,
+     "mult_rtn": 1.44291,
+     "passes": [
+      [
+       1.44291,
+       1.6618
+      ],
+      [
+       1.4742,
+       1.6361
+      ]
+     ],
+     "bytes": 540568,
+     "bpw": 1.6497
+    },
+    "rtn_score": 167.78724670410156,
+    "gptqv2_score": 34.56085968017578
+   },
+   "model.language_model.layers.15.self_attn.o_proj.weight": {
+    "asymmetry": 0.2624974250793457,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 10.49238395690918,
+     "gptqv2": 0.9780409336090088
+    },
+    "ecsq": {
+     "target_code_bits": 1.6344,
+     "mult_rtn": 1.44163,
+     "passes": [
+      [
+       1.44163,
+       1.6858
+      ],
+      [
+       1.49389,
+       1.6447
+      ]
+     ],
+     "bytes": 2169686,
+     "bpw": 1.6553
+    },
+    "rtn_score": 10.49238395690918,
+    "gptqv2_score": 0.9780409336090088
+   },
+   "model.language_model.layers.15.mlp.gate_proj.weight": {
+    "asymmetry": 0.1259385347366333,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 477.7174072265625,
+     "gptqv2": 133.2200469970703
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44301,
+     "passes": [
+      [
+       1.44301,
+       1.6643
+      ],
+      [
+       1.47519,
+       1.638
+      ]
+     ],
+     "bytes": 4867694,
+     "bpw": 1.6506
+    },
+    "rtn_score": 477.7174072265625,
+    "gptqv2_score": 133.2200469970703
+   },
+   "model.language_model.layers.15.mlp.up_proj.weight": {
+    "asymmetry": 0.1259385347366333,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 480.671142578125,
+     "gptqv2": 134.1788787841797
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44236,
+     "passes": [
+      [
+       1.44236,
+       1.6631
+      ],
+      [
+       1.47336,
+       1.6377
+      ]
+     ],
+     "bytes": 4866942,
+     "bpw": 1.6503
+    },
+    "rtn_score": 480.671142578125,
+    "gptqv2_score": 134.1788787841797
+   },
+   "model.language_model.layers.15.mlp.down_proj.weight": {
+    "asymmetry": 0.35558244585990906,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 2.91211199760437,
+     "gptqv2": 0.6754194498062134
+    },
+    "ecsq": {
+     "target_code_bits": 1.6367,
+     "mult_rtn": 1.43886,
+     "passes": [
+      [
+       1.43886,
+       1.6733
+      ],
+      [
+       1.47584,
+       1.6437
+      ]
+     ],
+     "bytes": 4872184,
+     "bpw": 1.6521
+    },
+    "rtn_score": 2.91211199760437,
+    "gptqv2_score": 0.6754194498062134
+   },
+   "model.language_model.layers.16.linear_attn.out_proj.weight": {
+    "asymmetry": 0.2989417612552643,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 3.5958287715911865,
+     "gptqv2": 0.547950029373169
+    },
+    "ecsq": {
+     "target_code_bits": 1.6344,
+     "mult_rtn": 1.44122,
+     "passes": [
+      [
+       1.44122,
+       1.6912
+      ],
+      [
+       1.49907,
+       1.6463
+      ]
+     ],
+     "bytes": 2171728,
+     "bpw": 1.6569
+    },
+    "rtn_score": 3.5958287715911865,
+    "gptqv2_score": 0.547950029373169
+   },
+   "model.language_model.layers.16.linear_attn.in_proj_qkv.weight": {
+    "asymmetry": 0.08570020645856857,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 1602.821044921875,
+     "gptqv2": 308.8927001953125
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44169,
+     "passes": [
+      [
+       1.44169,
+       1.6637
+      ],
+      [
+       1.47326,
+       1.6378
+      ]
+     ],
+     "bytes": 4326404,
+     "bpw": 1.6504
+    },
+    "rtn_score": 1602.821044921875,
+    "gptqv2_score": 308.8927001953125
+   },
+   "model.language_model.layers.16.linear_attn.in_proj_z.weight": {
+    "asymmetry": 0.08570020645856857,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 662.4991455078125,
+     "gptqv2": 128.7181396484375
+    },
+    "ecsq": {
+     "target_code_bits": 1.6322,
+     "mult_rtn": 1.4433,
+     "passes": [
+      [
+       1.4433,
+       1.6655
+      ],
+      [
+       1.47699,
+       1.6382
+      ]
+     ],
+     "bytes": 2163842,
+     "bpw": 1.6509
+    },
+    "rtn_score": 662.4991455078125,
+    "gptqv2_score": 128.7181396484375
+   },
+   "model.language_model.layers.16.mlp.gate_proj.weight": {
+    "asymmetry": 0.13531653583049774,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 507.30133056640625,
+     "gptqv2": 140.63876342773438
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44271,
+     "passes": [
+      [
+       1.44271,
+       1.6671
+      ],
+      [
+       1.47782,
+       1.6386
+      ]
+     ],
+     "bytes": 4869866,
+     "bpw": 1.6513
+    },
+    "rtn_score": 507.30133056640625,
+    "gptqv2_score": 140.63876342773438
+   },
+   "model.language_model.layers.16.mlp.up_proj.weight": {
+    "asymmetry": 0.13531653583049774,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 483.9984436035156,
+     "gptqv2": 138.4033203125
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44224,
+     "passes": [
+      [
+       1.44224,
+       1.6656
+      ],
+      [
+       1.47579,
+       1.6384
+      ]
+     ],
+     "bytes": 4868844,
+     "bpw": 1.6509
+    },
+    "rtn_score": 483.9984436035156,
+    "gptqv2_score": 138.4033203125
+   },
+   "model.language_model.layers.16.mlp.down_proj.weight": {
+    "asymmetry": 0.36062222719192505,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 3.6078927516937256,
+     "gptqv2": 0.8361372947692871
+    },
+    "ecsq": {
+     "target_code_bits": 1.6367,
+     "mult_rtn": 1.43889,
+     "passes": [
+      [
+       1.43889,
+       1.6749
+      ],
+      [
+       1.47753,
+       1.6445
+      ]
+     ],
+     "bytes": 4874540,
+     "bpw": 1.6529
+    },
+    "rtn_score": 3.6078927516937256,
+    "gptqv2_score": 0.8361372947692871
+   },
+   "model.language_model.layers.17.linear_attn.out_proj.weight": {
+    "asymmetry": 0.28450748324394226,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 3.927417755126953,
+     "gptqv2": 1.0001929998397827
+    },
+    "ecsq": {
+     "target_code_bits": 1.6344,
+     "mult_rtn": 1.44152,
+     "passes": [
+      [
+       1.44152,
+       1.6821
+      ],
+      [
+       1.49,
+       1.6439
+      ]
+     ],
+     "bytes": 2168462,
+     "bpw": 1.6544
+    },
+    "rtn_score": 3.927417755126953,
+    "gptqv2_score": 1.0001929998397827
+   },
+   "model.language_model.layers.17.linear_attn.in_proj_qkv.weight": {
+    "asymmetry": 0.09070703387260437,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 2017.260498046875,
+     "gptqv2": 430.9426574707031
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44209,
+     "passes": [
+      [
+       1.44209,
+       1.6639
+      ],
+      [
+       1.47386,
+       1.6382
+      ]
+     ],
+     "bytes": 4327482,
+     "bpw": 1.6508
+    },
+    "rtn_score": 2017.260498046875,
+    "gptqv2_score": 430.9426574707031
+   },
+   "model.language_model.layers.17.linear_attn.in_proj_z.weight": {
+    "asymmetry": 0.09070703387260437,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 706.5752563476562,
+     "gptqv2": 148.56307983398438
+    },
+    "ecsq": {
+     "target_code_bits": 1.6322,
+     "mult_rtn": 1.44398,
+     "passes": [
+      [
+       1.44398,
+       1.6657
+      ],
+      [
+       1.47789,
+       1.6383
+      ]
+     ],
+     "bytes": 2164122,
+     "bpw": 1.6511
+    },
+    "rtn_score": 706.5752563476562,
+    "gptqv2_score": 148.56307983398438
+   },
+   "model.language_model.layers.17.mlp.gate_proj.weight": {
+    "asymmetry": 0.13834384083747864,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 531.9268188476562,
+     "gptqv2": 155.3649139404297
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44305,
+     "passes": [
+      [
+       1.44305,
+       1.6676
+      ],
+      [
+       1.47866,
+       1.6386
+      ]
+     ],
+     "bytes": 4870034,
+     "bpw": 1.6514
+    },
+    "rtn_score": 531.9268188476562,
+    "gptqv2_score": 155.3649139404297
+   },
+   "model.language_model.layers.17.mlp.up_proj.weight": {
+    "asymmetry": 0.13834384083747864,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 533.0216674804688,
+     "gptqv2": 157.22021484375
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44274,
+     "passes": [
+      [
+       1.44274,
+       1.6663
+      ],
+      [
+       1.47703,
+       1.6385
+      ]
+     ],
+     "bytes": 4869236,
+     "bpw": 1.6511
+    },
+    "rtn_score": 533.0216674804688,
+    "gptqv2_score": 157.22021484375
+   },
+   "model.language_model.layers.17.mlp.down_proj.weight": {
+    "asymmetry": 0.34998247027397156,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 4.5897932052612305,
+     "gptqv2": 1.045003890991211
+    },
+    "ecsq": {
+     "target_code_bits": 1.6367,
+     "mult_rtn": 1.43912,
+     "passes": [
+      [
+       1.43912,
+       1.6799
+      ],
+      [
+       1.4829,
+       1.6456
+      ]
+     ],
+     "bytes": 4878432,
+     "bpw": 1.6542
+    },
+    "rtn_score": 4.5897932052612305,
+    "gptqv2_score": 1.045003890991211
+   },
+   "model.language_model.layers.18.linear_attn.out_proj.weight": {
+    "asymmetry": 0.24742278456687927,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 5.990238189697266,
+     "gptqv2": 0.9401947259902954
+    },
+    "ecsq": {
+     "target_code_bits": 1.6344,
+     "mult_rtn": 1.44139,
+     "passes": [
+      [
+       1.44139,
+       1.6833
+      ],
+      [
+       1.49109,
+       1.6444
+      ]
+     ],
+     "bytes": 2169180,
+     "bpw": 1.655
+    },
+    "rtn_score": 5.990238189697266,
+    "gptqv2_score": 0.9401947259902954
+   },
+   "model.language_model.layers.18.linear_attn.in_proj_qkv.weight": {
+    "asymmetry": 0.09770127385854721,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 1795.6646728515625,
+     "gptqv2": 404.1596984863281
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44177,
+     "passes": [
+      [
+       1.44177,
+       1.6673
+      ],
+      [
+       1.47702,
+       1.6388
+      ]
+     ],
+     "bytes": 4329342,
+     "bpw": 1.6515
+    },
+    "rtn_score": 1795.6646728515625,
+    "gptqv2_score": 404.1596984863281
+   },
+   "model.language_model.layers.18.linear_attn.in_proj_z.weight": {
+    "asymmetry": 0.09770127385854721,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 717.3342895507812,
+     "gptqv2": 150.19725036621094
+    },
+    "ecsq": {
+     "target_code_bits": 1.6322,
+     "mult_rtn": 1.44331,
+     "passes": [
+      [
+       1.44331,
+       1.6679
+      ],
+      [
+       1.47945,
+       1.6389
+      ]
+     ],
+     "bytes": 2164796,
+     "bpw": 1.6516
+    },
+    "rtn_score": 717.3342895507812,
+    "gptqv2_score": 150.19725036621094
+   },
+   "model.language_model.layers.18.mlp.gate_proj.weight": {
+    "asymmetry": 0.13856914639472961,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 676.140625,
+     "gptqv2": 177.5320587158203
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44275,
+     "passes": [
+      [
+       1.44275,
+       1.6711
+      ],
+      [
+       1.4819,
+       1.6395
+      ]
+     ],
+     "bytes": 4872840,
+     "bpw": 1.6523
+    },
+    "rtn_score": 676.140625,
+    "gptqv2_score": 177.5320587158203
+   },
+   "model.language_model.layers.18.mlp.up_proj.weight": {
+    "asymmetry": 0.13856914639472961,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 637.04736328125,
+     "gptqv2": 165.13070678710938
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44261,
+     "passes": [
+      [
+       1.44261,
+       1.67
+      ],
+      [
+       1.48068,
+       1.6392
+      ]
+     ],
+     "bytes": 4871998,
+     "bpw": 1.652
+    },
+    "rtn_score": 637.04736328125,
+    "gptqv2_score": 165.13070678710938
+   },
+   "model.language_model.layers.18.mlp.down_proj.weight": {
+    "asymmetry": 0.2722814381122589,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 8.387883186340332,
+     "gptqv2": 1.5467703342437744
+    },
+    "ecsq": {
+     "target_code_bits": 1.6367,
+     "mult_rtn": 1.43807,
+     "passes": [
+      [
+       1.43807,
+       1.6863
+      ],
+      [
+       1.48839,
+       1.6471
+      ]
+     ],
+     "bytes": 4882770,
+     "bpw": 1.6557
+    },
+    "rtn_score": 8.387883186340332,
+    "gptqv2_score": 1.5467703342437744
+   },
+   "model.language_model.layers.19.self_attn.q_proj.weight": {
+    "asymmetry": 0.14023397862911224,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 1304.0662841796875,
+     "gptqv2": 336.380615234375
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44234,
+     "passes": [
+      [
+       1.44234,
+       1.6767
+      ],
+      [
+       1.48726,
+       1.641
+      ]
+     ],
+     "bytes": 4334682,
+     "bpw": 1.6535
+    },
+    "rtn_score": 1304.0662841796875,
+    "gptqv2_score": 336.380615234375
+   },
+   "model.language_model.layers.19.self_attn.k_proj.weight": {
+    "asymmetry": 0.14023397862911224,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 134.71031188964844,
+     "gptqv2": 37.017433166503906
+    },
+    "ecsq": {
+     "target_code_bits": 1.6309,
+     "mult_rtn": 1.44512,
+     "passes": [
+      [
+       1.44512,
+       1.6745
+      ],
+      [
+       1.48949,
+       1.6397
+      ]
+     ],
+     "bytes": 541770,
+     "bpw": 1.6534
+    },
+    "rtn_score": 134.71031188964844,
+    "gptqv2_score": 37.017433166503906
+   },
+   "model.language_model.layers.19.self_attn.v_proj.weight": {
+    "asymmetry": 0.14023397862911224,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 238.59725952148438,
+     "gptqv2": 70.51262664794922
+    },
+    "ecsq": {
+     "target_code_bits": 1.6309,
+     "mult_rtn": 1.4372,
+     "passes": [
+      [
+       1.4372,
+       1.6742
+      ],
+      [
+       1.48102,
+       1.6388
+      ]
+     ],
+     "bytes": 541468,
+     "bpw": 1.6524
+    },
+    "rtn_score": 238.59725952148438,
+    "gptqv2_score": 70.51262664794922
+   },
+   "model.language_model.layers.19.self_attn.o_proj.weight": {
+    "asymmetry": 0.1675366908311844,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 25.645822525024414,
+     "gptqv2": 3.4996557235717773
+    },
+    "ecsq": {
+     "target_code_bits": 1.6344,
+     "mult_rtn": 1.44096,
+     "passes": [
+      [
+       1.44096,
+       1.6804
+      ],
+      [
+       1.48762,
+       1.6432
+      ]
+     ],
+     "bytes": 2167814,
+     "bpw": 1.6539
+    },
+    "rtn_score": 25.645822525024414,
+    "gptqv2_score": 3.4996557235717773
+   },
+   "model.language_model.layers.19.mlp.gate_proj.weight": {
+    "asymmetry": 0.14382842183113098,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 796.9492797851562,
+     "gptqv2": 246.7025909423828
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44352,
+     "passes": [
+      [
+       1.44352,
+       1.671
+      ],
+      [
+       1.48265,
+       1.6397
+      ]
+     ],
+     "bytes": 4872936,
+     "bpw": 1.6523
+    },
+    "rtn_score": 796.9492797851562,
+    "gptqv2_score": 246.7025909423828
+   },
+   "model.language_model.layers.19.mlp.up_proj.weight": {
+    "asymmetry": 0.14382842183113098,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 739.8692016601562,
+     "gptqv2": 232.26055908203125
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44286,
+     "passes": [
+      [
+       1.44286,
+       1.67
+      ],
+      [
+       1.48086,
+       1.6394
+      ]
+     ],
+     "bytes": 4872260,
+     "bpw": 1.6521
+    },
+    "rtn_score": 739.8692016601562,
+    "gptqv2_score": 232.26055908203125
+   },
+   "model.language_model.layers.19.mlp.down_proj.weight": {
+    "asymmetry": 0.2614666521549225,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 12.943960189819336,
+     "gptqv2": 1.9274234771728516
+    },
+    "ecsq": {
+     "target_code_bits": 1.6367,
+     "mult_rtn": 1.43857,
+     "passes": [
+      [
+       1.43857,
+       1.7025
+      ],
+      [
+       1.50572,
+       1.6521
+      ]
+     ],
+     "bytes": 4897172,
+     "bpw": 1.6606
+    },
+    "rtn_score": 12.943960189819336,
+    "gptqv2_score": 1.9274234771728516
+   },
+   "model.language_model.layers.20.linear_attn.out_proj.weight": {
+    "asymmetry": 0.1669849306344986,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 7.494246959686279,
+     "gptqv2": 0.7684932947158813
+    },
+    "ecsq": {
+     "target_code_bits": 1.6344,
+     "mult_rtn": 1.44145,
+     "passes": [
+      [
+       1.44145,
+       1.6955
+      ],
+      [
+       1.50377,
+       1.6476
+      ]
+     ],
+     "bytes": 2173448,
+     "bpw": 1.6582
+    },
+    "rtn_score": 7.494246959686279,
+    "gptqv2_score": 0.7684932947158813
+   },
+   "model.language_model.layers.20.linear_attn.in_proj_qkv.weight": {
+    "asymmetry": 0.11101997643709183,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 2765.979248046875,
+     "gptqv2": 677.48486328125
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44332,
+     "passes": [
+      [
+       1.44332,
+       1.6758
+      ],
+      [
+       1.4874,
+       1.6408
+      ]
+     ],
+     "bytes": 4334438,
+     "bpw": 1.6535
+    },
+    "rtn_score": 2765.979248046875,
+    "gptqv2_score": 677.48486328125
+   },
+   "model.language_model.layers.20.linear_attn.in_proj_z.weight": {
+    "asymmetry": 0.11101997643709183,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 1138.7200927734375,
+     "gptqv2": 278.3790283203125
+    },
+    "ecsq": {
+     "target_code_bits": 1.6322,
+     "mult_rtn": 1.44379,
+     "passes": [
+      [
+       1.44379,
+       1.6763
+      ],
+      [
+       1.48859,
+       1.6409
+      ]
+     ],
+     "bytes": 2167446,
+     "bpw": 1.6536
+    },
+    "rtn_score": 1138.7200927734375,
+    "gptqv2_score": 278.3790283203125
+   },
+   "model.language_model.layers.20.mlp.gate_proj.weight": {
+    "asymmetry": 0.1327517032623291,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 1063.603759765625,
+     "gptqv2": 308.0779724121094
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44352,
+     "passes": [
+      [
+       1.44352,
+       1.6763
+      ],
+      [
+       1.48805,
+       1.6407
+      ]
+     ],
+     "bytes": 4875892,
+     "bpw": 1.6533
+    },
+    "rtn_score": 1063.603759765625,
+    "gptqv2_score": 308.0779724121094
+   },
+   "model.language_model.layers.20.mlp.up_proj.weight": {
+    "asymmetry": 0.1327517032623291,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 755.752685546875,
+     "gptqv2": 219.90892028808594
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44304,
+     "passes": [
+      [
+       1.44304,
+       1.6753
+      ],
+      [
+       1.48654,
+       1.6405
+      ]
+     ],
+     "bytes": 4875472,
+     "bpw": 1.6532
+    },
+    "rtn_score": 755.752685546875,
+    "gptqv2_score": 219.90892028808594
+   },
+   "model.language_model.layers.20.mlp.down_proj.weight": {
+    "asymmetry": 0.22101406753063202,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 11.453519821166992,
+     "gptqv2": 2.4418652057647705
+    },
+    "ecsq": {
+     "target_code_bits": 1.6367,
+     "mult_rtn": 1.43885,
+     "passes": [
+      [
+       1.43885,
+       1.6987
+      ],
+      [
+       1.50204,
+       1.6502
+      ]
+     ],
+     "bytes": 4891800,
+     "bpw": 1.6587
+    },
+    "rtn_score": 11.453519821166992,
+    "gptqv2_score": 2.4418652057647705
+   },
+   "model.language_model.layers.21.linear_attn.out_proj.weight": {
+    "asymmetry": 0.17653627693653107,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 7.4910993576049805,
+     "gptqv2": 0.8296388983726501
+    },
+    "ecsq": {
+     "target_code_bits": 1.6344,
+     "mult_rtn": 1.44154,
+     "passes": [
+      [
+       1.44154,
+       1.6938
+      ],
+      [
+       1.50214,
+       1.6472
+      ]
+     ],
+     "bytes": 2172848,
+     "bpw": 1.6578
+    },
+    "rtn_score": 7.4910993576049805,
+    "gptqv2_score": 0.8296388983726501
+   },
+   "model.language_model.layers.21.linear_attn.in_proj_qkv.weight": {
+    "asymmetry": 0.11216729134321213,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 2733.90234375,
+     "gptqv2": 692.931640625
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44373,
+     "passes": [
+      [
+       1.44373,
+       1.6753
+      ],
+      [
+       1.48726,
+       1.6406
+      ]
+     ],
+     "bytes": 4333850,
+     "bpw": 1.6532
+    },
+    "rtn_score": 2733.90234375,
+    "gptqv2_score": 692.931640625
+   },
+   "model.language_model.layers.21.linear_attn.in_proj_z.weight": {
+    "asymmetry": 0.11216729134321213,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 1240.641357421875,
+     "gptqv2": 307.87847900390625
+    },
+    "ecsq": {
+     "target_code_bits": 1.6322,
+     "mult_rtn": 1.44386,
+     "passes": [
+      [
+       1.44386,
+       1.6757
+      ],
+      [
+       1.48804,
+       1.6408
+      ]
+     ],
+     "bytes": 2167376,
+     "bpw": 1.6536
+    },
+    "rtn_score": 1240.641357421875,
+    "gptqv2_score": 307.87847900390625
+   },
+   "model.language_model.layers.21.mlp.gate_proj.weight": {
+    "asymmetry": 0.1357644498348236,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 1161.3448486328125,
+     "gptqv2": 336.665771484375
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44336,
+     "passes": [
+      [
+       1.44336,
+       1.676
+      ],
+      [
+       1.48755,
+       1.6408
+      ]
+     ],
+     "bytes": 4876716,
+     "bpw": 1.6536
+    },
+    "rtn_score": 1161.3448486328125,
+    "gptqv2_score": 336.665771484375
+   },
+   "model.language_model.layers.21.mlp.up_proj.weight": {
+    "asymmetry": 0.1357644498348236,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 769.4934692382812,
+     "gptqv2": 224.4727783203125
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44298,
+     "passes": [
+      [
+       1.44298,
+       1.6748
+      ],
+      [
+       1.48598,
+       1.6404
+      ]
+     ],
+     "bytes": 4874846,
+     "bpw": 1.653
+    },
+    "rtn_score": 769.4934692382812,
+    "gptqv2_score": 224.4727783203125
+   },
+   "model.language_model.layers.21.mlp.down_proj.weight": {
+    "asymmetry": 0.24614185094833374,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 12.887575149536133,
+     "gptqv2": 3.1645264625549316
+    },
+    "ecsq": {
+     "target_code_bits": 1.6367,
+     "mult_rtn": 1.43869,
+     "passes": [
+      [
+       1.43869,
+       1.6946
+      ],
+      [
+       1.49764,
+       1.649
+      ]
+     ],
+     "bytes": 4888124,
+     "bpw": 1.6575
+    },
+    "rtn_score": 12.887575149536133,
+    "gptqv2_score": 3.1645264625549316
+   },
+   "model.language_model.layers.22.linear_attn.out_proj.weight": {
+    "asymmetry": 0.18947046995162964,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 7.097777843475342,
+     "gptqv2": 0.8152760863304138
+    },
+    "ecsq": {
+     "target_code_bits": 1.6344,
+     "mult_rtn": 1.44187,
+     "passes": [
+      [
+       1.44187,
+       1.6994
+      ],
+      [
+       1.50828,
+       1.6487
+      ]
+     ],
+     "bytes": 2174884,
+     "bpw": 1.6593
+    },
+    "rtn_score": 7.097777843475342,
+    "gptqv2_score": 0.8152760863304138
+   },
+   "model.language_model.layers.22.linear_attn.in_proj_qkv.weight": {
+    "asymmetry": 0.11494661122560501,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 2493.571533203125,
+     "gptqv2": 645.679931640625
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44324,
+     "passes": [
+      [
+       1.44324,
+       1.6734
+      ],
+      [
+       1.48486,
+       1.6404
+      ]
+     ],
+     "bytes": 4333718,
+     "bpw": 1.6532
+    },
+    "rtn_score": 2493.571533203125,
+    "gptqv2_score": 645.679931640625
+   },
+   "model.language_model.layers.22.linear_attn.in_proj_z.weight": {
+    "asymmetry": 0.11494661122560501,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 1377.6279296875,
+     "gptqv2": 357.66143798828125
+    },
+    "ecsq": {
+     "target_code_bits": 1.6322,
+     "mult_rtn": 1.44402,
+     "passes": [
+      [
+       1.44402,
+       1.6733
+      ],
+      [
+       1.48572,
+       1.6403
+      ]
+     ],
+     "bytes": 2166656,
+     "bpw": 1.653
+    },
+    "rtn_score": 1377.6279296875,
+    "gptqv2_score": 357.66143798828125
+   },
+   "model.language_model.layers.22.mlp.gate_proj.weight": {
+    "asymmetry": 0.13125187158584595,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 1588.2640380859375,
+     "gptqv2": 464.0771789550781
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44332,
+     "passes": [
+      [
+       1.44332,
+       1.6737
+      ],
+      [
+       1.48521,
+       1.6404
+      ]
+     ],
+     "bytes": 4875484,
+     "bpw": 1.6532
+    },
+    "rtn_score": 1588.2640380859375,
+    "gptqv2_score": 464.0771789550781
+   },
+   "model.language_model.layers.22.mlp.up_proj.weight": {
+    "asymmetry": 0.13125187158584595,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 919.1341552734375,
+     "gptqv2": 272.8161926269531
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44305,
+     "passes": [
+      [
+       1.44305,
+       1.673
+      ],
+      [
+       1.48421,
+       1.6401
+      ]
+     ],
+     "bytes": 4874150,
+     "bpw": 1.6527
+    },
+    "rtn_score": 919.1341552734375,
+    "gptqv2_score": 272.8161926269531
+   },
+   "model.language_model.layers.22.mlp.down_proj.weight": {
+    "asymmetry": 0.16314597427845,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 20.88972282409668,
+     "gptqv2": 3.810161590576172
+    },
+    "ecsq": {
+     "target_code_bits": 1.6367,
+     "mult_rtn": 1.43881,
+     "passes": [
+      [
+       1.43881,
+       1.7015
+      ],
+      [
+       1.50492,
+       1.6514
+      ]
+     ],
+     "bytes": 4895410,
+     "bpw": 1.66
+    },
+    "rtn_score": 20.88972282409668,
+    "gptqv2_score": 3.810161590576172
+   },
+   "model.language_model.layers.23.self_attn.q_proj.weight": {
+    "asymmetry": 0.13512156903743744,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 1598.572509765625,
+     "gptqv2": 400.7592468261719
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44351,
+     "passes": [
+      [
+       1.44351,
+       1.6768
+      ],
+      [
+       1.48861,
+       1.6412
+      ]
+     ],
+     "bytes": 4335478,
+     "bpw": 1.6539
+    },
+    "rtn_score": 1598.572509765625,
+    "gptqv2_score": 400.7592468261719
+   },
+   "model.language_model.layers.23.self_attn.k_proj.weight": {
+    "asymmetry": 0.13512156903743744,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 130.57640075683594,
+     "gptqv2": 33.68122482299805
+    },
+    "ecsq": {
+     "target_code_bits": 1.6309,
+     "mult_rtn": 1.43594,
+     "passes": [
+      [
+       1.43594,
+       1.679
+      ],
+      [
+       1.48467,
+       1.6408
+      ]
+     ],
+     "bytes": 542104,
+     "bpw": 1.6544
+    },
+    "rtn_score": 130.57640075683594,
+    "gptqv2_score": 33.68122482299805
+   },
+   "model.language_model.layers.23.self_attn.v_proj.weight": {
+    "asymmetry": 0.13512156903743744,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 281.514892578125,
+     "gptqv2": 83.1948013305664
+    },
+    "ecsq": {
+     "target_code_bits": 1.6309,
+     "mult_rtn": 1.44156,
+     "passes": [
+      [
+       1.44156,
+       1.6831
+      ],
+      [
+       1.49472,
+       1.6408
+      ]
+     ],
+     "bytes": 542080,
+     "bpw": 1.6543
+    },
+    "rtn_score": 281.514892578125,
+    "gptqv2_score": 83.1948013305664
+   },
+   "model.language_model.layers.23.self_attn.o_proj.weight": {
+    "asymmetry": 0.10125460475683212,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 28.01650619506836,
+     "gptqv2": 3.5314416885375977
+    },
+    "ecsq": {
+     "target_code_bits": 1.6344,
+     "mult_rtn": 1.44133,
+     "passes": [
+      [
+       1.44133,
+       1.6819
+      ],
+      [
+       1.48959,
+       1.6439
+      ]
+     ],
+     "bytes": 2168604,
+     "bpw": 1.6545
+    },
+    "rtn_score": 28.01650619506836,
+    "gptqv2_score": 3.5314416885375977
+   },
+   "model.language_model.layers.23.mlp.gate_proj.weight": {
+    "asymmetry": 0.11927955597639084,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 1407.907958984375,
+     "gptqv2": 453.16046142578125
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.4436,
+     "passes": [
+      [
+       1.4436,
+       1.672
+      ],
+      [
+       1.48372,
+       1.6402
+      ]
+     ],
+     "bytes": 4874254,
+     "bpw": 1.6528
+    },
+    "rtn_score": 1407.907958984375,
+    "gptqv2_score": 453.16046142578125
+   },
+   "model.language_model.layers.23.mlp.up_proj.weight": {
+    "asymmetry": 0.11927955597639084,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 900.6007080078125,
+     "gptqv2": 293.3433837890625
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.4434,
+     "passes": [
+      [
+       1.4434,
+       1.6713
+      ],
+      [
+       1.48277,
+       1.6397
+      ]
+     ],
+     "bytes": 4873058,
+     "bpw": 1.6524
+    },
+    "rtn_score": 900.6007080078125,
+    "gptqv2_score": 293.3433837890625
+   },
+   "model.language_model.layers.23.mlp.down_proj.weight": {
+    "asymmetry": 0.17013059556484222,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 19.013364791870117,
+     "gptqv2": 2.8244309425354004
+    },
+    "ecsq": {
+     "target_code_bits": 1.6367,
+     "mult_rtn": 1.43878,
+     "passes": [
+      [
+       1.43878,
+       1.7104
+      ],
+      [
+       1.51416,
+       1.6536
+      ]
+     ],
+     "bytes": 4901432,
+     "bpw": 1.662
+    },
+    "rtn_score": 19.013364791870117,
+    "gptqv2_score": 2.8244309425354004
+   },
+   "model.language_model.layers.24.linear_attn.out_proj.weight": {
+    "asymmetry": 0.15939107537269592,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 9.47811222076416,
+     "gptqv2": 0.6157131195068359
+    },
+    "ecsq": {
+     "target_code_bits": 1.6344,
+     "mult_rtn": 1.44143,
+     "passes": [
+      [
+       1.44143,
+       1.6966
+      ],
+      [
+       1.50489,
+       1.6482
+      ]
+     ],
+     "bytes": 2174126,
+     "bpw": 1.6587
+    },
+    "rtn_score": 9.47811222076416,
+    "gptqv2_score": 0.6157131195068359
+   },
+   "model.language_model.layers.24.linear_attn.in_proj_qkv.weight": {
+    "asymmetry": 0.10738751292228699,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 2973.998779296875,
+     "gptqv2": 774.2651977539062
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44353,
+     "passes": [
+      [
+       1.44353,
+       1.6759
+      ],
+      [
+       1.4877,
+       1.6408
+      ]
+     ],
+     "bytes": 4334444,
+     "bpw": 1.6535
+    },
+    "rtn_score": 2973.998779296875,
+    "gptqv2_score": 774.2651977539062
+   },
+   "model.language_model.layers.24.linear_attn.in_proj_z.weight": {
+    "asymmetry": 0.10738751292228699,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 1316.4188232421875,
+     "gptqv2": 346.7391357421875
+    },
+    "ecsq": {
+     "target_code_bits": 1.6322,
+     "mult_rtn": 1.44382,
+     "passes": [
+      [
+       1.44382,
+       1.6763
+      ],
+      [
+       1.48861,
+       1.6408
+      ]
+     ],
+     "bytes": 2167406,
+     "bpw": 1.6536
+    },
+    "rtn_score": 1316.4188232421875,
+    "gptqv2_score": 346.7391357421875
+   },
+   "model.language_model.layers.24.mlp.gate_proj.weight": {
+    "asymmetry": 0.11230020970106125,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 1626.183349609375,
+     "gptqv2": 468.3142395019531
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44388,
+     "passes": [
+      [
+       1.44388,
+       1.6762
+      ],
+      [
+       1.48836,
+       1.6407
+      ]
+     ],
+     "bytes": 4875866,
+     "bpw": 1.6533
+    },
+    "rtn_score": 1626.183349609375,
+    "gptqv2_score": 468.3142395019531
+   },
+   "model.language_model.layers.24.mlp.up_proj.weight": {
+    "asymmetry": 0.11230020970106125,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 953.6188354492188,
+     "gptqv2": 278.094970703125
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44366,
+     "passes": [
+      [
+       1.44366,
+       1.675
+      ],
+      [
+       1.48688,
+       1.6405
+      ]
+     ],
+     "bytes": 4875130,
+     "bpw": 1.6531
+    },
+    "rtn_score": 953.6188354492188,
+    "gptqv2_score": 278.094970703125
+   },
+   "model.language_model.layers.24.mlp.down_proj.weight": {
+    "asymmetry": 0.1822669357061386,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 16.150257110595703,
+     "gptqv2": 2.4723615646362305
+    },
+    "ecsq": {
+     "target_code_bits": 1.6367,
+     "mult_rtn": 1.43898,
+     "passes": [
+      [
+       1.43898,
+       1.7107
+      ],
+      [
+       1.51479,
+       1.654
+      ]
+     ],
+     "bytes": 4902696,
+     "bpw": 1.6624
+    },
+    "rtn_score": 16.150257110595703,
+    "gptqv2_score": 2.4723615646362305
+   },
+   "model.language_model.layers.25.linear_attn.out_proj.weight": {
+    "asymmetry": 0.10693779587745667,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 8.392292976379395,
+     "gptqv2": 0.9014355540275574
+    },
+    "ecsq": {
+     "target_code_bits": 1.6344,
+     "mult_rtn": 1.44179,
+     "passes": [
+      [
+       1.44179,
+       1.6957
+      ],
+      [
+       1.50438,
+       1.6475
+      ]
+     ],
+     "bytes": 2173188,
+     "bpw": 1.658
+    },
+    "rtn_score": 8.392292976379395,
+    "gptqv2_score": 0.9014355540275574
+   },
+   "model.language_model.layers.25.linear_attn.in_proj_qkv.weight": {
+    "asymmetry": 0.10193020850419998,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 3127.92333984375,
+     "gptqv2": 788.9611206054688
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44343,
+     "passes": [
+      [
+       1.44343,
+       1.6771
+      ],
+      [
+       1.48879,
+       1.6412
+      ]
+     ],
+     "bytes": 4335926,
+     "bpw": 1.654
+    },
+    "rtn_score": 3127.92333984375,
+    "gptqv2_score": 788.9611206054688
+   },
+   "model.language_model.layers.25.linear_attn.in_proj_z.weight": {
+    "asymmetry": 0.10193020850419998,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 1522.1806640625,
+     "gptqv2": 374.813720703125
+    },
+    "ecsq": {
+     "target_code_bits": 1.6322,
+     "mult_rtn": 1.44428,
+     "passes": [
+      [
+       1.44428,
+       1.678
+      ],
+      [
+       1.49082,
+       1.6413
+      ]
+     ],
+     "bytes": 2167936,
+     "bpw": 1.654
+    },
+    "rtn_score": 1522.1806640625,
+    "gptqv2_score": 374.813720703125
+   },
+   "model.language_model.layers.25.mlp.gate_proj.weight": {
+    "asymmetry": 0.1075022742152214,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 1917.7344970703125,
+     "gptqv2": 550.984375
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44396,
+     "passes": [
+      [
+       1.44396,
+       1.6776
+      ],
+      [
+       1.48981,
+       1.6412
+      ]
+     ],
+     "bytes": 4877642,
+     "bpw": 1.6539
+    },
+    "rtn_score": 1917.7344970703125,
+    "gptqv2_score": 550.984375
+   },
+   "model.language_model.layers.25.mlp.up_proj.weight": {
+    "asymmetry": 0.1075022742152214,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 1051.4752197265625,
+     "gptqv2": 303.1310729980469
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44353,
+     "passes": [
+      [
+       1.44353,
+       1.6761
+      ],
+      [
+       1.4879,
+       1.6408
+      ]
+     ],
+     "bytes": 4876452,
+     "bpw": 1.6535
+    },
+    "rtn_score": 1051.4752197265625,
+    "gptqv2_score": 303.1310729980469
+   },
+   "model.language_model.layers.25.mlp.down_proj.weight": {
+    "asymmetry": 0.16003666818141937,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 18.40398597717285,
+     "gptqv2": 2.663320541381836
+    },
+    "ecsq": {
+     "target_code_bits": 1.6367,
+     "mult_rtn": 1.43873,
+     "passes": [
+      [
+       1.43873,
+       1.7095
+      ],
+      [
+       1.51323,
+       1.6537
+      ]
+     ],
+     "bytes": 4901646,
+     "bpw": 1.6621
+    },
+    "rtn_score": 18.40398597717285,
+    "gptqv2_score": 2.663320541381836
+   },
+   "model.language_model.layers.26.linear_attn.out_proj.weight": {
+    "asymmetry": 0.1013091430068016,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 10.851495742797852,
+     "gptqv2": 0.5726739168167114
+    },
+    "ecsq": {
+     "target_code_bits": 1.6344,
+     "mult_rtn": 1.44154,
+     "passes": [
+      [
+       1.44154,
+       1.6857
+      ],
+      [
+       1.49369,
+       1.6449
+      ]
+     ],
+     "bytes": 2169860,
+     "bpw": 1.6555
+    },
+    "rtn_score": 10.851495742797852,
+    "gptqv2_score": 0.5726739168167114
+   },
+   "model.language_model.layers.26.linear_attn.in_proj_qkv.weight": {
+    "asymmetry": 0.10136432945728302,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 2803.115478515625,
+     "gptqv2": 717.1317749023438
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44348,
+     "passes": [
+      [
+       1.44348,
+       1.6779
+      ],
+      [
+       1.48965,
+       1.6414
+      ]
+     ],
+     "bytes": 4336224,
+     "bpw": 1.6541
+    },
+    "rtn_score": 2803.115478515625,
+    "gptqv2_score": 717.1317749023438
+   },
+   "model.language_model.layers.26.linear_attn.in_proj_z.weight": {
+    "asymmetry": 0.10136432945728302,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 1624.112060546875,
+     "gptqv2": 407.17230224609375
+    },
+    "ecsq": {
+     "target_code_bits": 1.6322,
+     "mult_rtn": 1.44403,
+     "passes": [
+      [
+       1.44403,
+       1.6788
+      ],
+      [
+       1.49138,
+       1.6411
+      ]
+     ],
+     "bytes": 2167722,
+     "bpw": 1.6538
+    },
+    "rtn_score": 1624.112060546875,
+    "gptqv2_score": 407.17230224609375
+   },
+   "model.language_model.layers.26.mlp.gate_proj.weight": {
+    "asymmetry": 0.11034199595451355,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 2261.95361328125,
+     "gptqv2": 663.5573120117188
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.4438,
+     "passes": [
+      [
+       1.4438,
+       1.6786
+      ],
+      [
+       1.49071,
+       1.6413
+      ]
+     ],
+     "bytes": 4877750,
+     "bpw": 1.654
+    },
+    "rtn_score": 2261.95361328125,
+    "gptqv2_score": 663.5573120117188
+   },
+   "model.language_model.layers.26.mlp.up_proj.weight": {
+    "asymmetry": 0.11034199595451355,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 1196.553955078125,
+     "gptqv2": 354.1344299316406
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.4435,
+     "passes": [
+      [
+       1.4435,
+       1.6772
+      ],
+      [
+       1.48893,
+       1.6411
+      ]
+     ],
+     "bytes": 4876896,
+     "bpw": 1.6537
+    },
+    "rtn_score": 1196.553955078125,
+    "gptqv2_score": 354.1344299316406
+   },
+   "model.language_model.layers.26.mlp.down_proj.weight": {
+    "asymmetry": 0.12131967395544052,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 32.34260559082031,
+     "gptqv2": 2.9507274627685547
+    },
+    "ecsq": {
+     "target_code_bits": 1.6367,
+     "mult_rtn": 1.43911,
+     "passes": [
+      [
+       1.43911,
+       1.7017
+      ],
+      [
+       1.5054,
+       1.6509
+      ]
+     ],
+     "bytes": 4893444,
+     "bpw": 1.6593
+    },
+    "rtn_score": 32.34260559082031,
+    "gptqv2_score": 2.9507274627685547
+   },
+   "model.language_model.layers.27.self_attn.q_proj.weight": {
+    "asymmetry": 0.13215132057666779,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 1482.4298095703125,
+     "gptqv2": 317.3238220214844
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.4433,
+     "passes": [
+      [
+       1.4433,
+       1.6839
+      ],
+      [
+       1.49568,
+       1.6435
+      ]
+     ],
+     "bytes": 4341546,
+     "bpw": 1.6562
+    },
+    "rtn_score": 1482.4298095703125,
+    "gptqv2_score": 317.3238220214844
+   },
+   "model.language_model.layers.27.self_attn.k_proj.weight": {
+    "asymmetry": 0.13215132057666779,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 127.62530517578125,
+     "gptqv2": 30.222131729125977
+    },
+    "ecsq": {
+     "target_code_bits": 1.6309,
+     "mult_rtn": 1.41951,
+     "passes": [
+      [
+       1.41951,
+       1.6902
+      ],
+      [
+       1.47906,
+       1.6423
+      ]
+     ],
+     "bytes": 542650,
+     "bpw": 1.656
+    },
+    "rtn_score": 127.62530517578125,
+    "gptqv2_score": 30.222131729125977
+   },
+   "model.language_model.layers.27.self_attn.v_proj.weight": {
+    "asymmetry": 0.13215132057666779,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 514.0615234375,
+     "gptqv2": 134.91481018066406
+    },
+    "ecsq": {
+     "target_code_bits": 1.6309,
+     "mult_rtn": 1.4413,
+     "passes": [
+      [
+       1.4413,
+       1.6846
+      ],
+      [
+       1.49597,
+       1.6426
+      ]
+     ],
+     "bytes": 542702,
+     "bpw": 1.6562
+    },
+    "rtn_score": 514.0615234375,
+    "gptqv2_score": 134.91481018066406
+   },
+   "model.language_model.layers.27.self_attn.o_proj.weight": {
+    "asymmetry": 0.10947992652654648,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 73.95443725585938,
+     "gptqv2": 7.347882270812988
+    },
+    "ecsq": {
+     "target_code_bits": 1.6344,
+     "mult_rtn": 1.44155,
+     "passes": [
+      [
+       1.44155,
+       1.6798
+      ],
+      [
+       1.48759,
+       1.6432
+      ]
+     ],
+     "bytes": 2167660,
+     "bpw": 1.6538
+    },
+    "rtn_score": 73.95443725585938,
+    "gptqv2_score": 7.347882270812988
+   },
+   "model.language_model.layers.27.mlp.gate_proj.weight": {
+    "asymmetry": 0.10887876898050308,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 2261.105712890625,
+     "gptqv2": 657.1044921875
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44367,
+     "passes": [
+      [
+       1.44367,
+       1.675
+      ],
+      [
+       1.48687,
+       1.6407
+      ]
+     ],
+     "bytes": 4876268,
+     "bpw": 1.6535
+    },
+    "rtn_score": 2261.105712890625,
+    "gptqv2_score": 657.1044921875
+   },
+   "model.language_model.layers.27.mlp.up_proj.weight": {
+    "asymmetry": 0.10887876898050308,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 1230.9761962890625,
+     "gptqv2": 361.8455505371094
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44345,
+     "passes": [
+      [
+       1.44345,
+       1.6741
+      ],
+      [
+       1.48571,
+       1.6404
+      ]
+     ],
+     "bytes": 4874980,
+     "bpw": 1.653
+    },
+    "rtn_score": 1230.9761962890625,
+    "gptqv2_score": 361.8455505371094
+   },
+   "model.language_model.layers.27.mlp.down_proj.weight": {
+    "asymmetry": 0.141999751329422,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 40.853172302246094,
+     "gptqv2": 3.2283387184143066
+    },
+    "ecsq": {
+     "target_code_bits": 1.6367,
+     "mult_rtn": 1.43882,
+     "passes": [
+      [
+       1.43882,
+       1.7015
+      ],
+      [
+       1.50497,
+       1.6514
+      ]
+     ],
+     "bytes": 4895418,
+     "bpw": 1.66
+    },
+    "rtn_score": 40.853172302246094,
+    "gptqv2_score": 3.2283387184143066
+   },
+   "model.language_model.layers.28.linear_attn.out_proj.weight": {
+    "asymmetry": 0.10971251875162125,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 30.450719833374023,
+     "gptqv2": 1.4024696350097656
+    },
+    "ecsq": {
+     "target_code_bits": 1.6344,
+     "mult_rtn": 1.44181,
+     "passes": [
+      [
+       1.44181,
+       1.6979
+      ],
+      [
+       1.5067,
+       1.648
+      ]
+     ],
+     "bytes": 2173948,
+     "bpw": 1.6586
+    },
+    "rtn_score": 30.450719833374023,
+    "gptqv2_score": 1.4024696350097656
+   },
+   "model.language_model.layers.28.linear_attn.in_proj_qkv.weight": {
+    "asymmetry": 0.1023852527141571,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 3350.054443359375,
+     "gptqv2": 836.6895751953125
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44323,
+     "passes": [
+      [
+       1.44323,
+       1.6746
+      ],
+      [
+       1.486,
+       1.6405
+      ]
+     ],
+     "bytes": 4333392,
+     "bpw": 1.6531
+    },
+    "rtn_score": 3350.054443359375,
+    "gptqv2_score": 836.6895751953125
+   },
+   "model.language_model.layers.28.linear_attn.in_proj_z.weight": {
+    "asymmetry": 0.1023852527141571,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 1506.287353515625,
+     "gptqv2": 378.27099609375
+    },
+    "ecsq": {
+     "target_code_bits": 1.6322,
+     "mult_rtn": 1.44411,
+     "passes": [
+      [
+       1.44411,
+       1.6747
+      ],
+      [
+       1.48726,
+       1.6404
+      ]
+     ],
+     "bytes": 2166886,
+     "bpw": 1.6532
+    },
+    "rtn_score": 1506.287353515625,
+    "gptqv2_score": 378.27099609375
+   },
+   "model.language_model.layers.28.mlp.gate_proj.weight": {
+    "asymmetry": 0.10603787750005722,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 2263.491943359375,
+     "gptqv2": 618.7689208984375
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44387,
+     "passes": [
+      [
+       1.44387,
+       1.6742
+      ],
+      [
+       1.48629,
+       1.6407
+      ]
+     ],
+     "bytes": 4875756,
+     "bpw": 1.6533
+    },
+    "rtn_score": 2263.491943359375,
+    "gptqv2_score": 618.7689208984375
+   },
+   "model.language_model.layers.28.mlp.up_proj.weight": {
+    "asymmetry": 0.10603787750005722,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 1294.0322265625,
+     "gptqv2": 356.13525390625
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44397,
+     "passes": [
+      [
+       1.44397,
+       1.6736
+      ],
+      [
+       1.48573,
+       1.6404
+      ]
+     ],
+     "bytes": 4875108,
+     "bpw": 1.6531
+    },
+    "rtn_score": 1294.0322265625,
+    "gptqv2_score": 356.13525390625
+   },
+   "model.language_model.layers.28.mlp.down_proj.weight": {
+    "asymmetry": 0.14843478798866272,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 48.89157485961914,
+     "gptqv2": 4.511560916900635
+    },
+    "ecsq": {
+     "target_code_bits": 1.6367,
+     "mult_rtn": 1.43878,
+     "passes": [
+      [
+       1.43878,
+       1.7045
+      ],
+      [
+       1.50803,
+       1.6519
+      ]
+     ],
+     "bytes": 4896208,
+     "bpw": 1.6602
+    },
+    "rtn_score": 48.89157485961914,
+    "gptqv2_score": 4.511560916900635
+   },
+   "model.language_model.layers.29.linear_attn.out_proj.weight": {
+    "asymmetry": 0.24316227436065674,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 27.16020393371582,
+     "gptqv2": 0.32857704162597656
+    },
+    "ecsq": {
+     "target_code_bits": 1.6344,
+     "mult_rtn": 1.44172,
+     "passes": [
+      [
+       1.44172,
+       1.6915
+      ],
+      [
+       1.49993,
+       1.6464
+      ]
+     ],
+     "bytes": 2171902,
+     "bpw": 1.657
+    },
+    "rtn_score": 27.16020393371582,
+    "gptqv2_score": 0.32857704162597656
+   },
+   "model.language_model.layers.29.linear_attn.in_proj_qkv.weight": {
+    "asymmetry": 0.09769997745752335,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 2485.718505859375,
+     "gptqv2": 615.8582153320312
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44342,
+     "passes": [
+      [
+       1.44342,
+       1.6736
+      ],
+      [
+       1.48522,
+       1.6403
+      ]
+     ],
+     "bytes": 4333050,
+     "bpw": 1.6529
+    },
+    "rtn_score": 2485.718505859375,
+    "gptqv2_score": 615.8582153320312
+   },
+   "model.language_model.layers.29.linear_attn.in_proj_z.weight": {
+    "asymmetry": 0.09769997745752335,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 1410.2265625,
+     "gptqv2": 348.1563720703125
+    },
+    "ecsq": {
+     "target_code_bits": 1.6322,
+     "mult_rtn": 1.44381,
+     "passes": [
+      [
+       1.44381,
+       1.6743
+      ],
+      [
+       1.48658,
+       1.6403
+      ]
+     ],
+     "bytes": 2166714,
+     "bpw": 1.6531
+    },
+    "rtn_score": 1410.2265625,
+    "gptqv2_score": 348.1563720703125
+   },
+   "model.language_model.layers.29.mlp.gate_proj.weight": {
+    "asymmetry": 0.11536023020744324,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 2443.51708984375,
+     "gptqv2": 640.575439453125
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44359,
+     "passes": [
+      [
+       1.44359,
+       1.6733
+      ],
+      [
+       1.48509,
+       1.6403
+      ]
+     ],
+     "bytes": 4874500,
+     "bpw": 1.6529
+    },
+    "rtn_score": 2443.51708984375,
+    "gptqv2_score": 640.575439453125
+   },
+   "model.language_model.layers.29.mlp.up_proj.weight": {
+    "asymmetry": 0.11536023020744324,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 1447.7650146484375,
+     "gptqv2": 380.01092529296875
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44371,
+     "passes": [
+      [
+       1.44371,
+       1.673
+      ],
+      [
+       1.48488,
+       1.6404
+      ]
+     ],
+     "bytes": 4875086,
+     "bpw": 1.6531
+    },
+    "rtn_score": 1447.7650146484375,
+    "gptqv2_score": 380.01092529296875
+   },
+   "model.language_model.layers.29.mlp.down_proj.weight": {
+    "asymmetry": 0.12325816601514816,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 77.73194122314453,
+     "gptqv2": 4.95078706741333
+    },
+    "ecsq": {
+     "target_code_bits": 1.6367,
+     "mult_rtn": 1.43887,
+     "passes": [
+      [
+       1.43887,
+       1.6975
+      ],
+      [
+       1.50086,
+       1.6502
+      ]
+     ],
+     "bytes": 4891256,
+     "bpw": 1.6585
+    },
+    "rtn_score": 77.73194122314453,
+    "gptqv2_score": 4.95078706741333
+   },
+   "model.language_model.layers.30.linear_attn.out_proj.weight": {
+    "asymmetry": 0.19167082011699677,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 86.81829833984375,
+     "gptqv2": 0.8300657272338867
+    },
+    "ecsq": {
+     "target_code_bits": 1.6344,
+     "mult_rtn": 1.44191,
+     "passes": [
+      [
+       1.44191,
+       1.6931
+      ],
+      [
+       1.50179,
+       1.6466
+      ]
+     ],
+     "bytes": 2172024,
+     "bpw": 1.6571
+    },
+    "rtn_score": 86.81829833984375,
+    "gptqv2_score": 0.8300657272338867
+   },
+   "model.language_model.layers.30.linear_attn.in_proj_qkv.weight": {
+    "asymmetry": 0.1010446846485138,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 2611.013916015625,
+     "gptqv2": 605.6259155273438
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44235,
+     "passes": [
+      [
+       1.44235,
+       1.6742
+      ],
+      [
+       1.4847,
+       1.6402
+      ]
+     ],
+     "bytes": 4333140,
+     "bpw": 1.653
+    },
+    "rtn_score": 2611.013916015625,
+    "gptqv2_score": 605.6259155273438
+   },
+   "model.language_model.layers.30.linear_attn.in_proj_z.weight": {
+    "asymmetry": 0.1010446846485138,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 1199.3697509765625,
+     "gptqv2": 279.61456298828125
+    },
+    "ecsq": {
+     "target_code_bits": 1.6322,
+     "mult_rtn": 1.44375,
+     "passes": [
+      [
+       1.44375,
+       1.6747
+      ],
+      [
+       1.48692,
+       1.6404
+      ]
+     ],
+     "bytes": 2167006,
+     "bpw": 1.6533
+    },
+    "rtn_score": 1199.3697509765625,
+    "gptqv2_score": 279.61456298828125
+   },
+   "model.language_model.layers.30.mlp.gate_proj.weight": {
+    "asymmetry": 0.1412862092256546,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 2259.993408203125,
+     "gptqv2": 577.4337158203125
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44339,
+     "passes": [
+      [
+       1.44339,
+       1.6744
+      ],
+      [
+       1.48598,
+       1.6407
+      ]
+     ],
+     "bytes": 4876324,
+     "bpw": 1.6535
+    },
+    "rtn_score": 2259.993408203125,
+    "gptqv2_score": 577.4337158203125
+   },
+   "model.language_model.layers.30.mlp.up_proj.weight": {
+    "asymmetry": 0.1412862092256546,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 1415.94189453125,
+     "gptqv2": 363.3192138671875
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44405,
+     "passes": [
+      [
+       1.44405,
+       1.6735
+      ],
+      [
+       1.4857,
+       1.6403
+      ]
+     ],
+     "bytes": 4874748,
+     "bpw": 1.653
+    },
+    "rtn_score": 1415.94189453125,
+    "gptqv2_score": 363.3192138671875
+   },
+   "model.language_model.layers.30.mlp.down_proj.weight": {
+    "asymmetry": 0.2128281146287918,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 103.60386657714844,
+     "gptqv2": 3.4817237854003906
+    },
+    "ecsq": {
+     "target_code_bits": 1.6367,
+     "mult_rtn": 1.43841,
+     "passes": [
+      [
+       1.43841,
+       1.6991
+      ],
+      [
+       1.50198,
+       1.6506
+      ]
+     ],
+     "bytes": 4892462,
+     "bpw": 1.659
+    },
+    "rtn_score": 103.60386657714844,
+    "gptqv2_score": 3.4817237854003906
+   },
+   "model.language_model.layers.31.self_attn.q_proj.weight": {
+    "asymmetry": 0.14224150776863098,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 1708.8594970703125,
+     "gptqv2": 412.4222717285156
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44289,
+     "passes": [
+      [
+       1.44289,
+       1.6795
+      ],
+      [
+       1.49076,
+       1.6416
+      ]
+     ],
+     "bytes": 4336856,
+     "bpw": 1.6544
+    },
+    "rtn_score": 1708.8594970703125,
+    "gptqv2_score": 412.4222717285156
+   },
+   "model.language_model.layers.31.self_attn.k_proj.weight": {
+    "asymmetry": 0.14224150776863098,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 143.85638427734375,
+     "gptqv2": 37.1380615234375
+    },
+    "ecsq": {
+     "target_code_bits": 1.6309,
+     "mult_rtn": 1.42099,
+     "passes": [
+      [
+       1.42099,
+       1.6851
+      ],
+      [
+       1.4754,
+       1.641
+      ]
+     ],
+     "bytes": 542186,
+     "bpw": 1.6546
+    },
+    "rtn_score": 143.85638427734375,
+    "gptqv2_score": 37.1380615234375
+   },
+   "model.language_model.layers.31.self_attn.v_proj.weight": {
+    "asymmetry": 0.14224150776863098,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 516.8013916015625,
+     "gptqv2": 129.61904907226562
+    },
+    "ecsq": {
+     "target_code_bits": 1.6309,
+     "mult_rtn": 1.44175,
+     "passes": [
+      [
+       1.44175,
+       1.6791
+      ],
+      [
+       1.49076,
+       1.6405
+      ]
+     ],
+     "bytes": 542002,
+     "bpw": 1.6541
+    },
+    "rtn_score": 516.8013916015625,
+    "gptqv2_score": 129.61904907226562
+   },
+   "model.language_model.layers.31.self_attn.o_proj.weight": {
+    "asymmetry": 0.1876814067363739,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 203.52622985839844,
+     "gptqv2": 7.0414886474609375
+    },
+    "ecsq": {
+     "target_code_bits": 1.6344,
+     "mult_rtn": 1.44089,
+     "passes": [
+      [
+       1.44089,
+       1.6833
+      ],
+      [
+       1.49052,
+       1.6443
+      ]
+     ],
+     "bytes": 2169188,
+     "bpw": 1.655
+    },
+    "rtn_score": 203.52622985839844,
+    "gptqv2_score": 7.0414886474609375
+   },
+   "model.language_model.layers.31.mlp.gate_proj.weight": {
+    "asymmetry": 0.15191584825515747,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 2027.4539794921875,
+     "gptqv2": 390.2431945800781
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44336,
+     "passes": [
+      [
+       1.44336,
+       1.675
+      ],
+      [
+       1.48658,
+       1.6406
+      ]
+     ],
+     "bytes": 4875782,
+     "bpw": 1.6533
+    },
+    "rtn_score": 2027.4539794921875,
+    "gptqv2_score": 390.2431945800781
+   },
+   "model.language_model.layers.31.mlp.up_proj.weight": {
+    "asymmetry": 0.15191584825515747,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 1341.2464599609375,
+     "gptqv2": 189.41204833984375
+    },
+    "ecsq": {
+     "target_code_bits": 1.6324,
+     "mult_rtn": 1.44382,
+     "passes": [
+      [
+       1.44382,
+       1.6746
+      ],
+      [
+       1.48659,
+       1.6405
+      ]
+     ],
+     "bytes": 4875362,
+     "bpw": 1.6532
+    },
+    "rtn_score": 1341.2464599609375,
+    "gptqv2_score": 189.41204833984375
+   },
+   "model.language_model.layers.31.mlp.down_proj.weight": {
+    "asymmetry": 0.29451537132263184,
+    "chosen": "gptqv2",
+    "scores": {
+     "rtn": 277.63616943359375,
+     "gptqv2": -41.107643127441406
+    },
+    "ecsq": {
+     "target_code_bits": 1.6367,
+     "mult_rtn": 1.4378,
+     "passes": [
+      [
+       1.4378,
+       1.686
+      ],
+      [
+       1.48783,
+       1.6469
+      ]
+     ],
+     "bytes": 4881790,
+     "bpw": 1.6553
+    },
+    "rtn_score": 277.63616943359375,
+    "gptqv2_score": -41.107643127441406
+   }
+  },
+  "other_counts": {
+   "int4_g64_rows": 1,
+   "raw": 225
+  },
+  "entropy_coding": {
+   "by_label": {
+    "int4": {
+     "tensors": 1,
+     "kept_packed": 0,
+     "codes": 159575040,
+     "packed_bytes": 79787520,
+     "coded_bytes": 74826566,
+     "bits_per_code": 3.7513
+    }
+   },
+   "bytes_saved": 4960954,
+   "minutes": 0.08
+  }
+ }
+}
