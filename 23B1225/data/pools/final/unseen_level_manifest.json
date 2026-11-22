@@ -1,0 +1,30 @@
+{
+ "built_by": "tools/build_unseen_pool.py",
+ "jaccard": 0.6,
+ "checked_against": [
+  "data/pools/train.jsonl",
+  "data/pools/final/a1_gen_H.jsonl",
+  "data/pools/final/hmmt_eval.jsonl"
+ ],
+ "by_source": {
+  "aime_2025": 30,
+  "aime_2026": 30,
+  "beyond_aime": 98,
+  "olymmath_easy": 100
+ },
+ "dropped": [
+  {
+   "qid": "beyond_aime/31",
+   "why": "near-duplicate of omni_math/3188"
+  },
+  {
+   "qid": "beyond_aime/83",
+   "why": "near-duplicate of omni_math/6"
+  }
+ ],
+ "sources": {
+  "beyond_aime": "hf://datasets/ByteDance-Seed/BeyondAIME data/test.parquet (CC0-1.0)",
+  "olymmath_easy": "hf://datasets/RUC-AIBOX/OlymMATH data/OlymMATH-EN-EASY.jsonl (MIT)",
+  "aime_2025/2026": "data/pools/dev_eval.jsonl"
+ }
+}

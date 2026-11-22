@@ -3082,3 +3082,21 @@ reached, at zero bytes. hmmt_eval x 1 (sample 0, graders' request), paired vs th
   b5 0.098 (+0.059 [+0.013, +0.105], p 0.021; 11/2 better/worse). Gains are reasoning (-0.04..-0.05),
   not termination; b3/b4/b5 are within noise of each other.
 * PICK b5: q3_artifacts/rec_deep_pen_b5 -> final_p08 WINNER (EXPECT_BIAS -5) for the rehearsal + push.
+* 2026-11-23 10% REHEARSAL of the Q3 pick (final_p08): submission repo sha 388c84b = q3_artifacts/
+  rec_deep_pen_b5, size_frac 0.095689, decompress 3.4 min, untied head verified; graders' eval.sh
+  (label patch only) status ok, midterm 50 seed 42: 6/50 = score 12.0 (Q2: 5/50 = 10.0), parse 0.74
+  (Q2 0.62). Midterm 10% leader = score 16 = 8/50 (score = 100 x accuracy). Correct given parsed 6/37.
+
+### 2026-11-23 - Final instructions PDF; cu126; Q4 unseen HMMT-level eval notebook
+* cs6013_project_instructions.pdf (final): models due 23 Nov 23:59 (Google Form, GitHub + HF URL each;
+  `Final` label allowed), report 24 Nov 23:59 (Moodle, 1 page). Deps "must be compatible with CUDA 12.6".
+  Graders' GitHub unchanged since 0a7f184 (midterm).
+* Both Final pyproject.toml: torch index cu129 -> cu126 (torch 2.11.0+cu126 cp312 manylinux_2_28
+  exists; `uv lock` resolves to it for both folders).
+* data/pools/final/unseen_level.jsonl (tools/build_unseen_pool.py): 258 problems never trained or
+  calibrated on - AIME 2025 30, AIME 2026 30 (dev_eval), BeyondAIME 98 (ByteDance-Seed, CC0; 2 dropped
+  as near-duplicates of omni_math), OlymMATH EN-easy 100 (RUC-AIBOX, MIT); Jaccard 0.6 vs train.jsonl,
+  a1_gen_H, hmmt_eval.
+* notebooks/final_q4_unseen_eval_molab.py (HF final_q4/): base vs the two SUBMITTED checkpoints (HF
+  submission repos at 3a1d0ca / 388c84b, restored by each folder's own cu126 venv) x 1 sample with the
+  graders' request; paired vs base + per-source table. ~3 h.
