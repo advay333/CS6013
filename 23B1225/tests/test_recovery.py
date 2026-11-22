@@ -114,19 +114,22 @@ def main(work: Path) -> None:
     ids = prep()["seqs"][0]["ids"]
 
     print("recover mode:")
-    a = args(R, mode="recover", seqs=pp, loss="sft")
+    a = args(R, mode="recover", seqs=pp, loss="sft", recover_extra=True)
     m0 = P.load_model(str(R), "cpu")
     l0 = logits(m0, ids)
     m1 = P.load_model(str(R), "cpu")
     tr = T.setup_trainable(m1, a)
-    kinds = {k.rsplit(".", 1)[1] if not k.endswith("norm.weight") else "norm" for k in tr}
-    check(kinds == {"row_scale", "norm"}, f"trainable kinds {sorted(kinds)} ({len(tr)} tensors)")
+    kinds = {"norm" if k.endswith("norm.weight") else "row_scale" if k.endswith(".row_scale") else "extra"
+             for k in tr}
+    n_extra = sum(1 for k in tr if k.endswith(T.EXTRA_SUFFIXES))
+    check(kinds == {"row_scale", "norm", "extra"} and n_extra == 5 * 3,
+          f"trainable kinds {sorted(kinds)} ({len(tr)} tensors; {n_extra} raw DeltaNet tensors)")
     n_lin = sum(1 for k in tr if k.endswith(".row_scale"))
     with torch.autocast("cpu", dtype=torch.bfloat16):
         l1 = logits(m1, ids)
     check(torch.allclose(l0, l1, atol=2e-2, rtol=0), f"init == restored model (max |dlogit| {float((l0 - l1).abs().max()):.2e})")
 
-    info = T.run(args(R, mode="recover", seqs=pp, loss="sft", lr=3e-2, epochs=5, tokens_per_step=60,
+    info = T.run(args(R, mode="recover", seqs=pp, loss="sft", recover_extra=True, lr=3e-2, epochs=5, tokens_per_step=60,
                       save_every=0, out_dir=work / "run", run="rec"))
     h = info["history"]
     check(h[-1]["ce"] < h[0]["ce"] * 0.97, f"recover lowers ce {h[0]['ce']:.4f} -> {h[-1]['ce']:.4f}")
@@ -158,6 +161,9 @@ def main(work: Path) -> None:
     check(torch.equal(t2[f"{name}::steps"], exp), f"{name.split('layers.')[1]}: steps = fp16(steps * g)")
     nname = next(k for k in trained if k.endswith("norm.weight"))
     check(torch.equal(t2[f"{nname}::w"], trained[nname].to(t1[f"{nname}::w"].dtype)), "norm replaced in its stored dtype")
+    ename = next(k for k in trained if k.endswith(".linear_attn.A_log"))
+    check(torch.equal(t2[f"{ename}::w"], trained[ename].to(t1[f"{ename}::w"].dtype)) and t2[f"{ename}::w"].dtype == torch.float32,
+          "raw DeltaNet tensor (A_log) replaced, still fp32")
     check("recovery" in meta2 and size_check.measure_dir(work / "art2")["text_bytes"] == meta2["size"]["text_bytes"],
           "metadata: recovery block; size = measured from disk")
     Restorer("tiny", str(work / "art2"), str(work / "R2")).flow()

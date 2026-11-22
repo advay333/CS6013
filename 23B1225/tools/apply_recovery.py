@@ -56,10 +56,8 @@ def split_trained(t: dict) -> tuple[dict, dict, dict]:
         elif k.endswith(".lora_A") or k.endswith(".lora_B"):
             m = k.rsplit(".", 1)[0]
             lora.setdefault(m, {})[k.rsplit(".", 1)[1]] = v
-        elif k.endswith("norm.weight"):
+        else:                                     # norms and the raw DeltaNet tensors (--recover_extra)
             norms[k] = v
-        else:
-            raise SystemExit(f"unexpected trained key {k}")
     return rs, norms, {m: (d["lora_A"], d["lora_B"]) for m, d in lora.items()}
 
 
@@ -130,7 +128,7 @@ def apply_artifact(artifact: Path, trained: Path, out: Path, drop_lora: bool = F
     for name, w in norms.items():
         e = ents.get(name)
         if e is None or e["codec"] != "raw":
-            raise SystemExit(f"{name}: norm trained, but the artifact entry is "
+            raise SystemExit(f"{name}: raw tensor trained, but the artifact entry is "
                              f"{None if e is None else e['codec']} (needs raw)")
         k = f"{name}::w"
         if tensors[k].shape != w.shape:
@@ -197,7 +195,8 @@ def apply_dense(restored: Path, trained: Path, out: Path) -> dict:
 
 @torch.no_grad()
 def apply_penalty(artifact: Path, restored: Path, config: Path, code: Path, out: Path,
-                  calibration: str | None = None, device: str = "cuda", seqs=None) -> dict:
+                  calibration: str | None = None, device: str = "cuda", seqs=None,
+                  bias: float | None = None) -> dict:
     """Fit u on the recovered model (decompressed `artifact`) with the submission's own code.
     `seqs` ([(ids, completion start)]) replaces the tokenised calibration (tests)."""
     sys.path.insert(0, str(code.resolve()))
@@ -211,6 +210,8 @@ def apply_penalty(artifact: Path, restored: Path, config: Path, code: Path, out:
     raw = json.loads(config.read_text(encoding="utf-8"))
     if calibration:
         raw["calibration"] = calibration
+    if bias is not None:                          # every penalised token at this bias
+        raw["tokens"] = {t: float(bias) for t in raw["tokens"]}
     cfgp = out.parent / f"_{out.name}_head_penalty.json"
     cfgp.parent.mkdir(parents=True, exist_ok=True)
     cfgp.write_text(json.dumps(raw, indent=1), encoding="utf-8")
@@ -258,6 +259,7 @@ def main() -> None:
     q.add_argument("--calibration", default=None, help="override the config's calibration spec")
     q.add_argument("--out", required=True)
     q.add_argument("--device", default="cuda")
+    q.add_argument("--bias", type=float, default=None, help="override every token's bias")
     a = ap.parse_args()
     if a.cmd == "artifact":
         apply_artifact(Path(a.artifact), Path(a.trained), Path(a.out), a.drop_lora)
@@ -265,7 +267,7 @@ def main() -> None:
         apply_dense(Path(a.restored), Path(a.trained), Path(a.out))
     else:
         apply_penalty(Path(a.artifact), Path(a.restored), Path(a.config), Path(a.code), Path(a.out),
-                      a.calibration, a.device)
+                      a.calibration, a.device, bias=a.bias)
 
 
 if __name__ == "__main__":

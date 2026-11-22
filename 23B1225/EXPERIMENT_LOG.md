@@ -3059,3 +3059,17 @@ final_rec_free_pen}). P1 proxy vs the A2 bf16 teacher:
   costs ~0.034 bpw ~ +0.04 KL on the Q1 curve: break-even -> not built (no stored format needed).
 * final = recovered + penalty fitted after recovery (9.569%): kl 0.1877 (penalty adds KL by design),
   h.u 0.998 +/- 0.040 on 196,584 positions; restored head untied and verified.
+* 2026-11-22 10% REHEARSAL (notebooks/final_p08_sub10_rehearsal_molab.py): submission repo
+  advay333/23B1225-Final-Compression10-Submission01 = q2_artifacts/final_rec_free_pen; graders'
+  eval.sh (label patch only) status ok, size_frac 0.095689, midterm 50 seed 42: 5/50 = 10.0, parse
+  0.62 (midterm 10%: 0; leader 16). One 50-problem run: SD ~4 points.
+
+### 2026-11-22 - 10% step 3 (Q3) notebook: longer + deeper recovery, penalty b on HMMT
+* train.py --recover_extra: also the raw DeltaNet tensors (in_proj_a/b, conv1d, dt_bias, A_log; zero
+  bytes). apply_recovery.py: any raw entry is replaced in its stored dtype; `penalty --bias b`.
+  tests/test_recovery.py extended (15 raw DeltaNet tensors trained; A_log stays fp32).
+* notebooks/final_q3_deeper10_molab.py (HF final_q3/): from Q2's stored base, recover on ~12M tokens
+  (Q2: 4M) of A2 SFT traces <= 20K (P1 problems out), A2 top-32 teacher; proxy; u refitted at
+  b = -3/-4/-5; hmmt_eval x 1 (sample 0, graders' request) for the 3 arms + the shipped 10% as the
+  control, paired (analyze_runs); pick = best accuracy only if above the control. Shipping =
+  rerun final_p08 with WINNER set. Base traces not added: 12M tokens of SFT traces are available.

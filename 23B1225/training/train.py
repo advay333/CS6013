@@ -78,7 +78,7 @@ FAMILIES = {
 RESUME_KEYS = ("mode", "loss", "families", "lora_rank", "lora_alpha", "qat_bits", "qat_group",
                "full_master", "lr", "min_lr_ratio", "warmup", "tokens_per_step", "epochs",
                "max_steps", "seed", "max_len", "long", "sft_weight", "kl_weight",
-               "close_window", "close_weight", "recover_lora_rank", "recover_norms")
+               "close_window", "close_weight", "recover_lora_rank", "recover_norms", "recover_extra")
 SCALE_FLOOR = 1e-8
 
 
@@ -169,6 +169,18 @@ def norm_params(model) -> list[tuple[str, nn.Parameter]]:
             and (n.startswith(prefix + "layers.") or n == prefix + "norm.weight")]
 
 
+# Small DeltaNet tensors every recipe keeps unquantised (stored raw): free to retrain.
+EXTRA_SUFFIXES = (".linear_attn.in_proj_a.weight", ".linear_attn.in_proj_b.weight",
+                  ".linear_attn.conv1d.weight", ".linear_attn.dt_bias", ".linear_attn.A_log")
+
+
+def extra_params(model) -> list[tuple[str, nn.Parameter]]:
+    tm = text_model(model)
+    prefix = next(n for n, m in model.named_modules() if m is tm) + "."
+    return [(n, p) for n, p in model.named_parameters()
+            if n.startswith(prefix + "layers.") and n.endswith(EXTRA_SUFFIXES)]
+
+
 def named_targets(model, families) -> list[tuple[str, nn.Linear]]:
     suffixes = tuple(s for f in families for s in FAMILIES[f])
     return [(n, m) for n, m in model.named_modules()
@@ -200,8 +212,10 @@ def setup_trainable(model, a) -> dict[str, nn.Parameter]:
             out[f"{name}.row_scale"] = rs.row_scale
             if a.recover_lora_rank:
                 out[f"{name}.lora_A"], out[f"{name}.lora_B"] = rs.lora_A, rs.lora_B
-        if a.recover_norms:
-            for n, p in norm_params(model):
+        if a.recover_norms or a.recover_extra:
+            raw = (norm_params(model) if a.recover_norms else [])
+            raw += extra_params(model) if a.recover_extra else []
+            for n, p in raw:
                 p.data = p.data.float()
                 p.requires_grad_(True)
                 out[n] = p
@@ -378,6 +392,7 @@ def train_config(a) -> dict:
     return {"mode": a.mode, "families": a.families, "lora_rank": a.lora_rank,
             "recover_lora_rank": getattr(a, "recover_lora_rank", 0),
             "recover_norms": getattr(a, "recover_norms", True),
+            "recover_extra": getattr(a, "recover_extra", False),
             "lora_alpha": a.lora_alpha, "qat_bits": a.qat_bits, "qat_group": a.qat_group,
             "base_model": a.model, "loss": a.loss, "run": a.run}
 
@@ -617,6 +632,8 @@ def parse(argv=None):
     ap.add_argument("--lora_alpha", type=float, default=None, help="default 2 x rank")
     ap.add_argument("--recover_lora_rank", type=int, default=0,
                     help="--mode recover: also a LoRA of this rank (measured; not shippable yet)")
+    ap.add_argument("--recover_extra", action="store_true",
+                    help="--mode recover: also the raw DeltaNet tensors (in_proj_a/b, conv1d, dt_bias, A_log)")
     ap.add_argument("--no_recover_norms", dest="recover_norms", action="store_false",
                     help="--mode recover: keep the norm weights frozen")
     ap.add_argument("--qat_bits", type=int, default=0)
