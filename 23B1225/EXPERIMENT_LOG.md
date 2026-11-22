@@ -3048,3 +3048,14 @@ results via HF final_q1/ (fin_q1_compare.md). P1 proxy (32 traces) vs the A2 bf1
   top-64) -> artifact -> restore -> proxy; + LoRA r8 measured dense; final = penalty fitted after
   recovery -> restore (untied head verified) -> proxy -> stored. Adapter verdict: worth building only
   if it beats row-scales-only by > 0.04 KL (the Q1 curve's price of 0.034 bpw).
+
+### 2026-11-22 - Q2 result: zero-byte recovery cuts 10% KL by 27% and fixes the turn ending
+HF final_q2/ (all 4 stages DONE; artifacts in the train repo q2_artifacts/{base_flat_1p65, rec_free,
+final_rec_free_pen}). P1 proxy vs the A2 bf16 teacher:
+* base flat 1.65 (9.569%): kl 0.2496, kl_last256 0.148, agree 0.865, lq </think> -0.84, lq <|im_end|> -2.25.
+* recovered, row scales + norms (9.569%, same bytes): kl 0.1816 (-27%), kl_last256 0.106 (-28%),
+  agree 0.876, lq </think> -0.51, lq <|im_end|> -0.13 (p 0.11 -> 0.88).
+* + LoRA r8 (dense, measured only): kl 0.146 (-0.036 more), lq <|im_end|> -0.01. An r8 int8 adapter
+  costs ~0.034 bpw ~ +0.04 KL on the Q1 curve: break-even -> not built (no stored format needed).
+* final = recovered + penalty fitted after recovery (9.569%): kl 0.1877 (penalty adds KL by design),
+  h.u 0.998 +/- 0.040 on 196,584 positions; restored head untied and verified.
