@@ -3016,3 +3016,35 @@ as W08 S02; only the code of the 200 decoder linears differs (and no AWQ on them
   kl_last256 winner at 1.52 / 1.37; compare table; winner artifact -> train repo q1_artifacts/.
   No head penalty on candidates; calibration = A2's pinned. Helpers dry-run on real files
   (shipped 20% metadata: linear bpw 3.5197; B2 proxy files: paired deltas = the B2 log's).
+
+### 2026-11-21 - Q1 result: flat allocation; the 10% starts at KL 0.25 (14x the shipped 20%)
+results via HF final_q1/ (fin_q1_compare.md). P1 proxy (32 traces) vs the A2 bf16 teacher, no penalty.
+* ref20 (shipped 20%): kl 0.0177, kl_last256 0.0060, agree 0.960, lq <|im_end|> -0.008.
+* flat_1p65 (9.569%): kl 0.250, kl_last256 0.148, agree 0.865, lq </think> -0.84, lq <|im_end|> -2.25.
+* shift_1p65 (9.562%) WORSE than flat: kl +0.017 +/- 0.003 (28/32 traces), kl_last256 +0.025 +/- 0.006
+  (25/32), lq <|im_end|> -2.90 +/- 0.32 (31/32). The 20% sweep's per-tensor pattern does not transfer
+  to 1.65 bpw (the floor-clamped tensors at 1.2 bpw cost more than the others gain).
+* Rate curve (flat): 1.50 bpw kl 0.432 (+0.184 +/- 0.007), 1.35 kl 0.836 (+0.595). Near 1.65 the
+  slope is ~1.2 KL per bpw (~+0.04 KL per 0.03 bpw). Midterm 10% (ternary) was kl 1.20 vs base.
+* Adapter prices (sum in+out over the 200 linears = 1.905M): LoRA r8 bf16 30.5 MB = 0.068 bpw, r8 int8
+  15.2 MB = 0.034, r16 bf16 60.9 MB = 0.137. Per-row ECSQ steps (1.13M fp16) and norms are already
+  stored: training them costs zero bytes.
+
+### 2026-11-22 - 10% step 2 (Q2): zero-byte recovery path + notebook
+* train.py --mode recover: RowScaleLinear (y = g * base(x), g [out] fp32 init 1) on the 200 linears +
+  the text norms (fp32 masters, autocast bf16); optional --recover_lora_rank (measured only); KL to a
+  proxy_kl teacher cache. For rot_ecsq W = diag(step) C Q (Q on the input axis), so g IS a new per-row
+  step: zero extra bytes. Resume now treats keys a checkpoint predates as defaults.
+* tools/apply_recovery.py: `artifact` (steps <- fp16(steps*g); affine-int `scales` likewise; norms
+  replaced in their stored dtype; byte count asserted equal; refuses LoRA and pre-penalised
+  artifacts), `dense` (row scale + LoRA merged, for measuring), `penalty` (u refitted on the
+  RECOVERED model with Compression_10's own head_penalty.build; size updated = measured from disk).
+* tests/test_recovery.py ALL PASS (tiny Qwen3.5, Compression_10 code): init == restored model;
+  recover lowers CE; steps = fp16(steps*g); restored-from-artifact logits = trained model (4e-2 vs
+  1.3 moved); dense = trained (LoRA); penalty: untied head differs at exactly the penalised rows.
+  test_training still passes.
+* notebooks/final_q2_recover10_molab.py (HF final_q2/): flat 1.65 base (stored, private) -> recover
+  (row scales + norms, lr 3e-4, 4M tokens of A2 SFT traces minus P1-proxy problems, KL to A2
+  top-64) -> artifact -> restore -> proxy; + LoRA r8 measured dense; final = penalty fitted after
+  recovery -> restore (untied head verified) -> proxy -> stored. Adapter verdict: worth building only
+  if it beats row-scales-only by > 0.04 KL (the Q1 curve's price of 0.034 bpw).

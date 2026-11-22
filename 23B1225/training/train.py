@@ -78,7 +78,7 @@ FAMILIES = {
 RESUME_KEYS = ("mode", "loss", "families", "lora_rank", "lora_alpha", "qat_bits", "qat_group",
                "full_master", "lr", "min_lr_ratio", "warmup", "tokens_per_step", "epochs",
                "max_steps", "seed", "max_len", "long", "sft_weight", "kl_weight",
-               "close_window", "close_weight")
+               "close_window", "close_weight", "recover_lora_rank", "recover_norms")
 SCALE_FLOOR = 1e-8
 
 
@@ -131,6 +131,44 @@ class QATLinear(nn.Module):
         return F.linear(x, wq.to(x.dtype), self.base.bias)   # autocast recasts to bf16
 
 
+class RowScaleLinear(nn.Module):
+    """--mode recover: y = g * base(x) [+ scale * (x A^T) B^T], g [out] fp32, init 1.
+
+    For a rot_ecsq weight W = diag(step) C Q (codes C, rotation Q acting on the INPUT
+    axis), g on the output rows is exactly a new per-row step: step' = step * g. So the
+    trained g goes back into the artifact's fp16 `steps` field at zero extra bytes
+    (tools/apply_recovery.py). The optional LoRA is measured, not shipped, for now."""
+
+    def __init__(self, base: nn.Linear, lora_rank: int = 0, lora_alpha: float = 0.0):
+        super().__init__()
+        self.base = base
+        dev = base.weight.device
+        self.row_scale = nn.Parameter(torch.ones(base.out_features, device=dev, dtype=torch.float32))
+        self.r = lora_rank
+        if lora_rank:
+            self.scale = lora_alpha / lora_rank
+            self.lora_A = nn.Parameter(torch.empty(lora_rank, base.in_features, device=dev, dtype=torch.float32))
+            self.lora_B = nn.Parameter(torch.zeros(base.out_features, lora_rank, device=dev, dtype=torch.float32))
+            nn.init.kaiming_uniform_(self.lora_A, a=math.sqrt(5))
+
+    def forward(self, x):
+        y = self.base(x)
+        y = y * self.row_scale.to(y.dtype)
+        if self.r:
+            y = y + ((x.to(y.dtype) @ self.lora_A.to(y.dtype).T) @ self.lora_B.to(y.dtype).T) * self.scale
+        return y
+
+
+def norm_params(model) -> list[tuple[str, nn.Parameter]]:
+    """The text stack's norm weights (every `*norm.weight` in the decoder layers + the final
+    norm): stored raw in every artifact, so retraining them costs no bytes."""
+    tm = text_model(model)
+    prefix = next(n for n, m in model.named_modules() if m is tm) + "."
+    return [(n, p) for n, p in model.named_parameters()
+            if n.startswith(prefix) and n.endswith("norm.weight")
+            and (n.startswith(prefix + "layers.") or n == prefix + "norm.weight")]
+
+
 def named_targets(model, families) -> list[tuple[str, nn.Linear]]:
     suffixes = tuple(s for f in families for s in FAMILIES[f])
     return [(n, m) for n, m in model.named_modules()
@@ -154,6 +192,19 @@ def setup_trainable(model, a) -> dict[str, nn.Parameter]:
             lo = LoRALinear(mod, a.lora_rank, a.lora_alpha)
             replace_module(model, name, lo)
             out[f"{name}.lora_A"], out[f"{name}.lora_B"] = lo.lora_A, lo.lora_B
+        return dict(sorted(out.items()))
+    if a.mode == "recover":
+        for name, mod in named_targets(model, a.families):
+            rs = RowScaleLinear(mod, a.recover_lora_rank, a.lora_alpha)
+            replace_module(model, name, rs)
+            out[f"{name}.row_scale"] = rs.row_scale
+            if a.recover_lora_rank:
+                out[f"{name}.lora_A"], out[f"{name}.lora_B"] = rs.lora_A, rs.lora_B
+        if a.recover_norms:
+            for n, p in norm_params(model):
+                p.data = p.data.float()
+                p.requires_grad_(True)
+                out[n] = p
         return dict(sorted(out.items()))
     tm = text_model(model)
     prefix = next(n for n, m in model.named_modules() if m is tm) + "."
@@ -325,6 +376,8 @@ def save_tensors(path: Path, trainable: dict) -> None:
 
 def train_config(a) -> dict:
     return {"mode": a.mode, "families": a.families, "lora_rank": a.lora_rank,
+            "recover_lora_rank": getattr(a, "recover_lora_rank", 0),
+            "recover_norms": getattr(a, "recover_norms", True),
             "lora_alpha": a.lora_alpha, "qat_bits": a.qat_bits, "qat_group": a.qat_group,
             "base_model": a.model, "loss": a.loss, "run": a.run}
 
@@ -397,7 +450,8 @@ def run(a) -> dict:
     W = model.lm_head.weight
     n_train = sum(p.numel() for p in trainable.values())
     amp = ((lambda: torch.autocast(device_type=torch.device(device).type, dtype=torch.bfloat16))
-           if a.mode == "full" and a.full_master == "fp32" else contextlib.nullcontext)
+           if (a.mode == "full" and a.full_master == "fp32") or a.mode == "recover"
+           else contextlib.nullcontext)
 
     if a.bench_len:
         exs, teacher, special = synthetic_data(a, W.shape[0])
@@ -420,8 +474,9 @@ def run(a) -> dict:
         ck = find_ckpt(out_dir, a)
         if ck is not None:
             st = json.loads((ck / "state.json").read_text())
+            # a key the checkpoint predates (added later) counts as its default: no mismatch
             bad = {k: (st["args"].get(k), getattr(a, k)) for k in RESUME_KEYS
-                   if st["args"].get(k) != getattr(a, k)}
+                   if st["args"].get(k, getattr(a, k)) != getattr(a, k)}
             if bad:
                 raise SystemExit(f"--resume: arguments differ from the checkpoint: {bad}")
             from safetensors.torch import load_file
@@ -556,10 +611,14 @@ def parse(argv=None):
     ap.add_argument("--loss", choices=("sft", "kl", "sft+kl"), default="sft")
     ap.add_argument("--sft_weight", type=float, default=None)
     ap.add_argument("--kl_weight", type=float, default=None)
-    ap.add_argument("--mode", choices=("lora", "full"), default="lora")
+    ap.add_argument("--mode", choices=("lora", "full", "recover"), default="lora")
     ap.add_argument("--families", nargs="+", choices=sorted(FAMILIES), default=sorted(FAMILIES))
     ap.add_argument("--lora_rank", type=int, default=32)
     ap.add_argument("--lora_alpha", type=float, default=None, help="default 2 x rank")
+    ap.add_argument("--recover_lora_rank", type=int, default=0,
+                    help="--mode recover: also a LoRA of this rank (measured; not shippable yet)")
+    ap.add_argument("--no_recover_norms", dest="recover_norms", action="store_false",
+                    help="--mode recover: keep the norm weights frozen")
     ap.add_argument("--qat_bits", type=int, default=0)
     ap.add_argument("--qat_group", type=int, default=128)
     ap.add_argument("--full_master", choices=("fp32", "bf16"), default="fp32")
@@ -592,8 +651,9 @@ def parse(argv=None):
     ap.add_argument("--bench_out", default=None)
     ap.add_argument("--bench_name", default=None)
     a = ap.parse_args(argv)
-    a.lora_alpha = a.lora_alpha if a.lora_alpha is not None else 2.0 * a.lora_rank
-    a.lr = a.lr if a.lr is not None else (1e-4 if a.mode == "lora" else 1e-5)
+    a.lora_alpha = a.lora_alpha if a.lora_alpha is not None else 2.0 * (
+        a.recover_lora_rank if a.mode == "recover" else a.lora_rank)
+    a.lr = a.lr if a.lr is not None else {"lora": 1e-4, "full": 1e-5, "recover": 3e-4}[a.mode]
     a.sft_weight = a.sft_weight if a.sft_weight is not None else (0.0 if a.loss == "kl" else 1.0)
     a.kl_weight = a.kl_weight if a.kl_weight is not None else (0.0 if a.loss == "sft" else 1.0)
     if a.qat_bits and a.mode != "full":
