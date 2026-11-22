@@ -3073,3 +3073,12 @@ final_rec_free_pen}). P1 proxy vs the A2 bf16 teacher:
   b = -3/-4/-5; hmmt_eval x 1 (sample 0, graders' request) for the 3 arms + the shipped 10% as the
   control, paired (analyze_runs); pick = best accuracy only if above the control. Shipping =
   rerun final_p08 with WINNER set. Base traces not added: 12M tokens of SFT traces are available.
+
+### 2026-11-23 - Q3 result: deeper recovery + b=-5 more than doubles the 10% on hmmt_eval
+HF final_q3/ (fin_q3_decl.md). Proxy (P1 vs A2): Q3 recovered kl 0.144 (Q2 0.182, base 0.250),
+kl_last256 0.084, agree 0.892, lq <|im_end|> -0.012 (Q2 -0.130) - about what Q2's dense r8 LoRA
+reached, at zero bytes. hmmt_eval x 1 (sample 0, graders' request), paired vs the shipped 10%:
+* control (Q2, b=-3) 0.039; b3 0.085 (+0.046, p 0.037); b4 0.085 (+0.046, p 0.062);
+  b5 0.098 (+0.059 [+0.013, +0.105], p 0.021; 11/2 better/worse). Gains are reasoning (-0.04..-0.05),
+  not termination; b3/b4/b5 are within noise of each other.
+* PICK b5: q3_artifacts/rec_deep_pen_b5 -> final_p08 WINNER (EXPECT_BIAS -5) for the rehearsal + push.

@@ -61,9 +61,10 @@ def _():
     GH_PATH = f"{ROLL}/{LABEL}/Compression_{TARGET}/{SUBN}"
     SUB_REPO = f"advay333/{ROLL}-{LABEL}-Compression{TARGET}-{SUBN}"
     SRC_REPO = "advay333/23B1225-cs6013-train"
-    # the Q2 10% candidate (final_q2/q2_final, 2026-11-22)
-    WINNER = "q2_artifacts/final_rec_free_pen"
-    EXPECT_BIAS, EXPECT_CALIB = -3.0, "final_a2/calib/a2_calib_f153_c24k.jsonl"
+    # the Q3 pick (final_q3/q3_decl, 2026-11-23): deeper recovery + penalty b=-5; was Q2's
+    # q2_artifacts/final_rec_free_pen (b=-3)
+    WINNER = "q3_artifacts/rec_deep_pen_b5"
+    EXPECT_BIAS, EXPECT_CALIB = -5.0, "final_a2/calib/a2_calib_f153_c24k.jsonl"
     PUSH_SUBMISSION = True            # False = only check what is already in SUB_REPO
     TAG = f"p08_{LABEL.lower()}_{TARGET}_{SUBN.lower()}"
     STAGE_DIR = "final_p08"
@@ -221,7 +222,7 @@ def _(
         snapshot_download(SRC_REPO, allow_patterns=[f"{WINNER}/*"], local_dir=str(_dl))
         _extra = sorted(set(_dst) - set(_src))
         HF.upload_folder(repo_id=SUB_REPO, folder_path=str(_dl / WINNER), delete_patterns=_extra or None,
-                         commit_message="Final 10%: A2, rot_ecsq flat 1.65 bpw + zero-byte recovery, head penalty b=-3, 9.57%")
+                         commit_message="Final 10%: A2, rot_ecsq flat 1.65 bpw + zero-byte recovery, head penalty b=-5, 9.57% (Q3)")
         shutil.rmtree(_dl, ignore_errors=True)
         print(f"pushed {WINNER} -> {SUB_REPO}" + (f" (removed {_extra})" if _extra else ""))
     else:
