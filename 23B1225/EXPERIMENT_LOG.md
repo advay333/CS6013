@@ -3100,3 +3100,12 @@ reached, at zero bytes. hmmt_eval x 1 (sample 0, graders' request), paired vs th
 * notebooks/final_q4_unseen_eval_molab.py (HF final_q4/): base vs the two SUBMITTED checkpoints (HF
   submission repos at 3a1d0ca / 388c84b, restored by each folder's own cu126 venv) x 1 sample with the
   graders' request; paired vs base + per-source table. ~3 h.
+
+### 2026-11-23 - 10% step 4 (Q5) notebook: a second recovery round on top of Q3
+* notebooks/final_q5_round2_10_molab.py (HF final_q5/): from q3_artifacts/rec_deep (no penalty), restore
+  -> train.py --mode recover --recover_extra again over the whole A2 SFT pool <= 20K (P1 out, ~16M tokens,
+  shuffle seed 1; Q3 used 12M of it), peak lr 1.5e-4 (Q3 3e-4; its loss was still falling as the cosine
+  ended at 3e-5) -> apply onto rec_deep (steps x g compose; norms/raw replaced; zero bytes) -> proxy ->
+  penalty b=-5 -> hmmt_eval x samples 0,1 for Q5 and for the shipped Q3 (its sample 0 reused from
+  final_q3/q3_gen_b5). Ship rule: more accurate on the 306 paired problem-samples AND lower proxy KL.
+  ~3.5-4 h; shipping = final_p08 with WINNER = q5_artifacts/rec_round2_pen_b5 (~45 min).
