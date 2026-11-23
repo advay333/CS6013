@@ -1,0 +1,21 @@
+{
+  "name": "final_20_submission01",
+  "note": "How the shipped 20% (HF 23B1225-Final-Compression20-Submission01 @ 3a1d0ca) was built: A2 (LoRA r32 SFT of Qwen3.5-4B on concise correct traces, merged) -> rot_ecsq at W08 S02's per-tensor bytes (3.5 bpw mean) + GPTQv2 calibrated on A2 traces -> hesitation penalty b = -3 fitted inside the same compression pass. Notebook: final_pa2_fold (A2 and this build, variant a2_b30).",
+  "inputs": {
+    "a2_adapter": "hf://advay333/23B1225-cs6013-traces@PIN/final_compress/a2_adapter/",
+    "sft": "hf://advay333/23B1225-cs6013-traces@PIN/final_compress/a2_sft.jsonl",
+    "sft_sha256": "PIN"
+  },
+  "a2": {
+    "source": "fetch",
+    "run": "a2f153_c24k_r32_lr2e-04_cw256x2_s0",
+    "train_args": ["--mode", "lora", "--lora_rank", "32", "--lr", "2e-4", "--loss", "sft", "--epochs", "1",
+                   "--max_len", "25000", "--max_steps", "0", "--close_window", "256", "--close_weight", "2.0",
+                   "--tokens_per_step", "131072", "--save_every", "25"]
+  },
+  "compress": {
+    "technique": "gptqv2",
+    "technique_config": "compression/techniques/gptqv2/default_config.json",
+    "head_penalty": true
+  }
+}

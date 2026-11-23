@@ -1,0 +1,19 @@
+{
+ "built_by": "tools/build_hmmt_nov26.py",
+ "source": "lb_add_hmmt_nov_2026_cell.py ROWS (HMMT November 2026 official PDFs, manual LaTeX; Theme 1 and 9 and Guts left out)",
+ "n": 28,
+ "by_round": {
+  "General": 10,
+  "Theme": 8,
+  "Team": 10
+ },
+ "checked_against": [
+  "data/pools/train.jsonl",
+  "data/pools/dev_eval.jsonl",
+  "data/pools/final/a1_gen_H.jsonl",
+  "data/pools/final/hmmt_eval.jsonl",
+  "data/pools/final/unseen_level.jsonl"
+ ],
+ "jaccard": 0.6,
+ "near_duplicates": []
+}

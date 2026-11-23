@@ -351,8 +351,12 @@ def test_defaults() -> None:
                      / "ecsq_eq_config.json").read_text(encoding="utf-8"))
     d2 = json.loads((_SUB / "compression" / "techniques" / "gptqv2"
                      / "default_config.json").read_text(encoding="utf-8"))
-    check(d2 == d1 and d2["recipe"] == "recipes/a20_ecsq_eq.json" and d2["use_awq"] is False,
-          "defaults = ecsq_eq_config.json (rot_ecsq recipe, AWQ off)")
+    # The submitted 20% (A2) calibrated GPTQ on A2's own traces; everything else is the B2 config.
+    a2_calib = ("hf://advay333/23B1225-cs6013-traces@2b876efb90772b41ad46f7fb075296252ebc14f2/"
+                "final_a2/calib/a2_calib_f153_c24k.jsonl")
+    check(d2 == {**d1, "calibration": a2_calib} and d2["recipe"] == "recipes/a20_ecsq_eq.json"
+          and d2["use_awq"] is False,
+          "defaults = ecsq_eq_config.json with the A2 calibration (rot_ecsq recipe, AWQ off)")
     check(mod.HEAD_PENALTY.is_file() and "head_penalty_path=None if args.no_head_penalty" in src,
           "the head penalty is on by default (compression/head_penalty.json)")
     check(CompressConfig(model_name="m", checkpoint_path=None, output_path="o",

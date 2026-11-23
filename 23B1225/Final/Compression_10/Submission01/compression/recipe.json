@@ -1,0 +1,34 @@
+{
+  "name": "final_10_submission01",
+  "note": "How the shipped 10% (HF 23B1225-Final-Compression10-Submission01 @ 388c84b) was built: A2 (LoRA r32 SFT of Qwen3.5-4B on concise correct traces, merged) -> rot_ecsq flat 1.65 bpw + GPTQv2 calibrated on A2 traces, no head penalty -> zero-byte recovery (row scales, norms, raw DeltaNet tensors; KL to the A2 bf16 teacher, top-32, 12M tokens) -> hesitation penalty fitted on the recovered model, b = -5. Notebooks: final_pa2_fold (A2), final_q2_recover10 (base build), final_q3_deeper10 (recovery + penalty).",
+  "inputs": {
+    "a2_adapter": "hf://advay333/23B1225-cs6013-traces@PIN/final_compress/a2_adapter/",
+    "sft": "hf://advay333/23B1225-cs6013-traces@PIN/final_compress/a2_sft.jsonl",
+    "sft_sha256": "PIN",
+    "proxy_qids": "hf://advay333/23B1225-cs6013-traces@PIN/final_compress/p1_proxy_qids.json"
+  },
+  "a2": {
+    "source": "fetch",
+    "run": "a2f153_c24k_r32_lr2e-04_cw256x2_s0",
+    "train_args": ["--mode", "lora", "--lora_rank", "32", "--lr", "2e-4", "--loss", "sft", "--epochs", "1",
+                   "--max_len", "25000", "--max_steps", "0", "--close_window", "256", "--close_weight", "2.0",
+                   "--tokens_per_step", "131072", "--save_every", "25"]
+  },
+  "compress": {
+    "technique": "gptqv2",
+    "technique_config": "compression/techniques/gptqv2/default_config.json",
+    "head_penalty": false
+  },
+  "recover": {
+    "run": "q3_rec_deep",
+    "tokens": 12000000,
+    "max_len": 20000,
+    "seed": 0,
+    "teacher_k": 32,
+    "train_args": ["--loss", "kl", "--mode", "recover", "--recover_extra", "--lr", "3e-4", "--epochs", "1",
+                   "--max_len", "20001", "--tokens_per_step", "65536", "--warmup", "10", "--save_every", "20"]
+  },
+  "penalty": {
+    "config": "compression/head_penalty.json"
+  }
+}

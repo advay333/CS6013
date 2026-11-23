@@ -273,9 +273,11 @@ def test_shipped_recipe() -> None:
     mod = pb._import_from(_SUB)
     shapes = pb.shapes_from_manifest(FIX / "qwen35_4b_tensors.json")
     tech = _SUB / "compression" / "techniques" / "gptqv2"
+    # The Final 10% ships rot_ecsq flat 1.65 (tests/test_compress_training.py checks the defaults
+    # against the submitted artifact); the Week08 ternary recipe stays in the folder and is priced here.
     cfg = json.loads((tech / "default_config.json").read_text(encoding="utf-8"))
-    check(cfg["recipe"] == "recipes/a10_tern.json", f"default recipe {cfg['recipe']}")
-    res = pb.price(mod["load_recipe"](tech / cfg["recipe"]), shapes, mod, awq=True)
+    check(cfg["recipe"] == "recipes/a10_q2_flat_1p65.json", f"default recipe {cfg['recipe']}")
+    res = pb.price(mod["load_recipe"](tech / "recipes" / "a10_tern.json"), shapes, mod, awq=True)
     check(res["size_frac"] < 0.0975 and abs(res["size_frac"] - 0.09635) < 5e-5,
           f"a10_tern: {100 * res['size_frac']:.3f}% with AWQ pre-scales on the int2 tensors "
           f"(limit 9.75%)")

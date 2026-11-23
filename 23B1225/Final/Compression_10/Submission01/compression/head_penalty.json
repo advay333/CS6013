@@ -1,7 +1,14 @@
 {
-  "note": "hes_m3 (E2 / Phase 2 step 1): Wait, ' Wait', ' wait', Actually, ' Actually', Maybe at -3 logits, in the head weights. u fitted on the decoded model; see compression/pipeline_helpers/head_penalty.py.",
-  "tokens": {"13784": -3.0, "13428": -3.0, "3655": -3.0, "50821": -3.0, "32645": -3.0, "20734": -3.0},
-  "calibration": "hf://advay333/23B1225-cs6013-traces@8c653ccb42f60c399cb7e2b5c7469df0bc37e421/week07_calib/w07_calib_t12_dev.jsonl",
+  "note": "Hesitation penalty (E2 / Phase 2 step 1): Wait, ' Wait', ' wait', Actually, ' Actually', Maybe at -5 logits, in the head weights; u fitted on the decoded model with the A2 calibration traces after recovery (compression/training/recovery.py penalty). See compression/pipeline_helpers/head_penalty.py.",
+  "tokens": {
+    "13784": -5.0,
+    "13428": -5.0,
+    "3655": -5.0,
+    "50821": -5.0,
+    "32645": -5.0,
+    "20734": -5.0
+  },
+  "calibration": "hf://advay333/23B1225-cs6013-traces@2b876efb90772b41ad46f7fb075296252ebc14f2/final_a2/calib/a2_calib_f153_c24k.jsonl",
   "n_seqs": 24,
   "seq_len": 8192,
   "seed": 42,

@@ -3109,3 +3109,52 @@ reached, at zero bytes. hmmt_eval x 1 (sample 0, graders' request), paired vs th
   penalty b=-5 -> hmmt_eval x samples 0,1 for Q5 and for the shipped Q3 (its sample 0 reused from
   final_q3/q3_gen_b5). Ship rule: more accurate on the 306 paired problem-samples AND lower proxy KL.
   ~3.5-4 h; shipping = final_p08 with WINNER = q5_artifacts/rec_round2_pen_b5 (~45 min).
+
+### 2026-11-23 - Q4 result: unseen HMMT-level set (258), the SUBMITTED checkpoints vs base
+HF final_q4/ (fin_q4_decl.md). 1 sample, graders' request; s20 = sub repo @3a1d0ca, s10 = @388c84b (Q3 b5),
+each restored by its own cu126 venv (decompress OK in both).
+* base 146/258 = 0.566 (parse 0.65, trunc 0.36, 23.9K tok); **s20 168/258 = 0.651** (parse 0.92, trunc
+  0.09, 18.3K tok): +0.085 [+0.027, +0.143], p 0.005, 40/18 - termination +0.190, reasoning -0.104.
+  s20 >= base on every source (AIME25 17=17, AIME26 23 vs 20, BeyondAIME 47 vs 39, OlymMATH 81 vs 70).
+  The 20%'s gain over base generalises to problems it never saw (midterm-50 score 50 was not just recall).
+* **s10 15/258 = 0.058** (parse 0.67, trunc 0.38, 25.9K tok, acc|parsed 0.087): -0.508, 0/131. The loss is
+  all reasoning (+0.509), not termination. hmmt_eval 0.098 -> 0.058 here: no source above 4/30.
+
+### 2026-11-23 — Q5 result (10% round-2 recovery): NOT shipped
+- hmmt_eval, 2 samples, 153 problems: control (shipped Q3 b5) 0.092, Q5 rec_round2 b5 0.072; delta -0.020 [-0.059, +0.020], p 0.43, 11 better / 15 worse; the loss is all reasoning (termination +0.000).
+- Proxy KL to A2: 0.1400 vs Q3 0.1439. The KL is slightly lower, but accuracy did not improve, so the ship rule failed.
+- Decision: keep the shipped 10% (Q3 b5, HF 388c84b). final_p08 WINNER is unchanged. Results are in HF final_q5/.
+
+### 2026-11-23 - compress.py runs the training pipeline (TAs: training belongs in the compress call)
+* Both Final folders: `compress.py` (no flags) now runs compression/recipe.json through
+  compression/training/stages.py: A2 adapter (fetched, pinned; `--train_a2` trains it from the published
+  SFT set) -> merge -> compress (`compress.py --no_training`, the old single pass) and, for the 10%,
+  restore -> A2 top-32 teacher on the recovery subset -> recover (Q3 args) -> apply -> restore -> penalty
+  b=-5. Each step is a subprocess with the shipped command line; stages resume from <work>/<stage>/DONE.json.
+* compression/training/ (identical in both folders): train.py and merge.py (repo copies; only the
+  load_model import and a usage line differ), teacher.py (proxy_kl's model + base-pass code verbatim),
+  recovery.py (tools/apply_recovery.py, usage text only), inputs.py (pinned hf:// specs, SFT JSONL,
+  recovery_subset), stages.py. decompress.py, decompression/ and pyproject.toml untouched.
+* Stale defaults fixed (they did not reproduce what shipped; the builds passed overrides): both
+  default_config.json and head_penalty.json now use the A2 calibration (2b876ef.../a2_calib_f153_c24k);
+  10% default recipe a10_tern (AWQ) -> a10_q2_flat_1p65 (AWQ off), penalty b -3 -> -5.
+* Inputs to publish (tools/publish_compress_inputs.py stage | upload | pin): final_compress/a2_sft.jsonl
+  (1,460 traces, 104 MiB, lossless vs results/fin_a2_data_f153_c24k_sft.pt), p1_proxy_qids.json (32),
+  a2_adapter/ (from the private train repo). Recipes hold `@PIN` until `pin` writes the commit.
+* fla is not a dependency (pyproject is the graded path); training warns and prints the install line.
+* tests/test_compress_training.py: defaults == shipped metadata (fixtures/shipped_final_{10,20}.json),
+  copies == repo code, recovery_subset == results/fin_q3_train_seqs.pt (955 traces, 12,004,525 tokens),
+  tiny CPU end to end for the 10% chain and the 20% shape. NOT run: the real 4B chain on a GPU.
+* Rule check (instructions PDF): --model_name must not be used to locate the base model, so the stage
+  runner no longer downloads --model_name; --checkpoint_path must be a local checkpoint.
+
+### 2026-11-23 - P0.9: last rehearsal through the graders' FINAL scripts on HMMT November 2026
+* data/pools/final/hmmt_nov_2026.jsonl (tools/build_hmmt_nov26.py, from lb_add_hmmt_nov_2026_cell.py ROWS):
+  28 problems (General 10, Theme 8, Team 10); no near-duplicate (Jaccard 0.6) in train, dev_eval, a1_gen_H,
+  hmmt_eval or unseen_level.
+* notebooks/final_p09_final_rehearsal_molab.py: lavinianongbri/cs6013 ad04e90 CS6013Fall_ProjectEvalFinalScript
+  run unmodified: phase1_fetch.sh then phase2_eval.sh (eval.sh only adds Slurm), both targets as two rows of
+  one CSV. Not shipped in that folder, so supplied: apd10 31e1a8d pyproject.toml (its uv.lock is that
+  project) and math evaluation/run_eval.py (same CLI, identical eval_config), a conda.sh shim (activate =
+  source <venv>/bin/activate). LIMIT=28 (0 = no limit in the Final scripts, 0 problems in this run_eval).
+  31e1a8d's eval.sh already served with --language-model-only, so the untied head was served this way before.

@@ -1,7 +1,7 @@
 {
   "name": "gptqv2",
   "recipe": "recipes/a20_ecsq_eq.json",
-  "calibration": "hf://advay333/23B1225-cs6013-traces@8c653ccb42f60c399cb7e2b5c7469df0bc37e421/week07_calib/w07_calib_t12_dev.jsonl",
+  "calibration": "hf://advay333/23B1225-cs6013-traces@2b876efb90772b41ad46f7fb075296252ebc14f2/final_a2/calib/a2_calib_f153_c24k.jsonl",
   "calib_samples": 64,
   "calib_seqlen": 32768,
   "calib_min_len": 512,
