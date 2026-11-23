@@ -1,14 +1,14 @@
-# CS6013 Efficient AI - Week 07, Submission 02, 20% compression target
+# CS6013 Efficient AI - Final, Submission 01, 20% compression target
 
 Roll number **23B1225**. Base model **Qwen/Qwen3.5-4B** (multimodal checkpoint).
 
-**Dtype transition: `torch.bfloat16` -> mixed `int3` / `int4` (entropy-coded into a `uint8` byte stream), restored to `torch.bfloat16`.**
+**Dtype transition: `torch.bfloat16` -> entropy-coded integer codes (`uint8` byte stream, about 3.5 bits per weight on average) with `float16` scales, restored to `torch.bfloat16`.**
 
 | Stage | Dtypes |
 | --- | --- |
 | Base model | `bfloat16`; the Gated-DeltaNet `linear_attn.A_log` and `linear_attn.norm.weight` tensors are `float32` |
-| Compressed checkpoint | quantised weights as 3-bit or 4-bit integer codes, entropy-coded (rANS) into a `uint8` byte stream with `int32` coder states and frequency tables, with `float16` group scales and packed `uint8` zero points (plus, for some tensors, a `float16` per-input-channel pre-scale); the tied embedding / `lm_head` stores 4-bit codes for a subset of vocabulary rows, their `int32` row indices, and one `float16` vector that every other row is restored to; unquantised tensors (including the vision tower) as `bfloat16`; `linear_attn.A_log` as `float32` |
-| Restored checkpoint | `bfloat16` everywhere except `linear_attn.A_log`, which stays `float32` as in the base model; `config.json` declares `bfloat16` |
+| Compressed checkpoint | the 200 decoder linear weights as integer codes entropy-coded (rANS) into a `uint8` byte stream, with `int32` coder states and frequency tables, one `float16` step per output row and a packed `uint8` sign vector; the tied embedding / `lm_head` as 4-bit codes (rANS-coded `uint8`) with `float16` group scales and `uint8` zero points for a subset of vocabulary rows, their `int32` row indices, and one `float16` vector that every other row is restored to; one `float32` vector used to write the output head; all other tensors (norms, Gated-DeltaNet control tensors, the vision tower) as `bfloat16`, `linear_attn.A_log` as `float32` |
+| Restored checkpoint | `bfloat16` everywhere except `linear_attn.A_log`, which stays `float32` as in the base model; `config.json` declares `bfloat16`; the output head is written as its own `lm_head.weight` (`tie_word_embeddings: false`) |
 
 Compressed checkpoint:
 <https://huggingface.co/advay333/23B1225-Final-Compression20-Submission01>
@@ -17,37 +17,43 @@ Compressed checkpoint:
 
 | | |
 | --- | --- |
-| Size against the evaluation baseline | **19.200%** of the 8.0585 GiB text baseline (target 20%) |
-| Text tensors | 1.5472 GiB - these are what count toward the target |
+| Size against the evaluation baseline | **19.181%** of the 8.0585 GiB text baseline (target 20%) |
+| Text tensors | 1.5457 GiB - these are what count toward the target |
 | Vision tower | 0.6212 GiB - shipped so the checkpoint loads, excluded from the ratio |
-| Weights file on disk | about 2.17 GiB |
+| Weights file on disk | about 2.17 GiB (`model.safetensors`) |
 
 ---
 
 ## Setup
 
-Linux, Python 3.12. Dependencies are pinned in `pyproject.toml` to the course
-evaluation environment (PyTorch built for CUDA 12.9). From this directory:
+Linux, Python 3.12, an NVIDIA GPU with a CUDA 12.6 or newer driver. Dependencies are pinned in
+`pyproject.toml` (PyTorch built for CUDA 12.6). From this directory:
 
 ```
 uv sync
 ```
 
-This creates `.venv` in this directory. Run the commands below with
-`.venv/bin/python`, or after `source .venv/bin/activate`. Nothing needs to be
-built or installed as a package.
+This creates `.venv` in this directory. Run the commands below with `.venv/bin/python`, or after
+`source .venv/bin/activate`. Nothing needs to be built or installed as a package.
+
+Optional, only for the training stages of `compress.py` (about 9x faster training; not needed
+for decompression):
+
+```
+uv pip install --no-deps fla-core flash-linear-attention einops
+```
 
 ### Resources
 
-Measured on the run that produced this checkpoint (RTX PRO 6000, 96 GiB):
+Measured on an RTX PRO 6000 (96 GiB):
 
 | | |
 | --- | --- |
-| `compress.py` | about 23.4 minutes, 51.8 GiB peak GPU memory |
-| `decompress.py` | a few minutes, CPU only, no GPU required |
+| `compress.py` compression pass | about 25 minutes, 51.8 GiB peak GPU memory |
+| `compress.py --train_a2` (adapter training, with the optional package above) | about 1.7 hours more |
+| `decompress.py` | a few minutes; CPU is enough, no GPU required |
 
-`decompress.py` needs enough RAM to hold the restored model; it decodes one
-tensor at a time rather than building a second full state dict.
+`decompress.py` needs enough RAM to hold the restored model; it decodes one tensor at a time.
 
 ## Usage
 
@@ -55,39 +61,42 @@ tensor at a time rather than building a second full state dict.
 
 ```
 python compress.py \
-    --model_name Qwen/Qwen3.5-4B \
+    --model_name Qwen-3.5-4B \
     --checkpoint_path /path/to/base/checkpoint \
     --output_path /path/to/compressed
 ```
 
-- `--checkpoint_path` is a local copy of the base model. If that path does not
-  exist, the base model is downloaded from Hugging Face using `--model_name`.
-- The defaults reproduce the submitted checkpoint. No other flags and no manual
-  steps are needed. The calibration traces are too large for this folder: they
-  are downloaded automatically, at a pinned revision, from the public Hugging
-  Face dataset
-  [advay333/23B1225-cs6013-traces](https://huggingface.co/datasets/advay333/23B1225-cs6013-traces),
-  so compression needs network access (decompression does not).
-- A CUDA GPU is expected. The run aborts before writing anything if the
-  result would exceed the 20% size target; the shipped checkpoint
-  measures 19.200%.
+- `--checkpoint_path` must be a local copy of the base model (a directory with `config.json`).
+  `--model_name` is only a placeholder and is never used to find or download the model.
+- With no other flags, `compress.py` runs the whole pipeline that built the submitted checkpoint,
+  as listed in `compression/recipe.json`: it fetches a trained adapter, merges it into the base
+  model, then compresses the merged model. `--train_a2` trains the adapter here instead of
+  fetching it.
+- Inputs it fetches, each at a pinned commit (network access needed for compression, not for
+  decompression): GPTQ / output-head calibration traces from the public Hugging Face dataset
+  [advay333/23B1225-cs6013-traces](https://huggingface.co/datasets/advay333/23B1225-cs6013-traces);
+  the adapter and its training set from the same dataset (`final_compress/`). Until those are
+  published, `compression/recipe.json` holds `@PIN` and `compress.py` stops with a message saying
+  so before doing any work.
+- Intermediate results go to `<output_path>.work` (or `--work_dir`); a rerun skips the stages that
+  already finished.
+- `--no_training` runs only the compression pass on `--checkpoint_path` as given.
+- The run aborts before writing anything if the result would exceed the 20% size target.
 
 ### Decompress
 
 ```
 python decompress.py \
-    --model_name Qwen/Qwen3.5-4B \
+    --model_name Qwen-3.5-4B \
     --checkpoint_path /path/to/compressed \
     --output_path /path/to/restored
 ```
 
-- `--checkpoint_path` is the compressed checkpoint directory, either produced by
-  `compress.py` or downloaded from the Hugging Face link above.
-- Nothing is downloaded. The configuration, tokenizer, chat template and
-  processor files are all read from the compressed checkpoint; `--model_name` is
-  accepted for interface compatibility and only logged, so any string works
-  (including one that is not a valid Hugging Face repository id).
-- `--output_path` receives a standard Hugging Face checkpoint directory, ready to
+- `--checkpoint_path` is the compressed checkpoint directory, either produced by `compress.py` or
+  downloaded from the Hugging Face link above.
+- Nothing is downloaded. The configuration, tokenizer, chat template and processor files are all
+  read from the compressed checkpoint; `--model_name` is only logged.
+- `--output_path` receives a standard Hugging Face checkpoint directory in `bfloat16`, ready to
   serve with vLLM (`--dtype bfloat16`). Decompression also runs on CPU.
 
 ## Checkpoint contents
@@ -96,7 +105,7 @@ The compressed checkpoint is a self-contained Hugging Face style directory:
 
 | File | Purpose |
 | --- | --- |
-| `model.safetensors` | all stored tensors (entropy-coded codes, scales, zero points, pre-scales, unquantised tensors) |
+| `model.safetensors` | all stored tensors (coded weights, scales, steps, unquantised tensors) |
 | `compression_config.json` | per-tensor reconstruction metadata |
 | `config.json` | architecture configuration |
 | `generation_config.json` | generation defaults |
@@ -104,15 +113,15 @@ The compressed checkpoint is a self-contained Hugging Face style directory:
 | `chat_template.jinja` | chat template, copied from the base model |
 | `preprocessor_config.json`, `video_preprocessor_config.json` | processor configuration, copied from the base model |
 
-Nothing else is included. No source code, notebooks, logs or experiment
-outputs are shipped with the checkpoint.
+Nothing else is included: no source code, notebooks, logs or experiment outputs.
 
 ## Layout
 
 ```
-compress.py               entry point: builds the configuration, runs compression
+compress.py               entry point: runs the pipeline in compression/recipe.json
 decompress.py             entry point: runs decompression
-compression/              all compression logic and the recipe
+compression/              all compression logic, the recipe and its configuration files
+compression/training/     the training stages compress.py runs (adapter, merge)
 decompression/            all decompression logic (imports nothing from compression/)
 pyproject.toml            pinned dependencies
 README.md

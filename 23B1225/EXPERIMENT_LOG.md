@@ -3158,3 +3158,10 @@ each restored by its own cu126 venv (decompress OK in both).
   project) and math evaluation/run_eval.py (same CLI, identical eval_config), a conda.sh shim (activate =
   source <venv>/bin/activate). LIMIT=28 (0 = no limit in the Final scripts, 0 problems in this run_eval).
   31e1a8d's eval.sh already served with --language-model-only, so the untied head was served this way before.
+* 2026-11-23 P0.9 RESULT: REHEARSAL OK (results/fin_p09_final_hmmt_nov26.json, HF final_p09/). GitHub 63702e5,
+  HF 3a1d0ca / 388c84b; graders' Final phase1_fetch.sh + phase2_eval.sh status ok for both rows, phase 2 31.8 min,
+  size_frac 0.191808 / 0.095689 (phase 1 = phase 2); dataset 28 problems, every gold self-matches.
+  20%: 15/28 = 53.6 (parse 0.857; General 5/10, Theme 5/8, Team 5/10). 10%: 5/28 = 17.9 (parse 0.643;
+  General 2, Theme 3, Team 0; all 5 also solved by the 20%). One sample, seed 42: +/-9 points for the 20%.
+  No base run on this set. Wait counts are per 10k words of response (not comparable to the token-based
+  Wait/10k of earlier runs).
