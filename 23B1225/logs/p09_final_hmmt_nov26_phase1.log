@@ -1,0 +1,633 @@
+[phase 1] CSV=p09_final_hmmt_nov26.csv  WORK_ROOT=/home/marimo/CS6013/23B1225/artifacts/p09_workroot  interact=1
+[setup] Syncing course .venv from pyproject.toml ...
+Downloading cpython-3.12.13-linux-x86_64-gnu (download) (32.6MiB)
+ Downloaded cpython-3.12.13-linux-x86_64-gnu (download)
+Using CPython 3.12.13
+Creating virtual environment at: .venv
+Resolved 222 packages in 3.35s
+Downloading torchvision (8.7MiB)
+Downloading torchaudio (1.5MiB)
+Downloading torch (1.1GiB)
+Downloading nvidia-cusparselt-cu12 (273.9MiB)
+ Downloaded torchaudio
+Downloading numpy (15.8MiB)
+Downloading nvidia-nvvm (71.7MiB)
+Downloading nvidia-nccl-cu12 (283.0MiB)
+ Downloaded torchvision
+Downloading nvidia-cudnn-cu12 (617.8MiB)
+Downloading pycountry (7.7MiB)
+Downloading nvidia-nvshmem-cu12 (132.7MiB)
+Downloading pyarrow (47.8MiB)
+Downloading nvidia-cuda-nvcc (44.8MiB)
+Downloading nvidia-cuda-nvrtc (55.5MiB)
+Downloading nvidia-cuda-runtime (2.4MiB)
+Downloading nvidia-cutlass-dsl-libs-base (71.1MiB)
+Downloading nvidia-cudnn-frontend (2.1MiB)
+Downloading nvidia-cublas-cu12 (554.3MiB)
+Downloading nvidia-cutlass-dsl-libs-cu13 (75.1MiB)
+Downloading llvmlite (53.7MiB)
+Downloading scipy (33.7MiB)
+Downloading scikit-learn (8.7MiB)
+Downloading opencv-python-headless (58.4MiB)
+Downloading cuda-bindings (7.3MiB)
+Downloading vllm (248.9MiB)
+Downloading triton (179.5MiB)
+Downloading tilelang (43.3MiB)
+Downloading tokenspeed-triton (95.3MiB)
+Downloading flashinfer-python (13.1MiB)
+Downloading flashinfer-cubin (344.2MiB)
+Downloading grpcio (6.8MiB)
+Downloading transformers (11.5MiB)
+Downloading xgrammar (42.8MiB)
+Downloading maturin (10.1MiB)
+Downloading pandas (10.5MiB)
+Downloading z3-solver (27.9MiB)
+Downloading mistral-common (6.3MiB)
+Downloading pillow (6.6MiB)
+Downloading sympy (6.0MiB)
+Downloading nvidia-cuda-runtime-cu12 (3.3MiB)
+Downloading nvidia-cufile-cu12 (1.2MiB)
+Downloading nvidia-cufft-cu12 (191.6MiB)
+Downloading nvidia-cuda-cupti-cu12 (10.3MiB)
+Downloading nvidia-curand-cu12 (65.1MiB)
+Downloading nvidia-cusolver-cu12 (322.5MiB)
+Downloading nvidia-cusparse-cu12 (349.5MiB)
+Downloading nvidia-cuda-nvrtc-cu12 (85.4MiB)
+Downloading nvidia-nvjitlink-cu12 (37.9MiB)
+Downloading cryptography (4.5MiB)
+Downloading nvidia-cuda-cccl (3.9MiB)
+Downloading hf-xet (4.3MiB)
+Downloading uvloop (4.2MiB)
+Downloading numba (3.6MiB)
+ Downloaded nvidia-cufile-cu12
+Downloading torchao (3.2MiB)
+ Downloaded nvidia-cudnn-frontend
+Downloading tokenizers (3.2MiB)
+ Downloaded nvidia-cuda-runtime
+Downloading llguidance (2.9MiB)
+ Downloaded nvidia-cuda-runtime-cu12
+Downloading torchcodec (2.9MiB)
+ Downloaded numba
+Downloading openai-harmony (2.8MiB)
+ Downloaded torchao
+Downloading outlines-core (2.2MiB)
+ Downloaded tokenizers
+Downloading apache-tvm-ffi (2.2MiB)
+ Downloaded cryptography
+ Downloaded llguidance
+ Downloaded uvloop
+Downloading fastsafetensors (2.0MiB)
+Downloading networkx (2.0MiB)
+Downloading pydantic-core (2.0MiB)
+ Downloaded hf-xet
+Downloading aiohttp (1.7MiB)
+ Downloaded torchcodec
+ Downloaded nvidia-cuda-cupti-cu12
+Downloading openai (1.6MiB)
+Downloading sentencepiece (1.3MiB)
+ Downloaded nvidia-cuda-cccl
+Downloading anthropic (1.3MiB)
+ Downloaded sympy
+Downloading setuptools (1.2MiB)
+ Downloaded mistral-common
+ Downloaded sentencepiece
+Downloading pygments (1.2MiB)
+Downloading tiktoken (1.1MiB)
+ Downloaded pillow
+ Downloaded aiohttp
+ Downloaded fastsafetensors
+ Downloaded networkx
+ Downloaded outlines-core
+ Downloaded pydantic-core
+ Downloaded apache-tvm-ffi
+ Downloaded grpcio
+ Downloaded cuda-bindings
+ Downloaded openai-harmony
+ Downloaded openai
+ Downloaded setuptools
+ Downloaded tiktoken
+ Downloaded pycountry
+ Downloaded pygments
+ Downloaded scikit-learn
+ Downloaded maturin
+   Building gptqmodel==7.3.2
+   Building pypcre==0.6.2
+   Building logbar==0.4.14
+   Building defuser==0.0.25
+   Building tokenicer==0.0.14
+   Building device-smi==0.5.7
+ Downloaded anthropic
+ Downloaded transformers
+ Downloaded pandas
+ Downloaded flashinfer-python
+      Built tokenicer==0.0.14
+      Built defuser==0.0.25
+      Built device-smi==0.5.7
+      Built logbar==0.4.14
+ Downloaded numpy
+      Built gptqmodel==7.3.2
+ Downloaded nvidia-nvjitlink-cu12
+ Downloaded nvidia-cuda-nvcc
+ Downloaded z3-solver
+ Downloaded scipy
+ Downloaded nvidia-cuda-nvrtc
+ Downloaded xgrammar
+ Downloaded nvidia-curand-cu12
+ Downloaded pyarrow
+ Downloaded llvmlite
+ Downloaded nvidia-nvvm
+ Downloaded opencv-python-headless
+ Downloaded nvidia-cutlass-dsl-libs-base
+ Downloaded nvidia-cutlass-dsl-libs-cu13
+ Downloaded tilelang
+ Downloaded nvidia-cuda-nvrtc-cu12
+ Downloaded tokenspeed-triton
+ Downloaded nvidia-nvshmem-cu12
+ Downloaded nvidia-nccl-cu12
+ Downloaded triton
+ Downloaded torch
+      Built pypcre==0.6.2
+ Downloaded nvidia-cufft-cu12
+ Downloaded nvidia-cusparselt-cu12
+ Downloaded vllm
+ Downloaded nvidia-cudnn-cu12
+ Downloaded nvidia-cusolver-cu12
+ Downloaded nvidia-cusparse-cu12
+ Downloaded nvidia-cublas-cu12
+ Downloaded flashinfer-cubin
+Prepared 221 packages in 2m 01s
+Installed 221 packages in 1.63s
+ + accelerate==1.14.0
+ + agent-detector==2.0.0
+ + aiohappyeyeballs==2.7.1
+ + aiohttp==3.14.3
+ + aiosignal==1.4.0
+ + annotated-doc==0.0.5
+ + annotated-types==0.8.0
+ + anthropic==1.9.0
+ + antlr4-python3-runtime==4.13.2
+ + anyio==4.14.2
+ + apache-tvm-ffi==0.1.9
+ + astor==0.8.1
+ + attrs==26.1.0
+ + blake3==1.0.10
+ + cachetools==7.2.0
+ + cbor2==6.1.4
+ + certifi==2026.7.22
+ + cffi==2.1.1
+ + charset-normalizer==3.5.1
+ + click==8.5.0
+ + cloudpickle==3.1.2
+ + compressed-tensors==0.15.0.1
+ + cryptography==50.0.1
+ + cuda-bindings==12.9.7
+ + cuda-pathfinder==1.8.0
+ + cuda-python==12.9.7
+ + cuda-tile==1.6.0
+ + cuda-toolkit==12.9.1
+ + datasets==5.0.1
+ + defuser==0.0.25
+ + depyf==0.20.0
+ + detect-installer==0.2.1
+ + device-smi==0.5.7
+ + dill==0.4.1
+ + diskcache==5.6.3
+ + distro==1.9.0
+ + dnspython==2.8.0
+ + docstring-parser==0.18.0
+ + einops==0.8.2
+ + email-validator==2.3.0
+ + fastapi==0.142.1
+ + fastapi-cli==0.0.32
+ + fastapi-cloud-cli==0.26.0
+ + fastar==0.12.0
+ + fastsafetensors==0.4.0
+ + filelock==3.32.4
+ + flashinfer-cubin==0.6.11.post2
+ + flashinfer-python==0.6.11.post2
+ + frozenlist==1.8.0
+ + fsspec==2026.6.0
+ + gguf==0.19.0
+ + googleapis-common-protos==1.75.5
+ + gptqmodel==7.3.2
+ + grpcio==1.84.0
+ + h11==0.16.0
+ + hf-xet==1.6.0
+ + httpcore==1.0.9
+ + httpcore2==2.12.0
+ + httptools==0.8.0
+ + httpx==0.28.1
+ + httpx2==2.12.0
+ + huggingface-hub==1.29.0
+ + humming-kernels==0.1.2
+ + idna==3.19
+ + ijson==3.5.1
+ + interegular==0.3.3
+ + jinja2==3.1.6
+ + jiter==0.16.0
+ + jmespath==1.1.0
+ + joblib==1.5.3
+ + jsonschema==4.26.0
+ + jsonschema-specifications==2025.9.1
+ + lark==1.2.2
+ + latex2sympy2-extended==1.11.0
+ + llguidance==1.7.6
+ + llvmlite==0.47.0
+ + lm-format-enforcer==0.11.3
+ + logbar==0.4.14
+ + loguru==0.7.3
+ + markdown-it-py==4.2.0
+ + markupsafe==3.0.3
+ + math-verify==0.9.0
+ + maturin==1.15.0
+ + mcp==2.2.0
+ + mcp-types==2.2.0
+ + mdurl==0.1.2
+ + mistral-common==1.12.0
+ + ml-dtypes==0.6.0
+ + model-hosting-container-standards==0.1.16
+ + mpmath==1.3.0
+ + msgspec==0.22.0
+ + multidict==6.7.1
+ + multiprocess==0.70.19
+ + narwhals==2.25.0
+ + networkx==3.6.1
+ + ninja==1.13.0
+ + numba==0.65.0
+ + numpy==2.2.6
+ + nvidia-cublas-cu12==12.9.1.4
+ + nvidia-cuda-cccl==13.3.5.0.6
+ + nvidia-cuda-crt==13.5.37
+ + nvidia-cuda-cupti-cu12==12.9.79
+ + nvidia-cuda-nvcc==13.5.37
+ + nvidia-cuda-nvrtc==13.5.37
+ + nvidia-cuda-nvrtc-cu12==12.9.86
+ + nvidia-cuda-runtime==13.5.37
+ + nvidia-cuda-runtime-cu12==12.9.79
+ + nvidia-cudnn-cu12==9.17.1.4
+ + nvidia-cudnn-frontend==1.18.0
+ + nvidia-cufft-cu12==11.4.1.4
+ + nvidia-cufile-cu12==1.14.1.1
+ + nvidia-curand-cu12==10.3.10.19
+ + nvidia-cusolver-cu12==11.7.5.82
+ + nvidia-cusparse-cu12==12.5.10.65
+ + nvidia-cusparselt-cu12==0.7.1
+ + nvidia-cutlass-dsl==4.5.2
+ + nvidia-cutlass-dsl-libs-base==4.5.2
+ + nvidia-cutlass-dsl-libs-cu13==4.5.2
+ + nvidia-ml-py==13.615.71
+ + nvidia-nccl-cu12==2.28.9
+ + nvidia-nvjitlink-cu12==12.9.86
+ + nvidia-nvshmem-cu12==3.4.5
+ + nvidia-nvtx-cu12==12.9.79
+ + nvidia-nvvm==13.5.37
+ + openai==3.0.0
+ + openai-harmony==0.0.8
+ + opencv-python-headless==5.0.0.93
+ + opentelemetry-api==1.45.0
+ + opentelemetry-exporter-http-transport==0.66b0
+ + opentelemetry-exporter-otlp==1.45.0
+ + opentelemetry-exporter-otlp-common==0.66b0
+ + opentelemetry-exporter-otlp-proto-common==1.45.0
+ + opentelemetry-exporter-otlp-proto-grpc==1.45.0
+ + opentelemetry-exporter-otlp-proto-http==1.45.0
+ + opentelemetry-proto==1.45.0
+ + opentelemetry-sdk==1.45.0
+ + opentelemetry-semantic-conventions==0.66b0
+ + opentelemetry-semantic-conventions-ai==0.5.1
+ + optimum==2.3.0
+ + outlines-core==0.2.14
+ + packaging==26.3
+ + pandas==3.0.5
+ + partial-json-parser==0.2.1.1.post7
+ + pillow==12.3.0
+ + prometheus-client==0.26.0
+ + prometheus-fastapi-instrumentator==8.1.0
+ + propcache==0.5.2
+ + protobuf==7.36.0
+ + psutil==7.2.2
+ + py-cpuinfo==9.0.0
+ + pyarrow==25.0.1
+ + pybase64==1.5.0
+ + pycountry==26.2.16
+ + pycparser==3.0
+ + pydantic==2.13.5
+ + pydantic-core==2.46.5
+ + pydantic-extra-types==2.11.1
+ + pydantic-settings==2.15.0
+ + pyelftools==0.33
+ + pygments==2.21.0
+ + pyjwt==2.15.1
+ + pypcre==0.6.2
+ + python-dateutil==2.9.0.post0
+ + python-dotenv==1.2.3
+ + python-json-logger==4.2.0
+ + python-multipart==0.0.32
+ + pyyaml==6.0.3
+ + pyzmq==27.2.0
+ + quack-kernels==0.5.0
+ + referencing==0.37.0
+ + regex==2026.7.19
+ + requests==2.34.2
+ + rich==15.0.0
+ + rich-toolkit==0.20.5
+ + rignore==0.8.1
+ + rpds-py==2026.6.3
+ + safetensors==0.8.0
+ + scikit-learn==1.9.0
+ + scipy==1.18.1
+ + sentencepiece==0.2.2
+ + sentry-sdk==2.71.0
+ + setproctitle==1.3.7
+ + setuptools==78.1.0
+ + shellingham==1.5.4
+ + six==1.17.0
+ + sniffio==1.3.1
+ + sse-starlette==3.5.0
+ + starlette==1.7.0
+ + supervisor==4.3.0
+ + sympy==1.14.0
+ + tabulate==0.10.0
+ + threadpoolctl==3.6.0
+ + tiktoken==0.14.0
+ + tilelang==0.1.9
+ + tokenicer==0.0.14
+ + tokenizers==0.23.1
+ + tokenspeed-mla==0.1.2
+ + tokenspeed-triton==3.8.10.post20260920
+ + torch==2.11.0+cu129
+ + torch-c-dlpack-ext==0.1.5
+ + torchao==0.18.0
+ + torchaudio==2.11.0+cu129
+ + torchcodec==0.15.0
+ + torchvision==0.26.0+cu129
+ + tqdm==4.70.0
+ + transformers==5.16.1
+ + triton==3.6.0
+ + truststore==0.10.4
+ + typer==0.27.2
+ + typing-extensions==4.16.0
+ + typing-inspection==0.4.4
+ + urllib3==2.7.0
+ + uvicorn==0.54.0
+ + uvloop==0.22.1
+ + vllm==0.22.0
+ + watchfiles==1.3.0
+ + websockets==17.1
+ + xgrammar==0.2.3
+ + xxhash==4.0.1
+ + yarl==1.24.5
+ + z3-solver==4.15.4.0
+[cuda] /home/marimo/cs6013_graders/CS6013Fall_ProjectEvalFinalScript/.venv: CUDA 13 builds found (GPU driver supports <= 12.9); installing: https://github.com/vllm-project/vllm/releases/download/v0.22.0/vllm-0.22.0%2Bcu129-cp38-abi3-manylinux_2_28_x86_64.whl
+Resolved 191 packages in 14.77s
+Downloading nvidia-cuda-cccl-cu12 (3.0MiB)
+Downloading nvidia-cuda-nvcc-cu12 (38.7MiB)
+Downloading vllm (451.1MiB)
+ Downloaded nvidia-cuda-cccl-cu12
+ Downloaded nvidia-cuda-nvcc-cu12
+ Downloaded vllm
+Prepared 3 packages in 17.75s
+Uninstalled 1 package in 69ms
+Installed 3 packages in 122ms
+ + nvidia-cuda-cccl-cu12==12.9.27
+ + nvidia-cuda-nvcc-cu12==12.9.86
+ - vllm==0.22.0
+ + vllm==0.22.0+cu129 (from https://github.com/vllm-project/vllm/releases/download/v0.22.0/vllm-0.22.0%2Bcu129-cp38-abi3-manylinux_2_28_x86_64.whl)
+[cuda] /home/marimo/cs6013_graders/CS6013Fall_ProjectEvalFinalScript/.venv: now using CUDA 12 builds (torch CUDA 12.9).
+WARNING: newer C++ compiler not found (/home/irohs/lavinia/gcc12-shim/g++ or /home/irohs/lavinia/anaconda3/envs/gcc12); torch.compile may fail with the system g++.
+Found 2 submissions in p09_final_hmmt_nov26.csv
+Weeks in p09_final_hmmt_nov26.csv: Final=2
+[phase 1] label=Final  results=p09_final_hmmt_nov26.results.csv  fetch snapshot=p09_final_hmmt_nov26.fetch.csv
+
+[0/2] Validating GitHub path + HuggingFace naming (Week01–Week08, Midsem or Final) ...
+Format check: 2/2 submissions valid
+All submissions match CS6013/<roll_number>/<WeekNN|Midsem|Final>/Compression_<target>/SubmissionNN and HuggingFace <roll>-<WeekNN|Midsem|Final>-Compression<target>-SubmissionNN (week: Week01–Week08 (two digits), Midsem/midsem or Final/final; Compression40 or Compression-40).
+
+============================================================
+Fetching: rehearsal (23B1225 Final/Compression_20/Submission01)
+  GitHub : https://github.com/advay333/CS6013/tree/main/23B1225/Final/Compression_20/Submission01
+  HF     : https://huggingface.co/advay333/23B1225-Final-Compression20-Submission01
+  Workdir: /home/marimo/CS6013/23B1225/artifacts/p09_workroot/Final/23B1225/Compression_20/Submission01
+============================================================
+[1/2] Sparse-cloning submission folder ...
+  Code path: /home/marimo/CS6013/23B1225/artifacts/p09_workroot/Final/23B1225/Compression_20/Submission01/code
+  Submission layout OK
+[2/2] Downloading HuggingFace model advay333/23B1225-Final-Compression20-Submission01 ...
+[90mHint: A new version of huggingface_hub (2.4.0) is available! You are using version 1.29.0.[0m
+[90mHint: The `hf-cli` skill is not installed. Run `hf skills add -g --claude` to teach your AI agents how to use the `hf` CLI.[0m
+Fetching 12 files:   0%|          | 0/12 [00:00<?, ?it/s]Still waiting to acquire lock on /home/marimo/CS6013/23B1225/artifacts/p09_workroot/Final/23B1225/Compression_20/Submission01/compressed_model/.cache/huggingface/.gitignore.lock (elapsed: 0.1 seconds)
+Still waiting to acquire lock on /home/marimo/CS6013/23B1225/artifacts/p09_workroot/Final/23B1225/Compression_20/Submission01/compressed_model/.cache/huggingface/.gitignore.lock (elapsed: 0.1 seconds)
+Still waiting to acquire lock on /home/marimo/CS6013/23B1225/artifacts/p09_workroot/Final/23B1225/Compression_20/Submission01/compressed_model/.cache/huggingface/.gitignore.lock (elapsed: 0.1 seconds)
+Still waiting to acquire lock on /home/marimo/CS6013/23B1225/artifacts/p09_workroot/Final/23B1225/Compression_20/Submission01/compressed_model/.cache/huggingface/.gitignore.lock (elapsed: 0.1 seconds)
+Fetching 12 files:  17%|█▋        | 2/12 [00:00<00:01,  9.17it/s]Fetching 12 files:  83%|████████▎ | 10/12 [00:00<00:00, 19.98it/s]Fetching 12 files: 100%|██████████| 12/12 [00:07<00:00,  1.13it/s]Fetching 12 files: 100%|██████████| 12/12 [00:07<00:00,  1.54it/s]
+[32m✓ Downloaded[0m
+  path: /home/marimo/CS6013/23B1225/artifacts/p09_workroot/Final/23B1225/Compression_20/Submission01/compressed_model
+[2/2] Measuring compressed checkpoint text size ...
+  compressed text=1.5456830244511366 GB  original text=8.0585 GB  size_frac=0.191808
+[2/2] Zeroing visual tensors in-place (/home/marimo/CS6013/23B1225/artifacts/p09_workroot/Final/23B1225/Compression_20/Submission01/compressed_model) ...
+Zeroed 297 visual tensor(s) across 1 weight file(s) → /home/marimo/CS6013/23B1225/artifacts/p09_workroot/Final/23B1225/Compression_20/Submission01/compressed_model
+[venv] Building submission .venv from its pyproject.toml (uv sync) ...
+Using CPython 3.12.13
+Creating virtual environment at: .venv
+Resolved 60 packages in 993ms
+Downloading nvidia-nvjitlink-cu12 (18.8MiB)
+Downloading torch (792.1MiB)
+Downloading nvidia-curand-cu12 (53.7MiB)
+Downloading pydantic-core (2.2MiB)
+Downloading hf-xet (4.1MiB)
+Downloading networkx (2.0MiB)
+Downloading setuptools (1.0MiB)
+Downloading cuda-bindings (5.8MiB)
+Downloading nvidia-cudnn-cu12 (674.0MiB)
+Downloading nvidia-cublas-cu12 (374.9MiB)
+Downloading nvidia-cufft-cu12 (190.9MiB)
+Downloading nvidia-cufile-cu12 (1.1MiB)
+Downloading nvidia-cuda-cupti-cu12 (8.5MiB)
+Downloading nvidia-cusolver-cu12 (150.9MiB)
+Downloading nvidia-cusparse-cu12 (206.5MiB)
+Downloading nvidia-cuda-nvrtc-cu12 (22.6MiB)
+ Downloaded nvidia-cufile-cu12
+ Downloaded pydantic-core
+ Downloaded hf-xet
+ Downloaded cuda-bindings
+ Downloaded setuptools
+ Downloaded networkx
+ Downloaded nvidia-cuda-cupti-cu12
+ Downloaded nvidia-nvjitlink-cu12
+ Downloaded nvidia-cuda-nvrtc-cu12
+ Downloaded nvidia-curand-cu12
+ Downloaded torch
+ Downloaded nvidia-cusolver-cu12
+ Downloaded nvidia-cufft-cu12
+ Downloaded nvidia-cublas-cu12
+ Downloaded nvidia-cusparse-cu12
+ Downloaded nvidia-cudnn-cu12
+Prepared 35 packages in 44.89s
+Installed 59 packages in 1.86s
+ + accelerate==1.14.0
+ + annotated-doc==0.0.7
+ + annotated-types==0.8.0
+ + anyio==4.16.0
+ + certifi==2026.11.20
+ + click==8.5.1
+ + cuda-bindings==12.9.11
+ + cuda-pathfinder==1.9.1
+ + cuda-toolkit==12.6.3
+ + filelock==4.3.0
+ + fsspec==2026.9.0
+ + h11==0.16.0
+ + hf-xet==1.8.0
+ + httpcore==1.0.9
+ + httpx==0.28.1
+ + huggingface-hub==1.29.0
+ + idna==3.20
+ + jinja2==3.1.6
+ + markdown-it-py==4.3.0
+ + markupsafe==3.0.4
+ + mdurl==0.1.2
+ + mpmath==1.3.0
+ + networkx==3.7
+ + numpy==2.2.6
+ + nvidia-cublas-cu12==12.6.4.1
+ + nvidia-cuda-cupti-cu12==12.6.80
+ + nvidia-cuda-nvrtc-cu12==12.6.85
+ + nvidia-cuda-runtime-cu12==12.6.77
+ + nvidia-cudnn-cu12==9.10.2.21
+ + nvidia-cufft-cu12==11.3.0.4
+ + nvidia-cufile-cu12==1.11.1.6
+ + nvidia-curand-cu12==10.3.7.77
+ + nvidia-cusolver-cu12==11.7.1.2
+ + nvidia-cusparse-cu12==12.5.4.2
+ + nvidia-cusparselt-cu12==0.7.1
+ + nvidia-nccl-cu12==2.28.9
+ + nvidia-nvjitlink-cu12==12.6.85
+ + nvidia-nvshmem-cu12==3.4.5
+ + nvidia-nvtx-cu12==12.6.77
+ + packaging==26.3
+ + psutil==7.2.2
+ + pydantic==2.14.4
+ + pydantic-core==2.50.5
+ + pygments==2.21.0
+ + pyyaml==6.0.4
+ + regex==2026.11.19
+ + rich==15.0.0
+ + safetensors==0.8.0
+ + setuptools==81.0.0
+ + shellingham==1.5.4
+ + sympy==1.14.0
+ + tokenizers==0.23.1
+ + torch==2.11.0+cu126
+ + tqdm==4.70.1
+ + transformers==5.16.1
+ + triton==3.6.0
+ + typer==0.29.2
+ + typing-extensions==4.16.0
+ + typing-inspection==0.4.5
+[venv] /home/marimo/CS6013/23B1225/artifacts/p09_workroot/Final/23B1225/Compression_20/Submission01/code/.venv: installing packages missing from the student's env: requests
+Using Python 3.12.13 environment at: /home/marimo/CS6013/23B1225/artifacts/p09_workroot/Final/23B1225/Compression_20/Submission01/code/.venv
+Resolved 5 packages in 361ms
+Prepared 2 packages in 189ms
+Installed 3 packages in 11ms
+ + charset-normalizer==3.5.3
+ + requests==2.34.2
+ + urllib3==2.8.0
+  venv OK: /home/marimo/CS6013/23B1225/artifacts/p09_workroot/Final/23B1225/Compression_20/Submission01/code/.venv
+Fetched 23B1225 Final/Compression_20/Submission01 → size_frac=0.191808
+
+============================================================
+Fetching: rehearsal (23B1225 Final/Compression_10/Submission01)
+  GitHub : https://github.com/advay333/CS6013/tree/main/23B1225/Final/Compression_10/Submission01
+  HF     : https://huggingface.co/advay333/23B1225-Final-Compression10-Submission01
+  Workdir: /home/marimo/CS6013/23B1225/artifacts/p09_workroot/Final/23B1225/Compression_10/Submission01
+============================================================
+[1/2] Sparse-cloning submission folder ...
+  Code path: /home/marimo/CS6013/23B1225/artifacts/p09_workroot/Final/23B1225/Compression_10/Submission01/code
+  Submission layout OK
+[2/2] Downloading HuggingFace model advay333/23B1225-Final-Compression10-Submission01 ...
+Fetching 12 files:   0%|          | 0/12 [00:00<?, ?it/s]Still waiting to acquire lock on /home/marimo/CS6013/23B1225/artifacts/p09_workroot/Final/23B1225/Compression_10/Submission01/compressed_model/.cache/huggingface/.gitignore.lock (elapsed: 0.1 seconds)
+Still waiting to acquire lock on /home/marimo/CS6013/23B1225/artifacts/p09_workroot/Final/23B1225/Compression_10/Submission01/compressed_model/.cache/huggingface/.gitignore.lock (elapsed: 0.1 seconds)
+Still waiting to acquire lock on /home/marimo/CS6013/23B1225/artifacts/p09_workroot/Final/23B1225/Compression_10/Submission01/compressed_model/.cache/huggingface/.gitignore.lock (elapsed: 0.1 seconds)
+Still waiting to acquire lock on /home/marimo/CS6013/23B1225/artifacts/p09_workroot/Final/23B1225/Compression_10/Submission01/compressed_model/.cache/huggingface/.gitignore.lock (elapsed: 0.1 seconds)
+Fetching 12 files:  17%|█▋        | 2/12 [00:00<00:00, 14.35it/s]Fetching 12 files:  58%|█████▊    | 7/12 [00:00<00:00, 30.82it/s]Fetching 12 files:  92%|█████████▏| 11/12 [00:00<00:00, 10.58it/s]Fetching 12 files: 100%|██████████| 12/12 [00:04<00:00,  2.93it/s]
+[32m✓ Downloaded[0m
+  path: /home/marimo/CS6013/23B1225/artifacts/p09_workroot/Final/23B1225/Compression_10/Submission01/compressed_model
+[2/2] Measuring compressed checkpoint text size ...
+  compressed text=0.7711078878492117 GB  original text=8.0585 GB  size_frac=0.095689
+[2/2] Zeroing visual tensors in-place (/home/marimo/CS6013/23B1225/artifacts/p09_workroot/Final/23B1225/Compression_10/Submission01/compressed_model) ...
+Zeroed 297 visual tensor(s) across 1 weight file(s) → /home/marimo/CS6013/23B1225/artifacts/p09_workroot/Final/23B1225/Compression_10/Submission01/compressed_model
+[venv] Building submission .venv from its pyproject.toml (uv sync) ...
+Using CPython 3.12.13
+Creating virtual environment at: .venv
+Resolved 60 packages in 495ms
+Installed 59 packages in 394ms
+ + accelerate==1.14.0
+ + annotated-doc==0.0.7
+ + annotated-types==0.8.0
+ + anyio==4.16.0
+ + certifi==2026.11.20
+ + click==8.5.1
+ + cuda-bindings==12.9.11
+ + cuda-pathfinder==1.9.1
+ + cuda-toolkit==12.6.3
+ + filelock==4.3.0
+ + fsspec==2026.9.0
+ + h11==0.16.0
+ + hf-xet==1.8.0
+ + httpcore==1.0.9
+ + httpx==0.28.1
+ + huggingface-hub==1.29.0
+ + idna==3.20
+ + jinja2==3.1.6
+ + markdown-it-py==4.3.0
+ + markupsafe==3.0.4
+ + mdurl==0.1.2
+ + mpmath==1.3.0
+ + networkx==3.7
+ + numpy==2.2.6
+ + nvidia-cublas-cu12==12.6.4.1
+ + nvidia-cuda-cupti-cu12==12.6.80
+ + nvidia-cuda-nvrtc-cu12==12.6.85
+ + nvidia-cuda-runtime-cu12==12.6.77
+ + nvidia-cudnn-cu12==9.10.2.21
+ + nvidia-cufft-cu12==11.3.0.4
+ + nvidia-cufile-cu12==1.11.1.6
+ + nvidia-curand-cu12==10.3.7.77
+ + nvidia-cusolver-cu12==11.7.1.2
+ + nvidia-cusparse-cu12==12.5.4.2
+ + nvidia-cusparselt-cu12==0.7.1
+ + nvidia-nccl-cu12==2.28.9
+ + nvidia-nvjitlink-cu12==12.6.85
+ + nvidia-nvshmem-cu12==3.4.5
+ + nvidia-nvtx-cu12==12.6.77
+ + packaging==26.3
+ + psutil==7.2.2
+ + pydantic==2.14.4
+ + pydantic-core==2.50.5
+ + pygments==2.21.0
+ + pyyaml==6.0.4
+ + regex==2026.11.19
+ + rich==15.0.0
+ + safetensors==0.8.0
+ + setuptools==81.0.0
+ + shellingham==1.5.4
+ + sympy==1.14.0
+ + tokenizers==0.23.1
+ + torch==2.11.0+cu126
+ + tqdm==4.70.1
+ + transformers==5.16.1
+ + triton==3.6.0
+ + typer==0.29.2
+ + typing-extensions==4.16.0
+ + typing-inspection==0.4.5
+[venv] /home/marimo/CS6013/23B1225/artifacts/p09_workroot/Final/23B1225/Compression_10/Submission01/code/.venv: installing packages missing from the student's env: requests
+Using Python 3.12.13 environment at: /home/marimo/CS6013/23B1225/artifacts/p09_workroot/Final/23B1225/Compression_10/Submission01/code/.venv
+Resolved 5 packages in 206ms
+Installed 3 packages in 10ms
+ + charset-normalizer==3.5.3
+ + requests==2.34.2
+ + urllib3==2.8.0
+  venv OK: /home/marimo/CS6013/23B1225/artifacts/p09_workroot/Final/23B1225/Compression_10/Submission01/code/.venv
+Fetched 23B1225 Final/Compression_10/Submission01 → size_frac=0.095689
+
+Phase 1 (p09_final_hmmt_nov26.csv, Final) fetch: ok=2 already_fetched=0 already_evaluated=0 fail=0 (format=0)
+Snapshot → p09_final_hmmt_nov26.fetch.csv

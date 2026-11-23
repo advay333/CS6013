@@ -1,0 +1,77 @@
+{
+ "github_commit": "63702e5fa25248b62d9a9326240bdd8bb5ab2370",
+ "hf": {
+  "20": "3a1d0ca2ec659f9c26a60927ace9453844b27a10",
+  "10": "388c84bc6acb9072abd9a3dfa1ceb1bf39b7e437"
+ },
+ "dataset": {
+  "n": 28,
+  "features": [
+   "problem_idx",
+   "problem",
+   "answer",
+   "year",
+   "id"
+  ],
+  "gold_self_match_fail": []
+ },
+ "phase2": {
+  "rc": 0,
+  "minutes": 31.78,
+  "cu13_dirs": 1
+ },
+ "graders_scripts": "lavinianongbri/cs6013 ad04e90 CS6013Fall_ProjectEvalFinalScript, unmodified; run_eval.py + pyproject.toml from apd10 31e1a8d (not shipped in the Final folder)",
+ "targets": {
+  "20": {
+   "status": "ok",
+   "error": "",
+   "accuracy": "0.5357142857142857",
+   "num_correct": "15",
+   "num_examples": "28",
+   "parse_rate": "0.8571428571428571",
+   "size_frac": "0.191808",
+   "mean_response_chars": 45181,
+   "wait_per_10k_words": 6.35,
+   "correct_ids": [
+    "1",
+    "2",
+    "3",
+    "5",
+    "6",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "19",
+    "20",
+    "23",
+    "24",
+    "25"
+   ],
+   "phase1_size_frac": "0.191808",
+   "score": 53.6
+  },
+  "10": {
+   "status": "ok",
+   "error": "",
+   "accuracy": "0.17857142857142858",
+   "num_correct": "5",
+   "num_examples": "28",
+   "parse_rate": "0.6428571428571429",
+   "size_frac": "0.095689",
+   "mean_response_chars": 63131,
+   "wait_per_10k_words": 1.12,
+   "correct_ids": [
+    "2",
+    "5",
+    "11",
+    "12",
+    "13"
+   ],
+   "phase1_size_frac": "0.095689",
+   "score": 17.9
+  }
+ },
+ "rehearsal_ok": true
+}
