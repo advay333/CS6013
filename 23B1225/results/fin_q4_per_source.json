@@ -1,0 +1,117 @@
+{
+ "aime_2025": {
+  "base": {
+   "n": 30,
+   "correct": 17,
+   "acc": 0.567,
+   "parse": 0.567,
+   "trunc": 0.433
+  },
+  "s20": {
+   "n": 30,
+   "correct": 17,
+   "acc": 0.567,
+   "parse": 0.733,
+   "trunc": 0.267
+  },
+  "s10": {
+   "n": 30,
+   "correct": 4,
+   "acc": 0.133,
+   "parse": 0.567,
+   "trunc": 0.433
+  }
+ },
+ "aime_2026": {
+  "base": {
+   "n": 30,
+   "correct": 20,
+   "acc": 0.667,
+   "parse": 0.667,
+   "trunc": 0.333
+  },
+  "s20": {
+   "n": 30,
+   "correct": 23,
+   "acc": 0.767,
+   "parse": 0.867,
+   "trunc": 0.133
+  },
+  "s10": {
+   "n": 30,
+   "correct": 4,
+   "acc": 0.133,
+   "parse": 0.8,
+   "trunc": 0.267
+  }
+ },
+ "beyond_aime": {
+  "base": {
+   "n": 98,
+   "correct": 39,
+   "acc": 0.398,
+   "parse": 0.541,
+   "trunc": 0.469
+  },
+  "s20": {
+   "n": 98,
+   "correct": 47,
+   "acc": 0.48,
+   "parse": 0.949,
+   "trunc": 0.071
+  },
+  "s10": {
+   "n": 98,
+   "correct": 3,
+   "acc": 0.031,
+   "parse": 0.806,
+   "trunc": 0.245
+  }
+ },
+ "olymmath_easy": {
+  "base": {
+   "n": 100,
+   "correct": 70,
+   "acc": 0.7,
+   "parse": 0.78,
+   "trunc": 0.24
+  },
+  "s20": {
+   "n": 100,
+   "correct": 81,
+   "acc": 0.81,
+   "parse": 0.96,
+   "trunc": 0.04
+  },
+  "s10": {
+   "n": 100,
+   "correct": 4,
+   "acc": 0.04,
+   "parse": 0.53,
+   "trunc": 0.53
+  }
+ },
+ "ALL": {
+  "base": {
+   "n": 258,
+   "correct": 146,
+   "acc": 0.566,
+   "parse": 0.651,
+   "trunc": 0.36
+  },
+  "s20": {
+   "n": 258,
+   "correct": 168,
+   "acc": 0.651,
+   "parse": 0.919,
+   "trunc": 0.089
+  },
+  "s10": {
+   "n": 258,
+   "correct": 15,
+   "acc": 0.058,
+   "parse": 0.671,
+   "trunc": 0.38
+  }
+ }
+}
