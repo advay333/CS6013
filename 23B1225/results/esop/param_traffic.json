@@ -1,0 +1,96 @@
+{
+ "config": {
+  "num_hidden_layers": 32,
+  "hidden_size": 2560,
+  "num_attention_heads": 16,
+  "num_key_value_heads": 4,
+  "head_dim": 256,
+  "intermediate_size": 9216,
+  "vocab_size": 248320,
+  "tie_word_embeddings": true,
+  "max_position_embeddings": 262144,
+  "linear_num_key_heads": 16,
+  "linear_num_value_heads": 32,
+  "linear_key_head_dim": 128,
+  "linear_value_head_dim": 128,
+  "linear_conv_kernel_dim": 4,
+  "full_attention_interval": 4,
+  "mamba_ssm_dtype": "float32"
+ },
+ "layers_full_attention": 8,
+ "layers_linear_attention": 24,
+ "census": {
+  "embedding_tied_lm_head": {
+   "params": 635699200,
+   "bytes_on_hub": 1271398400,
+   "tensors": 1,
+   "share_of_text_params": 0.15115
+  },
+  "norms_other": {
+   "params": 170496,
+   "bytes_on_hub": 340992,
+   "tensors": 81,
+   "share_of_text_params": 4e-05
+  },
+  "deltanet_control(a,b,conv1d,A_log,dt_bias,norm)": {
+   "params": 4723200,
+   "bytes_on_hub": 9454080,
+   "tensors": 144,
+   "share_of_text_params": 0.00112
+  },
+  "deltanet_projections": {
+   "params": 1006632960,
+   "bytes_on_hub": 2013265920,
+   "tensors": 72,
+   "share_of_text_params": 0.23935
+  },
+  "mlp": {
+   "params": 2264924160,
+   "bytes_on_hub": 4529848320,
+   "tensors": 96,
+   "share_of_text_params": 0.53853
+  },
+  "full_attention_qkvo": {
+   "params": 293601280,
+   "bytes_on_hub": 587202560,
+   "tensors": 32,
+   "share_of_text_params": 0.06981
+  },
+  "vision": {
+   "params": 333514240,
+   "bytes_on_hub": 667028480,
+   "tensors": 297,
+   "share_of_text_params": null
+  },
+  "mtp_head": {
+   "params": 120599552,
+   "bytes_on_hub": 241199104,
+   "tensors": 15,
+   "share_of_text_params": null
+  }
+ },
+ "text_params_excl_vision_mtp": 4205751296,
+ "hub_bytes_total": 9319737856,
+ "kv_bytes_per_context_token": 32768,
+ "deltanet_recurrent_state_bytes_total": 50331648,
+ "deltanet_conv_state_bytes_total": 1179648,
+ "served_weight_bytes_per_decode_token": 8411515392,
+ "served_weight_breakdown": {
+  "decoder_non_embedding": 7140111872,
+  "lm_head_full": 1271398400,
+  "embedding_row": 5120
+ },
+ "compressed_text_bytes_from_headers": {
+  "mid20": 1661303440,
+  "final20": 1659664510,
+  "mid10": 833656132,
+  "final10": 827970790
+ },
+ "crossover_context_served": 256699.078125,
+ "crossover_context_if_read_compressed": {
+  "mid20": 50698.95751953125,
+  "final20": 50648.941345214844,
+  "mid10": 25441.166137695312,
+  "final10": 25267.66326904297
+ }
+}
